@@ -1,0 +1,134 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  useStartInstance,
+  useStopInstance,
+  useRestartInstance,
+  useDeleteInstance,
+} from '@/lib/hooks/use-instances';
+import type { Instance } from '@clawdbot/types';
+import { Play, Square, RotateCcw, Trash2, Terminal } from 'lucide-react';
+import Link from 'next/link';
+
+interface InstanceActionsProps {
+  instance: Instance;
+}
+
+export function InstanceActions({ instance }: InstanceActionsProps) {
+  const router = useRouter();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
+  const startMutation = useStartInstance();
+  const stopMutation = useStopInstance();
+  const restartMutation = useRestartInstance();
+  const deleteMutation = useDeleteInstance();
+
+  const isLoading =
+    startMutation.isPending ||
+    stopMutation.isPending ||
+    restartMutation.isPending ||
+    deleteMutation.isPending;
+
+  const handleDelete = async () => {
+    await deleteMutation.mutateAsync(instance.id);
+    setDeleteDialogOpen(false);
+    router.push('/dashboard');
+  };
+
+  return (
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>Actions</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {instance.status === 'running' && (
+            <>
+              <Link href={`/dashboard/terminal?id=${instance.id}`} className="block">
+                <Button className="w-full" variant="outline">
+                  <Terminal className="mr-2 h-4 w-4" />
+                  Open Terminal
+                </Button>
+              </Link>
+              <Button
+                className="w-full"
+                variant="outline"
+                onClick={() => restartMutation.mutate(instance.id)}
+                disabled={isLoading}
+              >
+                <RotateCcw className="mr-2 h-4 w-4" />
+                Restart
+              </Button>
+              <Button
+                className="w-full"
+                variant="outline"
+                onClick={() => stopMutation.mutate(instance.id)}
+                disabled={isLoading}
+              >
+                <Square className="mr-2 h-4 w-4" />
+                Stop
+              </Button>
+            </>
+          )}
+
+          {instance.status === 'stopped' && (
+            <Button
+              className="w-full"
+              onClick={() => startMutation.mutate(instance.id)}
+              disabled={isLoading}
+            >
+              <Play className="mr-2 h-4 w-4" />
+              Start
+            </Button>
+          )}
+
+          <Button
+            className="w-full"
+            variant="destructive"
+            onClick={() => setDeleteDialogOpen(true)}
+            disabled={isLoading || instance.status === 'deprovisioning'}
+          >
+            <Trash2 className="mr-2 h-4 w-4" />
+            Delete Instance
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Instance</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this instance? This action cannot be undone.
+              All data will be permanently deleted after the grace period.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

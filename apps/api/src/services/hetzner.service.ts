@@ -1,0 +1,171 @@
+import type { PlanConfig } from '@clawdbot/config';
+import { ServiceUnavailableError } from '../lib/errors.js';
+
+interface HetznerConfig {
+  apiToken: string;
+  snapshotId: string;
+}
+
+interface CreateServerOptions {
+  name: string;
+  plan: PlanConfig;
+  location?: string;
+  userData: string;
+}
+
+interface CreateVolumeOptions {
+  name: string;
+  size: number;
+  location?: string;
+  serverId: number;
+}
+
+interface HetznerServer {
+  id: number;
+  name: string;
+  status: string;
+  public_net: {
+    ipv4: {
+      ip: string;
+    };
+    ipv6: {
+      ip: string;
+    };
+  };
+}
+
+interface HetznerVolume {
+  id: number;
+  name: string;
+  size: number;
+  status: string;
+}
+
+export class HetznerService {
+  private baseUrl = 'https://api.hetzner.cloud/v1';
+  private apiToken: string;
+  private snapshotId: string;
+
+  constructor(config: HetznerConfig) {
+    this.apiToken = config.apiToken;
+    this.snapshotId = config.snapshotId;
+  }
+
+  private async request<T>(
+    method: string,
+    path: string,
+    body?: Record<string, unknown>
+  ): Promise<T> {
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${this.apiToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({})) as { error?: { message?: string } };
+      throw new ServiceUnavailableError(
+        `Hetzner API error: ${error.error?.message || response.statusText}`
+      );
+    }
+
+    return response.json() as Promise<T>;
+  }
+
+  async createServer(options: CreateServerOptions): Promise<HetznerServer> {
+    const { name, plan, location = 'fsn1', userData } = options;
+
+    const response = await this.request<{ server: HetznerServer }>('POST', '/servers', {
+      name,
+      server_type: plan.hetzner.serverType,
+      location,
+      image: this.snapshotId,
+      user_data: userData,
+      start_after_create: true,
+      labels: {
+        service: 'clawdbot',
+        plan: plan.id,
+      },
+    });
+
+    return response.server;
+  }
+
+  async getServer(serverId: number): Promise<HetznerServer | null> {
+    try {
+      const response = await this.request<{ server: HetznerServer }>('GET', `/servers/${serverId}`);
+      return response.server;
+    } catch {
+      return null;
+    }
+  }
+
+  async deleteServer(serverId: number): Promise<void> {
+    await this.request('DELETE', `/servers/${serverId}`);
+  }
+
+  async powerOnServer(serverId: number): Promise<void> {
+    await this.request('POST', `/servers/${serverId}/actions/poweron`);
+  }
+
+  async powerOffServer(serverId: number): Promise<void> {
+    await this.request('POST', `/servers/${serverId}/actions/poweroff`);
+  }
+
+  async rebootServer(serverId: number): Promise<void> {
+    await this.request('POST', `/servers/${serverId}/actions/reboot`);
+  }
+
+  async createVolume(options: CreateVolumeOptions): Promise<HetznerVolume> {
+    const { name, size, location = 'fsn1', serverId } = options;
+
+    const response = await this.request<{ volume: HetznerVolume }>('POST', '/volumes', {
+      name,
+      size,
+      location,
+      server: serverId,
+      format: 'ext4',
+      automount: true,
+      labels: {
+        service: 'clawdbot',
+      },
+    });
+
+    return response.volume;
+  }
+
+  async getVolume(volumeId: number): Promise<HetznerVolume | null> {
+    try {
+      const response = await this.request<{ volume: HetznerVolume }>('GET', `/volumes/${volumeId}`);
+      return response.volume;
+    } catch {
+      return null;
+    }
+  }
+
+  async deleteVolume(volumeId: number): Promise<void> {
+    await this.request('DELETE', `/volumes/${volumeId}`);
+  }
+
+  async detachVolume(volumeId: number): Promise<void> {
+    await this.request('POST', `/volumes/${volumeId}/actions/detach`);
+  }
+
+  async getServerMetrics(
+    serverId: number,
+    type: 'cpu' | 'disk' | 'network'
+  ): Promise<Record<string, unknown>> {
+    const end = new Date().toISOString();
+    const start = new Date(Date.now() - 60 * 60 * 1000).toISOString(); // Last hour
+
+    const response = await this.request<{ metrics: Record<string, unknown> }>(
+      'GET',
+      `/servers/${serverId}/metrics?type=${type}&start=${start}&end=${end}`
+    );
+
+    return response.metrics;
+  }
+}
