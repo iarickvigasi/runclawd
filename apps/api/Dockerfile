@@ -55,6 +55,7 @@ RUN pnpm install --frozen-lockfile --prod
 COPY --from=builder /app/packages/types/dist ./packages/types/dist
 COPY --from=builder /app/packages/config/dist ./packages/config/dist
 COPY --from=builder /app/packages/db/dist ./packages/db/dist
+COPY --from=builder /app/packages/db/drizzle ./packages/db/drizzle
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 
 # Set ownership

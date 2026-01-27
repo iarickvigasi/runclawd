@@ -4,7 +4,9 @@ import type { Instance, User, Subscription } from '@clawdbot/types';
 export function createMockUser(overrides: Partial<User> = {}): User {
   return {
     id: 'user_test123',
+    clerkId: 'clerk_test123',
     email: 'test@example.com',
+    stripeCustomerId: 'cus_test123',
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -16,12 +18,15 @@ export function createMockInstance(overrides: Partial<Instance> = {}): Instance 
   return {
     id: 'inst_test123',
     userId: 'user_test123',
-    name: 'test-instance',
+    customerId: 'cust_test123',
+    plan: 'starter',
     status: 'running',
-    planId: 'starter',
-    hetznerServerId: 'hetzner_123',
+    serverId: 'hetzner_123',
+    volumeId: 'vol_123',
+    serverIp: '1.2.3.4',
     tailscaleIp: '100.64.0.1',
-    region: 'fsn1',
+    provisionedAt: new Date(),
+    errorMessage: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -33,12 +38,12 @@ export function createMockSubscription(overrides: Partial<Subscription> = {}): S
   return {
     id: 'sub_test123',
     userId: 'user_test123',
+    instanceId: 'inst_test123',
     stripeSubscriptionId: 'sub_stripe123',
-    stripeCustomerId: 'cus_stripe123',
     status: 'active',
-    planId: 'starter',
     currentPeriodStart: new Date(),
     currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    cancelAtPeriodEnd: false,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -99,6 +104,33 @@ export function createMockRequest(overrides: Record<string, unknown> = {}) {
       warn: () => {},
       debug: () => {},
     },
+    ...overrides,
+  };
+}
+
+// Activity log fixtures
+export function createMockActivityLog(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'log_test123',
+    instanceId: 'inst_test123',
+    userId: 'user_test123',
+    action: 'instance.created',
+    details: {},
+    createdAt: new Date(),
+    ...overrides,
+  };
+}
+
+// Hetzner volume fixtures
+export function createMockHetznerVolume(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 789012,
+    name: 'vol-clawdbot-user_test123',
+    size: 50,
+    status: 'available',
+    server: 123456,
+    location: { name: 'fsn1' },
+    created: '2024-01-01T00:00:00+00:00',
     ...overrides,
   };
 }

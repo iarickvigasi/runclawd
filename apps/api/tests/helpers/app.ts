@@ -11,11 +11,16 @@ import type { EmailService } from '../../src/services/email.service.js';
 export function createMockHetznerService(): Partial<HetznerService> {
   return {
     createServer: vi.fn(),
-    deleteServer: vi.fn(),
     getServer: vi.fn(),
+    deleteServer: vi.fn(),
     powerOnServer: vi.fn(),
     powerOffServer: vi.fn(),
     rebootServer: vi.fn(),
+    createVolume: vi.fn(),
+    getVolume: vi.fn(),
+    deleteVolume: vi.fn(),
+    detachVolume: vi.fn(),
+    getServerMetrics: vi.fn(),
   };
 }
 
@@ -29,9 +34,12 @@ export function createMockStripeService(): Partial<StripeService> {
 
 export function createMockTailscaleService(): Partial<TailscaleService> {
   return {
+    createAuthKey: vi.fn(),
     getDevice: vi.fn(),
+    getDeviceByHostname: vi.fn(),
     deleteDevice: vi.fn(),
-    getDeviceRoutes: vi.fn(),
+    isDeviceOnline: vi.fn().mockResolvedValue(true),
+    getDeviceIp: vi.fn().mockResolvedValue('100.64.0.1'),
   };
 }
 
@@ -50,7 +58,8 @@ export function createMockEmailService(): Partial<EmailService> {
   return {
     sendWelcomeEmail: vi.fn(),
     sendInstanceReadyEmail: vi.fn(),
-    sendSubscriptionEmail: vi.fn(),
+    sendInstanceErrorEmail: vi.fn(),
+    sendSubscriptionCanceledEmail: vi.fn(),
   };
 }
 
@@ -74,6 +83,7 @@ export async function buildTestApp(): Promise<FastifyInstance> {
     insert: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
+    execute: vi.fn().mockResolvedValue([{ result: 1 }]),
   });
 
   // Mock Redis
@@ -81,6 +91,8 @@ export async function buildTestApp(): Promise<FastifyInstance> {
     get: vi.fn(),
     set: vi.fn(),
     del: vi.fn(),
+    ping: vi.fn().mockResolvedValue('PONG'),
+    quit: vi.fn().mockResolvedValue(undefined),
   });
 
   // Mock job queues
