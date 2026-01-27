@@ -24,7 +24,7 @@ const servicesPluginAsync: FastifyPluginAsync = async (fastify) => {
   const services: Services = {
     hetzner: new HetznerService({
       apiToken: process.env.HETZNER_API_TOKEN || '',
-      snapshotId: process.env.HETZNER_SNAPSHOT_ID || '',
+      imageId: process.env.HETZNER_IMAGE_ID || 'ubuntu-24.04',
     }),
     tailscale: new TailscaleService({
       apiKey: process.env.TAILSCALE_API_KEY || '',

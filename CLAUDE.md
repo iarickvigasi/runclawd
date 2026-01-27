@@ -37,7 +37,7 @@ User → Dashboard (Next.js) → Backend API → Tailscale → Customer VM (Hetz
 ```
 
 Key components:
-- **Provisioner**: Creates Hetzner VMs from golden snapshot via cloud-init
+- **Provisioner**: Creates Hetzner VMs from stock Ubuntu image via cloud-init (installs dev tools, ttyd as systemd service)
 - **Terminal Proxy**: WebSocket proxy to ttyd on customer VMs via Tailscale
 - **Job Queue**: BullMQ for provisioning, deprovisioning, backups, monitoring
 
@@ -135,7 +135,7 @@ See `.env.example` for full list. Key variables:
 - `DATABASE_URL`, `REDIS_URL`
 - `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`
 - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
-- `HETZNER_API_TOKEN`, `HETZNER_SNAPSHOT_ID`
+- `HETZNER_API_TOKEN`, `HETZNER_IMAGE_ID`
 - `TAILSCALE_API_KEY`, `TAILSCALE_TAILNET`
 - `RESEND_API_KEY`
 
@@ -149,7 +149,7 @@ See `.env.example` for full list. Key variables:
 
 ## Background Jobs (BullMQ)
 
-- **provision**: Creates Hetzner VM + volume, generates cloud-init, waits for Tailscale online
+- **provision**: Creates Hetzner VM from stock Ubuntu + volume, generates cloud-init (dev tools + ttyd), waits for Tailscale online
 - **deprovision**: Cleanup with 7-day grace period
 - **backup**: (TODO) SSH + restic to Hetzner Storage Box
 - **monitor**: Health checks every 5 min, syncs instance status

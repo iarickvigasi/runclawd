@@ -12,7 +12,7 @@ describe('HetznerService', () => {
   beforeEach(() => {
     service = new HetznerService({
       apiToken: 'test_token',
-      snapshotId: 'snap_123',
+      imageId: 'ubuntu-24.04',
     });
     mockFetch.mockReset();
   });

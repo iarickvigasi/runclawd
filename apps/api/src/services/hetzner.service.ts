@@ -3,7 +3,7 @@ import { ServiceUnavailableError } from '../lib/errors.js';
 
 interface HetznerConfig {
   apiToken: string;
-  snapshotId: string;
+  imageId: string;
 }
 
 interface CreateServerOptions {
@@ -44,11 +44,11 @@ interface HetznerVolume {
 export class HetznerService {
   private baseUrl = 'https://api.hetzner.cloud/v1';
   private apiToken: string;
-  private snapshotId: string;
+  private imageId: string;
 
   constructor(config: HetznerConfig) {
     this.apiToken = config.apiToken;
-    this.snapshotId = config.snapshotId;
+    this.imageId = config.imageId;
   }
 
   private async request<T>(
@@ -82,7 +82,7 @@ export class HetznerService {
       name,
       server_type: plan.hetzner.serverType,
       location,
-      image: this.snapshotId,
+      image: this.imageId,
       user_data: userData,
       start_after_create: true,
       labels: {

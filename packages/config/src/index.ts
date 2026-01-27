@@ -132,7 +132,7 @@ export const constants = {
   // Hetzner settings
   hetzner: {
     location: 'fsn1', // Falkenstein, Germany
-    snapshotName: 'clawdbot-golden',
+    defaultImage: 'ubuntu-24.04',
   },
 };
 

@@ -149,9 +149,9 @@ describe('Constants Configuration', () => {
       expect(constants.hetzner.location.length).toBeGreaterThan(0);
     });
 
-    it('has valid snapshot name', () => {
-      expect(constants.hetzner.snapshotName).toBeDefined();
-      expect(constants.hetzner.snapshotName.length).toBeGreaterThan(0);
+    it('has valid default image', () => {
+      expect(constants.hetzner.defaultImage).toBeDefined();
+      expect(constants.hetzner.defaultImage.length).toBeGreaterThan(0);
     });
   });
 });
