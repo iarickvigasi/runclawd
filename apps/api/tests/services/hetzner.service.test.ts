@@ -302,4 +302,56 @@ describe('HetznerService', () => {
       expect(result).toEqual(mockMetrics);
     });
   });
+
+  describe('error handling', () => {
+    it('falls back to statusText when JSON parse fails in error response', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        statusText: 'Internal Server Error',
+        json: () => Promise.reject(new Error('JSON parse error')),
+      });
+
+      await expect(service.deleteServer(123)).rejects.toThrow(
+        'Hetzner API error: Internal Server Error'
+      );
+    });
+
+    it('network error in getServer returns null', async () => {
+      mockFetch.mockRejectedValueOnce(new Error('Network error'));
+
+      const result = await service.getServer(999);
+      expect(result).toBeNull();
+    });
+
+    it('network error in getVolume returns null', async () => {
+      mockFetch.mockRejectedValueOnce(new Error('Network error'));
+
+      const result = await service.getVolume(999);
+      expect(result).toBeNull();
+    });
+
+    it('throws ServiceUnavailableError on API error with message', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        statusText: 'Forbidden',
+        json: () => Promise.resolve({ error: { message: 'Insufficient permissions' } }),
+      });
+
+      await expect(service.createVolume({ name: 'vol', size: 50, serverId: 1 })).rejects.toThrow(
+        'Hetzner API error: Insufficient permissions'
+      );
+    });
+
+    it('throws ServiceUnavailableError with statusText when no error message', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        statusText: 'Service Unavailable',
+        json: () => Promise.resolve({}),
+      });
+
+      await expect(service.detachVolume(456)).rejects.toThrow(
+        'Hetzner API error: Service Unavailable'
+      );
+    });
+  });
 });

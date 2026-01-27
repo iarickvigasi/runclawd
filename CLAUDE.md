@@ -8,11 +8,25 @@ ClawdBot Managed Hosting - a platform that provisions dedicated Hetzner Cloud VM
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14 (App Router), Tailwind CSS, shadcn/ui, xterm.js, TanStack Query
-- **Backend**: Node.js 20, Fastify or Hono, PostgreSQL, Drizzle ORM, Redis, BullMQ
+- **Frontend**: Next.js 15 (App Router), React 19, Tailwind CSS, shadcn/ui, xterm.js, TanStack Query
+- **Backend**: Node.js 20, Fastify 5.1, PostgreSQL 16, Drizzle ORM, Redis 7, BullMQ
 - **Auth**: Clerk
 - **Billing**: Stripe
+- **Email**: Resend
 - **Infrastructure**: Hetzner Cloud API, Tailscale, Docker, ttyd
+
+## Monorepo Structure
+
+```
+apps/
+├── web/                 # Next.js frontend
+└── api/                 # Fastify backend
+
+packages/
+├── types/               # Shared TypeScript interfaces
+├── db/                  # Drizzle ORM schema & migrations
+└── config/              # Plans ($29/$79/$199), constants, Hetzner specs
+```
 
 ## Architecture
 
@@ -34,37 +48,117 @@ Key components:
 pnpm install
 
 # Start local services (Postgres, Redis)
-docker-compose up -d
+docker compose -f docker/docker-compose.yml up -d
 
 # Run database migrations
 pnpm db:migrate
 
 # Start dev servers (frontend + backend)
 pnpm dev
+
+# Run tests
+pnpm test
+
+# Open Drizzle Studio (DB GUI)
+pnpm db:studio
+
+# Lint & format
+pnpm lint
+pnpm format
 ```
 
-## Project Structure (Planned)
+## Backend Structure (apps/api/src/)
 
 ```
-backend/src/
-├── routes/          # Auth, instances, billing, terminal endpoints
-├── services/        # Hetzner, Tailscale, provisioner, terminal proxy
-├── jobs/            # BullMQ workers (provision, deprovision, backup, monitor)
-├── db/              # Drizzle schema and migrations
-└── middleware/      # Auth (JWT), rate limiting, logging
+├── index.ts             # Entry point
+├── app.ts               # Fastify app setup
+├── plugins/             # Auth, database, redis, services
+├── routes/              # health, instances, billing, terminal, webhooks
+├── services/            # hetzner, tailscale, stripe, terminal, email
+├── jobs/                # provision, deprovision, backup, monitor
+└── lib/                 # cloud-init, errors
+```
 
-frontend/
-├── app/             # Next.js App Router pages
-├── components/      # Dashboard, terminal (xterm.js), instance controls
-└── lib/             # API client, auth hooks
+## Frontend Structure (apps/web/src/)
+
+```
+├── app/                 # Next.js App Router pages
+│   ├── (auth)/          # sign-in, sign-up
+│   └── dashboard/       # billing, instance, settings, terminal
+├── components/
+│   ├── ui/              # shadcn/ui (button, card, dialog, toast)
+│   ├── layout/          # dashboard-header, dashboard-sidebar
+│   ├── features/        # instance/, terminal/
+│   ├── providers/       # query-provider
+│   └── shared/          # empty-state, loading-spinner
+├── lib/
+│   ├── api/             # API client
+│   └── hooks/           # use-instances, use-billing
+└── middleware.ts        # Clerk route protection
 ```
 
 ## Key API Endpoints
 
-- `GET/POST/DELETE /api/instances` - Instance CRUD
-- `POST /api/instances/:id/start|stop|restart` - Instance control
-- `GET /api/terminal/:id` - WebSocket upgrade for terminal proxy
-- `POST /api/webhooks/stripe` - Stripe webhook handler
+### Instances
+```
+GET    /api/instances                        # List user's instances
+GET    /api/instances/:id                    # Get instance details
+POST   /api/instances                        # Create instance (triggers provision job)
+DELETE /api/instances/:id                    # Delete instance (triggers deprovision job)
+POST   /api/instances/:id/start|stop|restart # Control actions
+GET    /api/instances/:id/metrics            # CPU, disk metrics from Hetzner
+GET    /api/instances/:id/activity           # Activity log
+```
+
+### Terminal
+```
+GET    /api/terminal/:id                     # WebSocket upgrade for terminal proxy
+GET    /api/terminal/:id/status              # Terminal availability check
+```
+
+### Billing
+```
+POST   /api/billing/checkout                 # Create Stripe checkout session
+POST   /api/billing/portal                   # Create Stripe billing portal session
+GET    /api/billing/subscriptions
+GET    /api/billing/overview
+```
+
+### Webhooks
+```
+POST   /api/webhooks/stripe                  # Stripe webhook handler
+```
+
+## Environment Variables
+
+See `.env.example` for full list. Key variables:
+- `DATABASE_URL`, `REDIS_URL`
+- `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`
+- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
+- `HETZNER_API_TOKEN`, `HETZNER_SNAPSHOT_ID`
+- `TAILSCALE_API_KEY`, `TAILSCALE_TAILNET`
+- `RESEND_API_KEY`
+
+## Database Schema
+
+4 tables in `packages/db/src/schema/`:
+- **users**: Clerk user profiles with Stripe customer ID
+- **instances**: VM instances with Hetzner server/volume IDs, Tailscale IP, and status enum (pending, provisioning, starting, running, stopping, stopped, error, deprovisioning)
+- **subscriptions**: Stripe subscription records with status tracking
+- **activityLogs**: Audit trail with action enums and JSONB details
+
+## Background Jobs (BullMQ)
+
+- **provision**: Creates Hetzner VM + volume, generates cloud-init, waits for Tailscale online
+- **deprovision**: Cleanup with 7-day grace period
+- **backup**: (TODO) SSH + restic to Hetzner Storage Box
+- **monitor**: Health checks every 5 min, syncs instance status
+
+## Testing
+
+- Framework: Vitest
+- Run: `pnpm test` (all) or `pnpm --filter @clawdbot/api test` (api only)
+- Test files in: `apps/api/tests/`, `packages/config/tests/`
 
 ## Security Model
 

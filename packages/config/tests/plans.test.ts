@@ -68,6 +68,32 @@ describe('Plans Configuration', () => {
     it('returns undefined for invalid price id', () => {
       expect(getPlanByPriceId('invalid_price_id')).toBeUndefined();
     });
+
+    it('each plan has a unique priceId', () => {
+      const priceIds = Object.values(plans).map((p) => p.priceId);
+      const unique = new Set(priceIds);
+      expect(unique.size).toBe(priceIds.length);
+    });
+  });
+
+  describe('plan consistency', () => {
+    it('plan keys match plan IDs', () => {
+      Object.entries(plans).forEach(([key, plan]) => {
+        expect(plan.id).toBe(key);
+      });
+    });
+
+    it('all plans have unique IDs', () => {
+      const ids = Object.values(plans).map((p) => p.id);
+      const unique = new Set(ids);
+      expect(unique.size).toBe(ids.length);
+    });
+
+    it('hetzner volume sizes match storage limits', () => {
+      Object.values(plans).forEach((plan: PlanConfig) => {
+        expect(plan.hetzner.volumeSize).toBe(plan.limits.storageGb);
+      });
+    });
   });
 });
 

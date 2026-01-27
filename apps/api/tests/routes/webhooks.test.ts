@@ -158,10 +158,10 @@ describe('Webhook Routes', () => {
 
       const mockDb = app.db as unknown as {
         limit: ReturnType<typeof vi.fn>;
-        where: ReturnType<typeof vi.fn>;
       };
+      // Subscription lookup via select().from().where().limit(1)
       mockDb.limit.mockResolvedValueOnce([{ id: 'sub_db123', stripeSubscriptionId: 'sub_test123' }]);
-      mockDb.where.mockResolvedValueOnce(undefined);
+      // update().set().where() — where returns this (default), awaited as non-thenable = fine
 
       const response = await app.inject({
         method: 'POST',
@@ -192,14 +192,12 @@ describe('Webhook Routes', () => {
 
       const mockDb = app.db as unknown as {
         limit: ReturnType<typeof vi.fn>;
-        where: ReturnType<typeof vi.fn>;
       };
       // Subscription lookup
       mockDb.limit.mockResolvedValueOnce([
         { id: 'sub_db123', instanceId: 'inst_123', userId: 'user_123' },
       ]);
-      // Update subscription
-      mockDb.where.mockResolvedValueOnce(undefined);
+      // update().set().where() — where returns this (default)
       // Instance lookup
       mockDb.limit.mockResolvedValueOnce([{ id: 'inst_123', serverId: '456', volumeId: '789' }]);
       // User lookup
@@ -272,6 +270,233 @@ describe('Webhook Routes', () => {
       expect(response.statusCode).toBe(200);
       const body = JSON.parse(response.body);
       expect(body.received).toBe(true);
+    });
+
+    it('handles checkout when user not found', async () => {
+      const services = app.services as {
+        stripe: { constructWebhookEvent: ReturnType<typeof vi.fn> };
+      };
+      services.stripe.constructWebhookEvent.mockReturnValue({
+        type: 'checkout.session.completed',
+        data: {
+          object: {
+            customer: 'cus_unknown',
+            subscription: 'sub_test123',
+            metadata: { plan: 'starter' },
+          },
+        },
+      });
+
+      const mockDb = app.db as unknown as {
+        limit: ReturnType<typeof vi.fn>;
+      };
+      mockDb.limit.mockResolvedValueOnce([]); // user not found
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/stripe',
+        headers: { 'stripe-signature': 'valid_signature' },
+        payload: {},
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.received).toBe(true);
+    });
+
+    it('handles subscription.updated when subscription not found', async () => {
+      const services = app.services as {
+        stripe: { constructWebhookEvent: ReturnType<typeof vi.fn> };
+      };
+      services.stripe.constructWebhookEvent.mockReturnValue({
+        type: 'customer.subscription.updated',
+        data: {
+          object: {
+            id: 'sub_unknown',
+            status: 'active',
+            current_period_start: Date.now() / 1000,
+            current_period_end: Date.now() / 1000 + 30 * 24 * 60 * 60,
+            cancel_at_period_end: false,
+          },
+        },
+      });
+
+      const mockDb = app.db as unknown as {
+        limit: ReturnType<typeof vi.fn>;
+      };
+      mockDb.limit.mockResolvedValueOnce([]); // subscription not found
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/stripe',
+        headers: { 'stripe-signature': 'valid_signature' },
+        payload: {},
+      });
+
+      expect(response.statusCode).toBe(200);
+    });
+
+    it('handles subscription.deleted when subscription not found', async () => {
+      const services = app.services as {
+        stripe: { constructWebhookEvent: ReturnType<typeof vi.fn> };
+      };
+      services.stripe.constructWebhookEvent.mockReturnValue({
+        type: 'customer.subscription.deleted',
+        data: {
+          object: { id: 'sub_unknown' },
+        },
+      });
+
+      const mockDb = app.db as unknown as {
+        limit: ReturnType<typeof vi.fn>;
+      };
+      mockDb.limit.mockResolvedValueOnce([]); // subscription not found
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/stripe',
+        headers: { 'stripe-signature': 'valid_signature' },
+        payload: {},
+      });
+
+      expect(response.statusCode).toBe(200);
+    });
+
+    it('handles subscription.deleted with 7-day grace period deprovision', async () => {
+      const services = app.services as {
+        stripe: { constructWebhookEvent: ReturnType<typeof vi.fn> };
+        email: { sendSubscriptionCanceledEmail: ReturnType<typeof vi.fn> };
+      };
+      services.stripe.constructWebhookEvent.mockReturnValue({
+        type: 'customer.subscription.deleted',
+        data: {
+          object: { id: 'sub_test123' },
+        },
+      });
+
+      const mockDb = app.db as unknown as {
+        limit: ReturnType<typeof vi.fn>;
+      };
+      // Subscription lookup
+      mockDb.limit.mockResolvedValueOnce([
+        { id: 'sub_db123', instanceId: 'inst_123', userId: 'user_123' },
+      ]);
+      // update().set().where() — where returns this (default)
+      // Instance lookup
+      mockDb.limit.mockResolvedValueOnce([{ id: 'inst_123', serverId: '456', volumeId: '789' }]);
+      // User lookup
+      mockDb.limit.mockResolvedValueOnce([{ id: 'user_123', email: 'test@example.com' }]);
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/stripe',
+        headers: { 'stripe-signature': 'valid_signature' },
+        payload: {},
+      });
+
+      expect(response.statusCode).toBe(200);
+
+      // Verify cancellation email was sent
+      expect(services.email.sendSubscriptionCanceledEmail).toHaveBeenCalledWith(
+        'test@example.com',
+        'test'
+      );
+    });
+
+    it('handles subscription.updated with past_due status', async () => {
+      const services = app.services as {
+        stripe: { constructWebhookEvent: ReturnType<typeof vi.fn> };
+      };
+      services.stripe.constructWebhookEvent.mockReturnValue({
+        type: 'customer.subscription.updated',
+        data: {
+          object: {
+            id: 'sub_test123',
+            status: 'past_due',
+            current_period_start: Date.now() / 1000,
+            current_period_end: Date.now() / 1000 + 30 * 24 * 60 * 60,
+            cancel_at_period_end: false,
+          },
+        },
+      });
+
+      const mockDb = app.db as unknown as {
+        limit: ReturnType<typeof vi.fn>;
+      };
+      mockDb.limit.mockResolvedValueOnce([{ id: 'sub_db123', stripeSubscriptionId: 'sub_test123' }]);
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/stripe',
+        headers: { 'stripe-signature': 'valid_signature' },
+        payload: {},
+      });
+
+      expect(response.statusCode).toBe(200);
+    });
+
+    it('handles subscription.updated with trialing status', async () => {
+      const services = app.services as {
+        stripe: { constructWebhookEvent: ReturnType<typeof vi.fn> };
+      };
+      services.stripe.constructWebhookEvent.mockReturnValue({
+        type: 'customer.subscription.updated',
+        data: {
+          object: {
+            id: 'sub_test123',
+            status: 'trialing',
+            current_period_start: Date.now() / 1000,
+            current_period_end: Date.now() / 1000 + 14 * 24 * 60 * 60,
+            cancel_at_period_end: false,
+          },
+        },
+      });
+
+      const mockDb = app.db as unknown as {
+        limit: ReturnType<typeof vi.fn>;
+      };
+      mockDb.limit.mockResolvedValueOnce([{ id: 'sub_db123', stripeSubscriptionId: 'sub_test123' }]);
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/stripe',
+        headers: { 'stripe-signature': 'valid_signature' },
+        payload: {},
+      });
+
+      expect(response.statusCode).toBe(200);
+    });
+
+    it('handles subscription.updated with paused status', async () => {
+      const services = app.services as {
+        stripe: { constructWebhookEvent: ReturnType<typeof vi.fn> };
+      };
+      services.stripe.constructWebhookEvent.mockReturnValue({
+        type: 'customer.subscription.updated',
+        data: {
+          object: {
+            id: 'sub_test123',
+            status: 'paused',
+            current_period_start: Date.now() / 1000,
+            current_period_end: Date.now() / 1000 + 30 * 24 * 60 * 60,
+            cancel_at_period_end: false,
+          },
+        },
+      });
+
+      const mockDb = app.db as unknown as {
+        limit: ReturnType<typeof vi.fn>;
+      };
+      mockDb.limit.mockResolvedValueOnce([{ id: 'sub_db123', stripeSubscriptionId: 'sub_test123' }]);
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/stripe',
+        headers: { 'stripe-signature': 'valid_signature' },
+        payload: {},
+      });
+
+      expect(response.statusCode).toBe(200);
     });
   });
 });
