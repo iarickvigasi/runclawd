@@ -71,7 +71,7 @@ export async function buildApp() {
 
   // Register CORS
   await app.register(cors, {
-    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+    origin: process.env.CORS_ORIGIN || 'http://localhost:6100',
     credentials: true,
   });
 

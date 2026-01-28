@@ -64,7 +64,7 @@ export function XTermTerminal({ instanceId }: XTermTerminalProps) {
       // Connect to WebSocket
       const _token = await getToken(); // Token available for future auth implementation
       const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${wsProtocol}//${process.env.NEXT_PUBLIC_API_HOST || 'localhost:3001'}/api/terminal/${instanceId}`;
+      const wsUrl = `${wsProtocol}//${process.env.NEXT_PUBLIC_API_HOST || 'localhost:6001'}/api/terminal/${instanceId}`;
 
       ws = new WebSocket(wsUrl);
 

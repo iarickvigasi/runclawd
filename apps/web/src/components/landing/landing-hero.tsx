@@ -33,7 +33,7 @@ function TypingTerminal() {
         <span className="h-3 w-3 rounded-full bg-red-500" />
         <span className="h-3 w-3 rounded-full bg-yellow-500" />
         <span className="h-3 w-3 rounded-full bg-green-500" />
-        <span className="ml-2 text-xs text-muted-foreground">moltbots.ai — deploy</span>
+        <span className="ml-2 text-xs text-muted-foreground">moltbots.cloud — deploy</span>
       </div>
 
       {/* Terminal body */}
@@ -91,7 +91,7 @@ export function LandingHero() {
 
         {/* CTAs */}
         <div className="mt-10 flex justify-center gap-4">
-          <Link href="/sign-up">
+          <Link href="/sign-up?plan=pro">
             <Button size="lg">Launch My Server →</Button>
           </Link>
           <a href="#pricing">

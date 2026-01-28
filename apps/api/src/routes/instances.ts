@@ -4,6 +4,7 @@ import { eq, and } from 'drizzle-orm';
 import { instances, activityLogs } from '@clawdbot/db/schema';
 import { NotFoundError, BadRequestError } from '../lib/errors.js';
 import { getProvisionQueue } from '../jobs/index.js';
+import type { ProvisioningProgress } from '@clawdbot/types';
 
 const createInstanceSchema = z.object({
   plan: z.enum(['starter', 'pro', 'enterprise']),
@@ -289,6 +290,138 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
         data: null,
       };
     }
+  });
+
+  // SSE stream for provisioning progress
+  fastify.get<{ Params: { id: string }; Querystring: { token?: string } }>(
+    '/:id/provision-stream',
+    async (request, reply) => {
+      // Verify ownership
+      const [instance] = await fastify.db
+        .select()
+        .from(instances)
+        .where(and(eq(instances.id, request.params.id), eq(instances.userId, request.user!.id)))
+        .limit(1);
+
+      if (!instance) {
+        throw new NotFoundError('Instance');
+      }
+
+      // Hijack the response for raw streaming
+      reply.hijack();
+
+      const raw = reply.raw;
+      raw.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        Connection: 'keep-alive',
+        'Access-Control-Allow-Origin': process.env.CORS_ORIGIN || 'http://localhost:6100',
+        'Access-Control-Allow-Credentials': 'true',
+      });
+
+      // Send current state from Redis hash immediately
+      const key = `provision:progress:${instance.id}`;
+      const currentState = await fastify.redis.hgetall(key);
+      if (currentState && currentState.step) {
+        const progress: ProvisioningProgress = {
+          instanceId: instance.id,
+          step: currentState.step as ProvisioningProgress['step'],
+          percent: parseInt(currentState.percent || '0'),
+          message: currentState.message || '',
+          updatedAt: currentState.updatedAt || new Date().toISOString(),
+          ...(currentState.error && { error: currentState.error }),
+        };
+        raw.write(`data: ${JSON.stringify(progress)}\n\n`);
+      }
+
+      // Create a dedicated subscriber connection (ioredis requires it for subscriptions)
+      const subscriber = fastify.redis.duplicate();
+      const channel = `provision:events:${instance.id}`;
+
+      subscriber.subscribe(channel, (err) => {
+        if (err) {
+          fastify.log.error({ err, instanceId: instance.id }, 'SSE subscribe error');
+          raw.end();
+          return;
+        }
+      });
+
+      subscriber.on('message', (_ch: string, message: string) => {
+        raw.write(`data: ${message}\n\n`);
+
+        // Close on complete or error
+        try {
+          const parsed = JSON.parse(message) as ProvisioningProgress;
+          if (parsed.step === 'complete' || parsed.step === 'error') {
+            setTimeout(() => {
+              subscriber.unsubscribe(channel);
+              subscriber.quit();
+              raw.end();
+            }, 500);
+          }
+        } catch {
+          // ignore parse errors
+        }
+      });
+
+      // Heartbeat every 15s to keep connection alive
+      const heartbeat = setInterval(() => {
+        raw.write(': heartbeat\n\n');
+      }, 15000);
+
+      // Cleanup on client disconnect
+      request.raw.on('close', () => {
+        clearInterval(heartbeat);
+        subscriber.unsubscribe(channel).catch(() => {});
+        subscriber.quit().catch(() => {});
+      });
+    }
+  );
+
+  // Polling fallback for provisioning progress
+  fastify.get<{ Params: { id: string } }>('/:id/provision-status', async (request) => {
+    const [instance] = await fastify.db
+      .select()
+      .from(instances)
+      .where(and(eq(instances.id, request.params.id), eq(instances.userId, request.user!.id)))
+      .limit(1);
+
+    if (!instance) {
+      throw new NotFoundError('Instance');
+    }
+
+    // Read from Redis hash
+    const key = `provision:progress:${instance.id}`;
+    const currentState = await fastify.redis.hgetall(key);
+
+    if (currentState && currentState.step) {
+      const progress: ProvisioningProgress = {
+        instanceId: instance.id,
+        step: currentState.step as ProvisioningProgress['step'],
+        percent: parseInt(currentState.percent || '0'),
+        message: currentState.message || '',
+        updatedAt: currentState.updatedAt || new Date().toISOString(),
+        ...(currentState.error && { error: currentState.error }),
+      };
+
+      return {
+        success: true,
+        data: progress,
+      };
+    }
+
+    // Fallback to instance status
+    return {
+      success: true,
+      data: {
+        instanceId: instance.id,
+        step: instance.status === 'running' ? 'complete' : instance.status === 'error' ? 'error' : 'queued',
+        percent: instance.status === 'running' ? 100 : instance.status === 'error' ? -1 : 0,
+        message: instance.status === 'running' ? 'Your Moltbot is live!' : instance.status === 'error' ? (instance.errorMessage || 'Unknown error') : 'Waiting to start...',
+        updatedAt: instance.updatedAt.toISOString(),
+        ...(instance.errorMessage && { error: instance.errorMessage }),
+      } as ProvisioningProgress,
+    };
   });
 
   // Get instance activity logs

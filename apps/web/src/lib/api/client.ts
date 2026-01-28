@@ -1,6 +1,6 @@
-import type { ApiResponse, Instance, Subscription, ActivityLog } from '@clawdbot/types';
+import type { ApiResponse, Instance, Subscription, ActivityLog, ProvisioningProgress } from '@clawdbot/types';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:6001';
 
 interface FetchOptions extends RequestInit {
   token?: string;
@@ -86,6 +86,10 @@ export const api = {
       `/api/terminal/${id}/status`,
       { token }
     ),
+
+  // Provisioning
+  getProvisionStatus: (id: string, token: string) =>
+    fetchApi<ProvisioningProgress>(`/api/instances/${id}/provision-status`, { token }),
 
   // Billing
   createCheckout: (plan: string, successUrl: string, cancelUrl: string, token: string) =>

@@ -72,7 +72,7 @@ describe('useCreateCheckout', () => {
     vi.clearAllMocks();
     // Mock window.location
     Object.defineProperty(window, 'location', {
-      value: { origin: 'http://localhost:3000', href: '' },
+      value: { origin: 'http://localhost:6100', href: '' },
       writable: true,
     });
   });
@@ -93,8 +93,8 @@ describe('useCreateCheckout', () => {
 
     expect(mockApi.createCheckout).toHaveBeenCalledWith(
       'starter',
-      'http://localhost:3000/dashboard?checkout=success',
-      'http://localhost:3000/dashboard?checkout=canceled',
+      'http://localhost:6100/deploy/progress?checkout=success&plan=starter',
+      'http://localhost:6100/deploy?checkout=canceled',
       'mock_token'
     );
   });
@@ -121,7 +121,7 @@ describe('useCreatePortalSession', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     Object.defineProperty(window, 'location', {
-      value: { origin: 'http://localhost:3000', href: '' },
+      value: { origin: 'http://localhost:6100', href: '' },
       writable: true,
     });
   });
@@ -141,7 +141,7 @@ describe('useCreatePortalSession', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(mockApi.createPortalSession).toHaveBeenCalledWith(
-      'http://localhost:3000/dashboard/billing',
+      'http://localhost:6100/dashboard/billing',
       'mock_token'
     );
   });

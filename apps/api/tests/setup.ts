@@ -2,7 +2,7 @@ import { vi, beforeAll, afterAll, afterEach } from 'vitest';
 
 // Mock environment variables
 process.env.NODE_ENV = 'test';
-process.env.DATABASE_URL = 'postgres://test:test@localhost:5432/test';
+process.env.DATABASE_URL = 'postgres://test:test@localhost:6432/test';
 process.env.REDIS_URL = 'redis://localhost:6379';
 process.env.CLERK_SECRET_KEY = 'sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
 process.env.STRIPE_SECRET_KEY = 'sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx';

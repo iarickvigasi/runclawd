@@ -172,7 +172,7 @@ Test environment variables are configured in `tests/setup.ts`:
 
 ```typescript
 process.env.NODE_ENV = 'test';
-process.env.DATABASE_URL = 'postgres://test:test@localhost:5432/test';
+process.env.DATABASE_URL = 'postgres://test:test@localhost:6432/test';
 // ... other test env vars
 ```
 

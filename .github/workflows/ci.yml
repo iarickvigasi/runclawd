@@ -48,7 +48,7 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: clawdbot_test
         ports:
-          - 5432:5432
+          - 6432:5432
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -88,7 +88,7 @@ jobs:
       - name: Run tests with coverage
         run: pnpm test -- --coverage
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/clawdbot_test
+          DATABASE_URL: postgresql://postgres:postgres@localhost:6432/clawdbot_test
           REDIS_URL: redis://localhost:6379
 
       - name: Upload coverage reports

@@ -19,7 +19,7 @@ export function LandingNav() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold">
           <Bot className="h-5 w-5" />
-          Moltbots.ai
+          Moltbots.cloud
         </Link>
 
         {/* Desktop links */}

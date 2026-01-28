@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { api } from '@/lib/api/client';
 
-const API_URL = 'http://localhost:3001';
+const API_URL = 'http://localhost:6001';
 const TOKEN = 'test-auth-token';
 
 function mockFetchResponse(data: unknown, ok = true, status = 200) {

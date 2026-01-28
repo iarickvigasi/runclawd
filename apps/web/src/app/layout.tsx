@@ -8,7 +8,7 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Moltbots.ai — Managed Moltbot Hosting',
+  title: 'Moltbots.cloud — Managed Moltbot Hosting',
   description:
     'Deploy a private, security-hardened Moltbot server in 5 minutes. Docker-sandboxed, auto-updated, fully managed.',
 };
