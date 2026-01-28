@@ -8,15 +8,12 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'ClawdBot - Managed AI Assistant Hosting',
-  description: 'Get your own dedicated ClawdBot AI assistant instance with zero setup.',
+  title: 'Moltbots.ai — Managed Moltbot Hosting',
+  description:
+    'Deploy a private, security-hardened Moltbot server in 5 minutes. Docker-sandboxed, auto-updated, fully managed.',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider>
       <html lang="en">

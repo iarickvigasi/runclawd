@@ -5,6 +5,8 @@ export interface PlanConfig {
   name: string;
   description: string;
   price: number;
+  infraCostEur: number;
+  serviceFee: number;
   priceId: string;
   features: string[];
   limits: {
@@ -23,7 +25,9 @@ export const plans: Record<PlanType, PlanConfig> = {
     id: 'starter',
     name: 'Starter',
     description: 'Perfect for personal use and small projects',
-    price: 29,
+    price: 13,
+    infraCostEur: 3.49,
+    serviceFee: 9,
     priceId: process.env.STRIPE_STARTER_PRICE_ID || 'price_starter',
     features: [
       '2 vCPU cores',
@@ -31,7 +35,7 @@ export const plans: Record<PlanType, PlanConfig> = {
       '40 GB SSD storage',
       'Daily backups',
       'Web terminal access',
-      'Email support',
+      'Dedicated support',
     ],
     limits: {
       cpu: 2,
@@ -39,7 +43,7 @@ export const plans: Record<PlanType, PlanConfig> = {
       storageGb: 40,
     },
     hetzner: {
-      serverType: 'cx22',
+      serverType: 'cx23',
       volumeSize: 40,
     },
   },
@@ -47,51 +51,52 @@ export const plans: Record<PlanType, PlanConfig> = {
     id: 'pro',
     name: 'Pro',
     description: 'For power users and growing teams',
-    price: 79,
+    price: 15,
+    infraCostEur: 5.49,
+    serviceFee: 9,
     priceId: process.env.STRIPE_PRO_PRICE_ID || 'price_pro',
     features: [
       '4 vCPU cores',
       '8 GB RAM',
-      '100 GB SSD storage',
+      '80 GB SSD storage',
       'Daily backups',
       'Web terminal access',
-      'Priority support',
-      'Custom domain',
+      'Dedicated support',
     ],
     limits: {
       cpu: 4,
       memoryGb: 8,
-      storageGb: 100,
+      storageGb: 80,
     },
     hetzner: {
-      serverType: 'cx32',
-      volumeSize: 100,
+      serverType: 'cx33',
+      volumeSize: 80,
     },
   },
   enterprise: {
     id: 'enterprise',
     name: 'Enterprise',
     description: 'For organizations with advanced needs',
-    price: 199,
+    price: 19,
+    infraCostEur: 9.49,
+    serviceFee: 9,
     priceId: process.env.STRIPE_ENTERPRISE_PRICE_ID || 'price_enterprise',
     features: [
       '8 vCPU cores',
       '16 GB RAM',
-      '250 GB SSD storage',
-      'Hourly backups',
+      '160 GB SSD storage',
+      'Daily backups',
       'Web terminal access',
       'Dedicated support',
-      'Custom domain',
-      'SLA guarantee',
     ],
     limits: {
       cpu: 8,
       memoryGb: 16,
-      storageGb: 250,
+      storageGb: 160,
     },
     hetzner: {
-      serverType: 'cx42',
-      volumeSize: 250,
+      serverType: 'cx43',
+      volumeSize: 160,
     },
   },
 };
