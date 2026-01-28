@@ -139,6 +139,29 @@ export interface CheckoutSessionResponse {
   sessionId: string;
 }
 
+// Provisioning progress types
+export type ProvisioningStep =
+  | 'queued'
+  | 'creating_server'
+  | 'creating_volume'
+  | 'configuring_firewall'
+  | 'installing_packages'
+  | 'installing_docker'
+  | 'installing_moltbot'
+  | 'connecting_network'
+  | 'health_check'
+  | 'complete'
+  | 'error';
+
+export interface ProvisioningProgress {
+  instanceId: string;
+  step: ProvisioningStep;
+  percent: number;
+  message: string;
+  updatedAt: string;
+  error?: string;
+}
+
 // Hetzner types
 export interface HetznerServerConfig {
   name: string;
