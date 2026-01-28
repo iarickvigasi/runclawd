@@ -25,6 +25,15 @@ COPY tsconfig.json ./
 RUN pnpm --filter @clawdbot/types build
 RUN pnpm --filter @clawdbot/config build
 
+# Build args for Next.js public env vars (needed at build time)
+ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_APP_URL
+
+ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
+
 # Build Next.js app (standalone output)
 RUN pnpm --filter @clawdbot/web build
 
