@@ -1,12 +1,13 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useInstance } from '@/lib/hooks/use-instances';
 import { XTermTerminal } from '@/components/features/terminal/xterm-terminal';
 import { TerminalHeader } from '@/components/features/terminal/terminal-header';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
 
-export default function TerminalPage() {
+function TerminalContent() {
   const searchParams = useSearchParams();
   const instanceId = searchParams.get('id');
 
@@ -53,5 +54,19 @@ export default function TerminalPage() {
         <XTermTerminal instanceId={instance.id} />
       </div>
     </div>
+  );
+}
+
+export default function TerminalPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-96 items-center justify-center">
+          <LoadingSpinner />
+        </div>
+      }
+    >
+      <TerminalContent />
+    </Suspense>
   );
 }

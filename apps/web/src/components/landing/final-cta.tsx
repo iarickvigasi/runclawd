@@ -13,7 +13,7 @@ export function FinalCta() {
             Your personal AI assistant is 5 minutes away.
           </p>
           <div className="mt-8">
-            <Link href="/sign-up">
+            <Link href="/sign-up?plan=pro">
               <Button size="lg">Launch My Server →</Button>
             </Link>
           </div>

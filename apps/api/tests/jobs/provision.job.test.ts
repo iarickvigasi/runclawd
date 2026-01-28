@@ -30,6 +30,11 @@ function createMockApp() {
       values: vi.fn().mockReturnThis(),
       returning: vi.fn(),
     },
+    redis: {
+      hset: vi.fn().mockResolvedValue('OK'),
+      expire: vi.fn().mockResolvedValue(1),
+      publish: vi.fn().mockResolvedValue(1),
+    },
     services: {
       tailscale: {
         createAuthKey: vi.fn().mockResolvedValue({ key: 'tskey-auth-test' }),
@@ -51,8 +56,15 @@ function createMockApp() {
   } as any;
 }
 
+function createMockJob() {
+  return {
+    updateProgress: vi.fn().mockResolvedValue(undefined),
+  } as any;
+}
+
 describe('provisionWorker', () => {
   let mockApp: ReturnType<typeof createMockApp>;
+  let mockJob: ReturnType<typeof createMockJob>;
   const jobData: ProvisionJobData = {
     instanceId: 'inst_test',
     userId: 'user_test',
@@ -62,6 +74,7 @@ describe('provisionWorker', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     mockApp = createMockApp();
+    mockJob = createMockJob();
   });
 
   afterEach(() => {
@@ -83,7 +96,7 @@ describe('provisionWorker', () => {
   it('updates status to provisioning', async () => {
     setupHappyPath();
 
-    const promise = provisionWorker(jobData, mockApp);
+    const promise = provisionWorker(jobData, mockApp, mockJob);
     await vi.advanceTimersByTimeAsync(5000);
     await promise;
 
@@ -101,7 +114,7 @@ describe('provisionWorker', () => {
 
     const invalidData = { ...jobData, plan: 'invalid' as any };
 
-    await expect(provisionWorker(invalidData, mockApp)).rejects.toThrow('Invalid plan: invalid');
+    await expect(provisionWorker(invalidData, mockApp, mockJob)).rejects.toThrow('Invalid plan: invalid');
   });
 
   it('throws when instance not found', async () => {
@@ -110,13 +123,13 @@ describe('provisionWorker', () => {
       .mockResolvedValueOnce([]) // instance lookup - empty
       .mockResolvedValueOnce([{ id: 'user_test', email: 'test@test.com' }]); // user in catch
 
-    await expect(provisionWorker(jobData, mockApp)).rejects.toThrow('Instance not found');
+    await expect(provisionWorker(jobData, mockApp, mockJob)).rejects.toThrow('Instance not found');
   });
 
   it('creates Tailscale auth key', async () => {
     setupHappyPath();
 
-    const promise = provisionWorker(jobData, mockApp);
+    const promise = provisionWorker(jobData, mockApp, mockJob);
     await vi.advanceTimersByTimeAsync(5000);
     await promise;
 
@@ -130,7 +143,7 @@ describe('provisionWorker', () => {
   it('creates Hetzner server and volume', async () => {
     setupHappyPath();
 
-    const promise = provisionWorker(jobData, mockApp);
+    const promise = provisionWorker(jobData, mockApp, mockJob);
     await vi.advanceTimersByTimeAsync(5000);
     await promise;
 
@@ -145,7 +158,7 @@ describe('provisionWorker', () => {
   it('updates status to starting after server creation', async () => {
     setupHappyPath();
 
-    const promise = provisionWorker(jobData, mockApp);
+    const promise = provisionWorker(jobData, mockApp, mockJob);
     await vi.advanceTimersByTimeAsync(5000);
     await promise;
 
@@ -165,7 +178,7 @@ describe('provisionWorker', () => {
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce('100.64.0.1');
 
-    const promise = provisionWorker(jobData, mockApp);
+    const promise = provisionWorker(jobData, mockApp, mockJob);
     await vi.advanceTimersByTimeAsync(5000); // first poll → null
     await vi.advanceTimersByTimeAsync(5000); // second poll → IP
     await promise;
@@ -181,7 +194,7 @@ describe('provisionWorker', () => {
       .mockResolvedValueOnce([user]); // user lookup in catch
     mockApp.services.tailscale.getDeviceIp.mockResolvedValue(null);
 
-    const promise = provisionWorker(jobData, mockApp);
+    const promise = provisionWorker(jobData, mockApp, mockJob);
     // Attach a no-op catch to prevent unhandled rejection while timers advance
     promise.catch(() => {});
     // Advance past all 60 attempts * 5s = 300,000ms
@@ -194,7 +207,7 @@ describe('provisionWorker', () => {
   it('updates status to running on success', async () => {
     setupHappyPath();
 
-    const promise = provisionWorker(jobData, mockApp);
+    const promise = provisionWorker(jobData, mockApp, mockJob);
     await vi.advanceTimersByTimeAsync(5000);
     await promise;
 
@@ -206,7 +219,7 @@ describe('provisionWorker', () => {
   it('logs activity on success', async () => {
     setupHappyPath();
 
-    const promise = provisionWorker(jobData, mockApp);
+    const promise = provisionWorker(jobData, mockApp, mockJob);
     await vi.advanceTimersByTimeAsync(5000);
     await promise;
 
@@ -216,7 +229,7 @@ describe('provisionWorker', () => {
   it('sends ready email on success', async () => {
     setupHappyPath();
 
-    const promise = provisionWorker(jobData, mockApp);
+    const promise = provisionWorker(jobData, mockApp, mockJob);
     await vi.advanceTimersByTimeAsync(5000);
     await promise;
 
@@ -232,7 +245,7 @@ describe('provisionWorker', () => {
       .mockResolvedValueOnce([]) // instance not found triggers error
       .mockResolvedValueOnce([{ id: 'user_test', email: 'test@test.com' }]); // user for error email
 
-    await expect(provisionWorker(jobData, mockApp)).rejects.toThrow();
+    await expect(provisionWorker(jobData, mockApp, mockJob)).rejects.toThrow();
 
     expect(mockApp.db.set).toHaveBeenCalledWith(
       expect.objectContaining({ status: 'error' })

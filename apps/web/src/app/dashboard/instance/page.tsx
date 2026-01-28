@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useInstance, useInstanceActivity } from '@/lib/hooks/use-instances';
 import { InstanceDetails } from '@/components/features/instance/instance-details';
@@ -7,7 +8,7 @@ import { InstanceActions } from '@/components/features/instance/instance-actions
 import { ActivityLog } from '@/components/features/instance/activity-log';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
 
-export default function InstancePage() {
+function InstanceContent() {
   const searchParams = useSearchParams();
   const instanceId = searchParams.get('id');
 
@@ -55,5 +56,19 @@ export default function InstancePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function InstancePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-96 items-center justify-center">
+          <LoadingSpinner />
+        </div>
+      }
+    >
+      <InstanceContent />
+    </Suspense>
   );
 }

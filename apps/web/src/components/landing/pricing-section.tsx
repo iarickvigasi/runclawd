@@ -56,7 +56,7 @@ export function PricingSection() {
                   </ul>
                 </CardContent>
                 <CardFooter>
-                  <Link href="/sign-up" className="w-full">
+                  <Link href={`/sign-up?plan=${plan.id}`} className="w-full">
                     <Button className="w-full" variant={isPro ? 'default' : 'outline'}>
                       {isPro ? 'Launch My Server' : 'Get Started'}
                     </Button>

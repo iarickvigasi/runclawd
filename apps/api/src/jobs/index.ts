@@ -37,7 +37,7 @@ export async function startWorkers(app: FastifyInstance) {
     'provision',
     async (job) => {
       if (job.name === 'provision') {
-        return provisionWorker(job.data as ProvisionJobData, app);
+        return provisionWorker(job.data as ProvisionJobData, app, job);
       } else if (job.name === 'deprovision') {
         return deprovisionWorker(job.data as DeprovisionJobData, app);
       }

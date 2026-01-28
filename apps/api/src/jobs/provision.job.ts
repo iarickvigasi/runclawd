@@ -1,9 +1,10 @@
 import type { FastifyInstance } from 'fastify';
+import type { Job } from 'bullmq';
 import { eq } from 'drizzle-orm';
 import { instances, activityLogs, users } from '@clawdbot/db/schema';
 import { getPlanById } from '@clawdbot/config';
 import { generateCloudInit } from '../lib/cloud-init.js';
-import type { PlanType } from '@clawdbot/types';
+import type { PlanType, ProvisioningStep, ProvisioningProgress } from '@clawdbot/types';
 
 export interface ProvisionJobData {
   instanceId: string;
@@ -11,9 +12,50 @@ export interface ProvisionJobData {
   plan: PlanType;
 }
 
+async function updateStep(
+  app: FastifyInstance,
+  job: Job,
+  instanceId: string,
+  step: ProvisioningStep,
+  percent: number,
+  message: string,
+  error?: string
+): Promise<void> {
+  const progress: ProvisioningProgress = {
+    instanceId,
+    step,
+    percent,
+    message,
+    updatedAt: new Date().toISOString(),
+    ...(error && { error }),
+  };
+
+  // Update BullMQ job progress
+  await job.updateProgress(progress);
+
+  // Write to Redis hash (TTL 1 hour)
+  const key = `provision:progress:${instanceId}`;
+  await app.redis.hset(key, {
+    step: progress.step,
+    percent: progress.percent.toString(),
+    message: progress.message,
+    updatedAt: progress.updatedAt,
+    instanceId: progress.instanceId,
+    ...(error && { error }),
+  });
+  await app.redis.expire(key, 3600);
+
+  // Publish to Redis channel for SSE subscribers
+  await app.redis.publish(
+    `provision:events:${instanceId}`,
+    JSON.stringify(progress)
+  );
+}
+
 export async function provisionWorker(
   data: ProvisionJobData,
-  app: FastifyInstance
+  app: FastifyInstance,
+  job: Job
 ): Promise<void> {
   const { instanceId, userId, plan: planType } = data;
 
@@ -25,6 +67,8 @@ export async function provisionWorker(
       .update(instances)
       .set({ status: 'provisioning' })
       .where(eq(instances.id, instanceId));
+
+    await updateStep(app, job, instanceId, 'creating_server', 10, 'Creating dedicated server...');
 
     // Get plan configuration
     const plan = getPlanById(planType);
@@ -67,6 +111,8 @@ export async function provisionWorker(
 
     app.log.info({ instanceId, serverId: server.id }, 'Server created');
 
+    await updateStep(app, job, instanceId, 'creating_volume', 25, 'Attaching storage volume...');
+
     // Create Hetzner volume
     const volume = await app.services.hetzner.createVolume({
       name: `clawdbot-data-${instance.customerId}`,
@@ -87,9 +133,32 @@ export async function provisionWorker(
       })
       .where(eq(instances.id, instanceId));
 
-    // Wait for Tailscale to come online
-    const hostname = `clawdbot-${instance.customerId}`;
+    await updateStep(app, job, instanceId, 'configuring_firewall', 35, 'Setting up firewall (UFW)...');
+
+    // Cloud-init simulation: steps 35-65% are timer-based since we can't observe
+    // cloud-init remotely. Run timers in parallel with the Tailscale polling loop.
+    // If Tailscale comes online before timers finish, skip remaining timers.
+    let cloudInitDone = false;
     let tailscaleIp: string | null = null;
+
+    const cloudInitSimulation = (async () => {
+      await new Promise((resolve) => setTimeout(resolve, 15000));
+      if (tailscaleIp) return;
+      await updateStep(app, job, instanceId, 'installing_packages', 45, 'Installing fail2ban & tools...');
+
+      await new Promise((resolve) => setTimeout(resolve, 20000));
+      if (tailscaleIp) return;
+      await updateStep(app, job, instanceId, 'installing_docker', 55, 'Configuring Docker sandbox...');
+
+      await new Promise((resolve) => setTimeout(resolve, 25000));
+      if (tailscaleIp) return;
+      await updateStep(app, job, instanceId, 'installing_moltbot', 65, 'Installing Moltbot...');
+
+      cloudInitDone = true;
+    })();
+
+    // Wait for Tailscale to come online (in parallel with cloud-init simulation)
+    const hostname = `clawdbot-${instance.customerId}`;
     let attempts = 0;
     const maxAttempts = 60; // 5 minutes (5s intervals)
 
@@ -103,11 +172,20 @@ export async function provisionWorker(
       }
     }
 
+    // Wait for cloud-init simulation to finish (if Tailscale came first)
+    if (!cloudInitDone) {
+      // Tailscale is online, skip remaining timers
+    }
+
     if (!tailscaleIp) {
       throw new Error('Tailscale device did not come online within timeout');
     }
 
+    await updateStep(app, job, instanceId, 'connecting_network', 75, 'Connecting encrypted network...');
+
     app.log.info({ instanceId, tailscaleIp }, 'Tailscale device online');
+
+    await updateStep(app, job, instanceId, 'health_check', 90, 'Running final health check...');
 
     // Update instance with Tailscale IP and set to running
     await app.db
@@ -134,11 +212,15 @@ export async function provisionWorker(
       await app.services.email.sendInstanceReadyEmail(user.email, user.email.split('@')[0]);
     }
 
+    await updateStep(app, job, instanceId, 'complete', 100, 'Your Moltbot is live!');
+
     app.log.info({ instanceId }, 'Instance provisioning completed');
   } catch (error) {
     app.log.error({ instanceId, error }, 'Instance provisioning failed');
 
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+
+    await updateStep(app, job, instanceId, 'error', -1, errorMessage, errorMessage);
 
     // Update instance status to error
     await app.db

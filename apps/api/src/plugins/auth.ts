@@ -26,7 +26,18 @@ const authPluginAsync: FastifyPluginAsync = async (fastify) => {
   fastify.decorate('authenticate', async (request: FastifyRequest) => {
     const auth = getAuth(request);
 
+    // Support ?token= query param for SSE endpoints (EventSource can't set headers)
     if (!auth.userId) {
+      const queryToken = (request.query as Record<string, string>)?.token;
+      if (queryToken) {
+        // Set the authorization header so Clerk can verify it
+        request.headers.authorization = `Bearer ${queryToken}`;
+        const retryAuth = getAuth(request);
+        if (retryAuth.userId) {
+          // Re-run with the token set
+          return fastify.authenticate(request);
+        }
+      }
       throw new UnauthorizedError('Authentication required');
     }
 
