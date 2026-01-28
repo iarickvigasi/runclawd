@@ -48,8 +48,8 @@ COPY --from=builder /app/packages/config/package.json ./packages/config/
 COPY --from=builder /app/packages/db/package.json ./packages/db/
 COPY --from=builder /app/apps/api/package.json ./apps/api/
 
-# Install production dependencies only
-RUN pnpm install --frozen-lockfile --prod
+# Install production dependencies only (skip prepare scripts like husky)
+RUN pnpm install --frozen-lockfile --prod --ignore-scripts
 
 # Copy built files
 COPY --from=builder /app/packages/types/dist ./packages/types/dist
