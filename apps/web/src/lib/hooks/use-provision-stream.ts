@@ -5,7 +5,7 @@ import { useAuth } from '@clerk/nextjs';
 import { api } from '@/lib/api/client';
 import type { ProvisioningProgress } from '@clawdbot/types';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:6001';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 export function useProvisionStream(instanceId: string | null) {
   const { getToken } = useAuth();
@@ -26,24 +26,27 @@ export function useProvisionStream(instanceId: string | null) {
     setConnected(false);
   }, []);
 
-  const startPolling = useCallback(async (id: string) => {
-    // Polling fallback: fetch every 3s
-    const poll = async () => {
-      try {
-        const token = await getToken();
-        if (!token) return;
-        const response = await api.getProvisionStatus(id, token);
-        if (response.data) {
-          setProgress(response.data);
+  const startPolling = useCallback(
+    async (id: string) => {
+      // Polling fallback: fetch every 3s
+      const poll = async () => {
+        try {
+          const token = await getToken();
+          if (!token) return;
+          const response = await api.getProvisionStatus(id, token);
+          if (response.data) {
+            setProgress(response.data);
+          }
+        } catch {
+          // ignore polling errors
         }
-      } catch {
-        // ignore polling errors
-      }
-    };
+      };
 
-    await poll(); // immediate first poll
-    pollingRef.current = setInterval(poll, 3000);
-  }, [getToken]);
+      await poll(); // immediate first poll
+      pollingRef.current = setInterval(poll, 3000);
+    },
+    [getToken]
+  );
 
   useEffect(() => {
     if (!instanceId) return;
