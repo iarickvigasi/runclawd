@@ -1,15 +1,18 @@
-import type { ApiResponse, Instance, Subscription, ActivityLog, ProvisioningProgress } from '@clawdbot/types';
+import type {
+  ApiResponse,
+  Instance,
+  Subscription,
+  ActivityLog,
+  ProvisioningProgress,
+} from '@clawdbot/types';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:6001';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 interface FetchOptions extends RequestInit {
   token?: string;
 }
 
-async function fetchApi<T>(
-  path: string,
-  options: FetchOptions = {}
-): Promise<ApiResponse<T>> {
+async function fetchApi<T>(path: string, options: FetchOptions = {}): Promise<ApiResponse<T>> {
   const { token, ...fetchOptions } = options;
 
   const headers: Record<string, string> = {
@@ -37,11 +40,9 @@ async function fetchApi<T>(
 
 export const api = {
   // Instances
-  getInstances: (token: string) =>
-    fetchApi<Instance[]>('/api/instances', { token }),
+  getInstances: (token: string) => fetchApi<Instance[]>('/api/instances', { token }),
 
-  getInstance: (id: string, token: string) =>
-    fetchApi<Instance>(`/api/instances/${id}`, { token }),
+  getInstance: (id: string, token: string) => fetchApi<Instance>(`/api/instances/${id}`, { token }),
 
   createInstance: (plan: string, token: string) =>
     fetchApi<Instance>('/api/instances', {

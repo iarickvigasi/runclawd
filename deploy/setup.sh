@@ -7,7 +7,7 @@ set -e
 # =============================================================================
 
 DOMAIN="moltbots.cloud"
-EMAIL="your-email@example.com"  # For Let's Encrypt notifications
+EMAIL="iarick.vigasi@gmail.com"  # For Let's Encrypt notifications
 APP_DIR="/opt/moltbots"
 
 echo "=========================================="

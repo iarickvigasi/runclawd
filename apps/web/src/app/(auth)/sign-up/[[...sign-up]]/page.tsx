@@ -8,11 +8,11 @@ export default async function SignUpPage({
   const params = await searchParams;
   const plan = params.plan;
 
-  const afterSignUpUrl = `/deploy${plan ? `?plan=${plan}` : ''}`;
+  const redirectUrl = `/deploy${plan ? `?plan=${plan}` : ''}`;
 
   return (
     <div className="flex min-h-screen items-center justify-center">
-      <SignUp afterSignUpUrl={afterSignUpUrl} />
+      <SignUp fallbackRedirectUrl={redirectUrl} />
     </div>
   );
 }
