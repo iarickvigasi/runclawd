@@ -69,6 +69,6 @@ jobs:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           script: |
             cd /opt/clawdbot
-            docker compose pull api
-            docker compose up -d api
+            docker compose -f docker/docker-compose.yml --env-file docker/.env --profile prod pull api
+            docker compose -f docker/docker-compose.yml --env-file docker/.env --profile prod up -d api
             docker image prune -f

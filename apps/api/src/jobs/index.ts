@@ -22,9 +22,11 @@ export function getMonitorQueue() {
 }
 
 export async function startWorkers(app: FastifyInstance) {
+  const redisUrl = new URL(process.env.REDIS_URL || 'redis://localhost:6379');
   const redisConnection = {
-    host: new URL(process.env.REDIS_URL || 'redis://localhost:6379').hostname,
-    port: parseInt(new URL(process.env.REDIS_URL || 'redis://localhost:6379').port || '6379'),
+    host: redisUrl.hostname,
+    port: parseInt(redisUrl.port || '6379'),
+    password: redisUrl.password || undefined,
   };
 
   // Create queues
@@ -45,17 +47,15 @@ export async function startWorkers(app: FastifyInstance) {
     { connection: redisConnection, concurrency: 5 }
   );
 
-  const backupWorkerInstance = new Worker(
-    'backup',
-    async (job) => backupWorker(job.data, app),
-    { connection: redisConnection, concurrency: 3 }
-  );
+  const backupWorkerInstance = new Worker('backup', async (job) => backupWorker(job.data, app), {
+    connection: redisConnection,
+    concurrency: 3,
+  });
 
-  const monitorWorkerInstance = new Worker(
-    'monitor',
-    async (job) => monitorWorker(job.data, app),
-    { connection: redisConnection, concurrency: 10 }
-  );
+  const monitorWorkerInstance = new Worker('monitor', async (job) => monitorWorker(job.data, app), {
+    connection: redisConnection,
+    concurrency: 10,
+  });
 
   // Set up recurring monitor job (every 5 minutes)
   await monitorQueue.add(

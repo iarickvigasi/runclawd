@@ -118,16 +118,18 @@ systemctl reload nginx
 echo "[8/8] Building and starting application..."
 cd $APP_DIR
 
+COMPOSE="docker compose -f docker/docker-compose.yml --env-file docker/.env --profile prod"
+
 # Build and start
-docker compose -f docker/docker-compose.prod.yml build
-docker compose -f docker/docker-compose.prod.yml up -d
+$COMPOSE build
+$COMPOSE up -d
 
 # Wait for services
 echo "Waiting for services to start..."
 sleep 10
 
 # Check status
-docker compose -f docker/docker-compose.prod.yml ps
+$COMPOSE ps
 
 echo ""
 echo "=========================================="
@@ -136,9 +138,10 @@ echo "=========================================="
 echo ""
 echo "Your app should be running at: https://$DOMAIN"
 echo ""
+COMPOSE_CMD="docker compose -f docker/docker-compose.yml --env-file docker/.env --profile prod"
 echo "Useful commands:"
-echo "  View logs:     docker compose -f docker/docker-compose.prod.yml logs -f"
-echo "  Restart:       docker compose -f docker/docker-compose.prod.yml restart"
-echo "  Stop:          docker compose -f docker/docker-compose.prod.yml down"
-echo "  Update:        git pull && docker compose -f docker/docker-compose.prod.yml up -d --build"
+echo "  View logs:     $COMPOSE_CMD logs -f"
+echo "  Restart:       $COMPOSE_CMD restart"
+echo "  Stop:          $COMPOSE_CMD down"
+echo "  Update:        git pull && $COMPOSE_CMD up -d --build"
 echo ""

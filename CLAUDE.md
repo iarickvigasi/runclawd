@@ -49,7 +49,10 @@ Key components:
 pnpm install
 
 # Start local services (Postgres, Redis)
-docker compose -f docker/docker-compose.yml up -d
+docker compose -f docker/docker-compose.yml --env-file .env up -d
+
+# Production (all services)
+# docker compose -f docker/docker-compose.yml --env-file docker/.env --profile prod up -d
 
 # Run database migrations
 pnpm db:migrate
