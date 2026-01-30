@@ -20,6 +20,9 @@ export function LandingNav() {
         <Link href="/" className="flex items-center gap-2 text-lg font-bold">
           <Bot className="h-5 w-5" />
           OpenClaw
+          <span className="ml-1 rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-400">
+            Beta
+          </span>
         </Link>
 
         {/* Desktop links */}

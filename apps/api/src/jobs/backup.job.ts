@@ -38,7 +38,7 @@ export async function backupWorker(data: BackupJobData, app: FastifyInstance): P
 
     // TODO: Implement actual backup logic
     // This would typically:
-    // 1. SSH into the VM via Tailscale
+    // 1. SSH into the VM via direct SSH (port 22)
     // 2. Run restic backup to Hetzner Storage Box
     // 3. Verify backup integrity
 

@@ -8,9 +8,9 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'OpenClaw — Managed AI Bot Hosting',
+  title: 'OpenClaw Beta — Managed AI Bot Hosting',
   description:
-    'Deploy a private, security-hardened OpenClaw bot in 5 minutes. Docker-sandboxed, auto-updated, fully managed.',
+    'Deploy an SSH key-secured OpenClaw bot in 5 minutes. Docker-sandboxed, UFW firewall, fail2ban, auto-updated, fully managed. Currently in Beta.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

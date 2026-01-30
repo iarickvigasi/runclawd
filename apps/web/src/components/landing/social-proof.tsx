@@ -2,7 +2,7 @@ import { Container, ShieldCheck, Zap, KeyRound, Server, Flag } from 'lucide-reac
 
 const items = [
   { icon: Container, text: 'Docker Sandboxed' },
-  { icon: ShieldCheck, text: 'Hardened by Default' },
+  { icon: ShieldCheck, text: 'UFW + Fail2ban Secured' },
   { icon: Zap, text: '5-Min Deploy' },
   { icon: KeyRound, text: 'Your Keys, Your Machine' },
   { icon: Server, text: 'Dedicated VM — Fully Yours' },

@@ -117,10 +117,10 @@ describe('EmailService', () => {
     });
 
     it('includes error message in HTML', async () => {
-      await service.sendInstanceErrorEmail('user@example.com', 'John', 'Tailscale timeout');
+      await service.sendInstanceErrorEmail('user@example.com', 'John', 'SSH connection timeout');
 
       const call = mockSend.mock.calls[0][0];
-      expect(call.html).toContain('Tailscale timeout');
+      expect(call.html).toContain('SSH connection timeout');
       expect(call.html).toContain('John');
     });
   });

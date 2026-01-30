@@ -3,17 +3,17 @@ import { Shield, Zap, RefreshCw, Lock } from 'lucide-react';
 const features = [
   {
     icon: Shield,
-    title: 'Secure by Default',
-    subtitle: 'Hardened like the community demanded.',
+    title: 'Isolated & Secured',
+    subtitle: 'Docker sandbox + UFW + fail2ban on every VM.',
     description:
-      "Every server ships Docker-sandboxed, with fail2ban, UFW firewall, SSH key-only access, and zero public ports. Your OpenClaw can't escape its container. Your gateway is never exposed.",
+      'Every server runs Docker-sandboxed with UFW firewall (all inbound blocked except SSH on port 22), fail2ban brute-force protection, and SSH key-only auth. Each instance gets a unique ed25519 key pair, with the private key AES-256 encrypted at rest. Your terminal connects over HTTPS, bridged to SSH on the server.',
   },
   {
     icon: Zap,
     title: 'Live in 5 Minutes',
     subtitle: 'Sign up. Pick a plan. Start chatting.',
     description:
-      'No terminal. No Docker compose files. No SSH keys to generate. We provision a dedicated Hetzner VM, install OpenClaw, configure security, and connect your channels — all automatically.',
+      'No Docker compose files. No manual SSH key generation. We provision a dedicated Hetzner VM, install OpenClaw, configure security, and set up your instance — all automatically.',
   },
   {
     icon: RefreshCw,
@@ -25,9 +25,9 @@ const features = [
   {
     icon: Lock,
     title: 'Your Data. Your Server. Your Keys.',
-    subtitle: 'Your machine. Zero access from us.',
+    subtitle: 'Your VM. You control access.',
     description:
-      'The server is fully yours — we have no access to it. Your API keys, data, and configurations live on your dedicated VM and nowhere else. You decide what the bot can access and what it can do. Bring your own Anthropic/OpenAI key.',
+      'Your API keys, data, and configurations live on your dedicated VM. We hold an encrypted copy of the SSH key to provide web terminal access — you can replace it at any time and connect directly via SSH. The bot runs with root access on your VM, so it can install packages and open ports as needed. Bring your own Anthropic/OpenAI key.',
   },
 ];
 

@@ -9,12 +9,12 @@ const faqs = [
   {
     question: 'How is this different from just renting a VPS?',
     answer:
-      'A VPS gives you a blank Linux box. You still have to install Node.js, pnpm, Docker, configure systemd, set up SSL, harden SSH, configure firewalls, and maintain everything yourself. We handle all of that automatically — you get a fully configured, security-hardened OpenClaw instance ready to use in minutes.',
+      'A VPS gives you a blank Linux box. You still have to install Node.js, pnpm, Docker, configure SSH keys, set up UFW, install fail2ban, and maintain everything yourself. We handle all of that automatically — you get a fully configured OpenClaw instance with Docker sandbox, firewall, and SSH key auth ready to use in minutes.',
   },
   {
     question: 'Is my data private?',
     answer:
-      'Yes. Your API keys, conversations, and all data live exclusively on your dedicated VM. We never access, store, or log your conversations. We manage infrastructure (uptime, updates, backups) — not your data.',
+      'Yes. Your API keys, conversations, and all data live exclusively on your dedicated VM. We never access, store, or log your conversations. We manage infrastructure (uptime, updates) — not your data.',
   },
   {
     question: 'Can I bring my own API key?',
@@ -24,7 +24,7 @@ const faqs = [
   {
     question: 'What security measures are in place?',
     answer:
-      'Every instance runs Docker-sandboxed with UFW firewall, fail2ban for brute-force protection, SSH key-only authentication (root login disabled), zero publicly exposed ports, and encrypted networking via Tailscale. This is the setup the community has been asking for.',
+      'Every instance runs Docker-sandboxed with UFW firewall (all inbound denied except SSH on port 22), fail2ban (bans IPs after 5 failed login attempts), and SSH key-only authentication with unique per-instance ed25519 keys encrypted at rest with AES-256. The web terminal connects over HTTPS and bridges to SSH on your server. Note: port 22 is open for SSH access, and the bot can open additional ports as needed.',
   },
   {
     question: 'What happens if OpenClaw releases an update?',
@@ -34,7 +34,12 @@ const faqs = [
   {
     question: 'Can I access the server terminal?',
     answer:
-      'Yes. Every plan includes web terminal access through your dashboard. You can run commands, check logs, and manage your instance directly from your browser — no SSH client needed.',
+      "Yes. Every plan includes web terminal access through your dashboard. The terminal works by establishing an HTTPS WebSocket connection to our backend, which then bridges to SSH on your VM using your instance's encrypted key (decrypted in memory only during the session). You can also replace the SSH key and connect directly via any SSH client.",
+  },
+  {
+    question: 'What can the bot do on my server?',
+    answer:
+      "The bot runs with root access on your dedicated VM. This means it can install packages, modify system files, open network ports, and run any command. This is by design — it needs root to be fully useful. You are responsible for what you instruct the bot to do. The Docker sandbox contains the bot's execution environment, but the bot itself operates at the system level.",
   },
   {
     question: 'What if I want to cancel?',

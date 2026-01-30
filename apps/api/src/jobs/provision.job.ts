@@ -157,7 +157,7 @@ export async function provisionWorker(
       instanceId,
       'configuring_firewall',
       35,
-      'Setting up firewall (UFW)...'
+      'Configuring firewall & SSH keys...'
     );
 
     // Cloud-init simulation: steps 35-65% are timer-based since we can't observe
@@ -174,7 +174,7 @@ export async function provisionWorker(
         instanceId,
         'installing_packages',
         45,
-        'Installing fail2ban & tools...'
+        'Installing security packages...'
       );
 
       await new Promise((resolve) => setTimeout(resolve, 20000));
@@ -187,10 +187,6 @@ export async function provisionWorker(
         55,
         'Configuring Docker sandbox...'
       );
-
-      await new Promise((resolve) => setTimeout(resolve, 25000));
-      if (sshReady) return;
-      await updateStep(app, job, instanceId, 'installing_moltbot', 65, 'Installing OpenClaw...');
 
       cloudInitDone = true;
     })();
@@ -243,7 +239,7 @@ export async function provisionWorker(
       instanceId,
       'connecting_network',
       75,
-      'Waiting for system setup to complete...'
+      'Verifying SSH connectivity...'
     );
 
     app.log.info({ instanceId, serverIp }, 'SSH reachable, waiting for cloud-init to complete');

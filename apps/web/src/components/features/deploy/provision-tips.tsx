@@ -15,27 +15,31 @@ const TIPS = [
   },
   {
     emoji: '🐳',
-    text: "Docker sandbox active — your AI runs in an isolated container and can't access the host system.",
+    text: 'Docker sandbox active — your AI runs in an isolated container for an added layer of isolation.',
   },
   {
     emoji: '🛡️',
-    text: 'UFW firewall configured — only necessary ports are open, everything else is blocked.',
+    text: 'UFW firewall active — all inbound ports are blocked except SSH (port 22). Your bot can open additional ports if needed.',
   },
   {
     emoji: '🚫',
-    text: 'fail2ban protects against brute-force attacks — malicious IPs are automatically banned.',
+    text: 'fail2ban monitors SSH — after 5 failed login attempts, the IP is banned for 1 hour.',
   },
   {
     emoji: '🔒',
-    text: 'Terminal access secured with per-instance SSH keys — each server has its own unique key pair.',
+    text: 'Your web terminal connects over HTTPS to our backend, which bridges to SSH on your server. The SSH key is decrypted in memory only during the session.',
   },
   {
     emoji: '🔄',
     text: 'Auto-updates enabled — security patches are applied automatically.',
   },
   {
-    emoji: '💾',
-    text: 'Daily backups configured — your data is safe and recoverable.',
+    emoji: '⚠️',
+    text: 'The bot runs with root access on your VM — it can install packages, open ports, and modify system files. You control what it does.',
+  },
+  {
+    emoji: '🔑',
+    text: 'You can replace the SSH key on your server at any time and connect directly via any SSH client.',
   },
 ];
 

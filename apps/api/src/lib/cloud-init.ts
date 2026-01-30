@@ -29,6 +29,8 @@ packages:
   - ca-certificates
   - gnupg
   - lsb-release
+  - ufw
+  - fail2ban
 
 write_files:
   - path: /etc/openclaw/config.env
@@ -44,6 +46,18 @@ write_files:
     permissions: '0600'
     content: |
       ${sshPublicKey}
+
+  - path: /etc/fail2ban/jail.local
+    owner: root:root
+    permissions: '0644'
+    content: |
+      [sshd]
+      enabled = true
+      port = ssh
+      filter = sshd
+      maxretry = 5
+      bantime = 3600
+      findtime = 600
 
   - path: /etc/ssh/sshd_config.d/openclaw.conf
     owner: root:root
@@ -83,6 +97,16 @@ runcmd:
   # Fix SSH directory permissions (write_files creates it with 755, sshd StrictModes requires 700)
   - chmod 700 /root/.ssh
   - systemctl restart sshd
+
+  # Configure UFW firewall
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow 22/tcp comment 'SSH'
+  - ufw --force enable
+
+  # Enable fail2ban
+  - systemctl enable fail2ban
+  - systemctl start fail2ban
 
   # Install Node.js 22 via NodeSource
   - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -

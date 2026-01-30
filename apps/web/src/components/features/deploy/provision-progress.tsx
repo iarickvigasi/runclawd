@@ -12,11 +12,10 @@ interface ProvisionProgressProps {
 const STEPS: { key: ProvisioningStep; label: string }[] = [
   { key: 'creating_server', label: 'Creating dedicated server' },
   { key: 'creating_volume', label: 'Attaching storage volume' },
-  { key: 'configuring_firewall', label: 'Setting up firewall (UFW)' },
-  { key: 'installing_packages', label: 'Installing fail2ban & tools' },
+  { key: 'configuring_firewall', label: 'Configuring firewall & SSH keys' },
+  { key: 'installing_packages', label: 'Installing security packages' },
   { key: 'installing_docker', label: 'Configuring Docker sandbox' },
-  { key: 'installing_moltbot', label: 'Installing OpenClaw' },
-  { key: 'connecting_network', label: 'Connecting encrypted network' },
+  { key: 'connecting_network', label: 'Verifying SSH connectivity' },
   { key: 'health_check', label: 'Running final health check' },
 ];
 
@@ -27,10 +26,9 @@ const STEP_ORDER: Record<ProvisioningStep, number> = {
   configuring_firewall: 3,
   installing_packages: 4,
   installing_docker: 5,
-  installing_moltbot: 6,
-  connecting_network: 7,
-  health_check: 8,
-  complete: 9,
+  connecting_network: 6,
+  health_check: 7,
+  complete: 8,
   error: -1,
 };
 

@@ -147,7 +147,6 @@ export type ProvisioningStep =
   | 'configuring_firewall'
   | 'installing_packages'
   | 'installing_docker'
-  | 'installing_moltbot'
   | 'connecting_network'
   | 'health_check'
   | 'complete'

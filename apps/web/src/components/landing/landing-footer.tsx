@@ -28,9 +28,12 @@ export function LandingFooter() {
             <div className="flex items-center gap-2 text-lg font-bold">
               <Bot className="h-5 w-5" />
               OpenClaw
+              <span className="rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-400">
+                Beta
+              </span>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
-              Managed OpenClaw hosting. Secure by default.
+              Managed OpenClaw hosting. Currently in Beta.
             </p>
           </div>
 

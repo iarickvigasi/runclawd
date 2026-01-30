@@ -23,8 +23,11 @@ export function DashboardSidebar() {
   return (
     <div className="flex h-screen w-64 flex-col border-r bg-muted/40">
       <div className="flex h-16 items-center border-b px-6">
-        <Link href="/dashboard" className="text-xl font-bold">
+        <Link href="/dashboard" className="flex items-center gap-2 text-xl font-bold">
           OpenClaw
+          <span className="rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-400">
+            Beta
+          </span>
         </Link>
       </div>
 

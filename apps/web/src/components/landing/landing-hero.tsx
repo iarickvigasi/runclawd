@@ -8,11 +8,10 @@ import { Button } from '@/components/ui/button';
 const terminalLines = [
   { text: '$ openclaw deploy --plan pro', style: 'text-white' },
   { text: '✓ Provisioning dedicated VM (cx32, 4 vCPU, 8GB RAM)', style: 'text-emerald-400' },
-  { text: '✓ Installing OpenClaw v1.8.2', style: 'text-emerald-400' },
   { text: '✓ Configuring Docker sandbox', style: 'text-emerald-400' },
   { text: '✓ Enabling firewall (UFW + fail2ban)', style: 'text-emerald-400' },
-  { text: '✓ Securing SSH (key-only, root disabled)', style: 'text-emerald-400' },
-  { text: '✓ Connecting encrypted network', style: 'text-emerald-400' },
+  { text: '✓ Generating unique SSH key pair', style: 'text-emerald-400' },
+  { text: '✓ Verifying server connectivity', style: 'text-emerald-400' },
   { text: '✓ Ready! Your OpenClaw bot is live.', style: 'text-emerald-400' },
 ];
 
@@ -78,15 +77,14 @@ export function LandingHero() {
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
           Your own OpenClaw bot. Running in 5 minutes.{' '}
           <span className="bg-gradient-to-r from-orange-400 to-red-500 bg-clip-text text-transparent">
-            Secured by default.
+            Your server. Your keys.
           </span>
         </h1>
 
         {/* Subheadline */}
         <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-          We provision a private, hardened server with Docker sandbox, firewall, and auto-updates.
-          Your AI keys never leave your machine. The setup nightmare? Already solved, with
-          enterprise level security.
+          We provision a dedicated server with Docker sandbox, UFW firewall, fail2ban, SSH key-only
+          auth, and auto-updates. Your AI keys live on your VM only. Currently in Beta.
         </p>
 
         {/* CTAs */}

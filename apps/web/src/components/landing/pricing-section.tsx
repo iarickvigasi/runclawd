@@ -15,8 +15,8 @@ export function PricingSection() {
             Simple, transparent pricing
           </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Every plan includes Docker security, auto-updates, daily backups, and web terminal
-            access.
+            Every plan includes Docker sandbox, UFW firewall, fail2ban, SSH key auth, auto-updates,
+            and web terminal access.
           </p>
         </div>
 
@@ -68,8 +68,8 @@ export function PricingSection() {
         </div>
 
         <p className="mt-8 text-center text-sm text-muted-foreground">
-          All plans include: Docker sandbox · Fail2ban · UFW Firewall · SSH key auth · Daily backups
-          · Auto-updates · Web terminal
+          All plans include: Docker sandbox · UFW Firewall · Fail2ban · SSH key auth · Encrypted
+          terminal · Auto-updates · Web terminal
         </p>
       </div>
     </section>
