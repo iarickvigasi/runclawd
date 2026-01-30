@@ -79,10 +79,10 @@ export function InstanceCard({ instance }: InstanceCardProps) {
 
         {isTransitioning && (
           <p className="text-xs text-muted-foreground">
-            {instance.status === 'provisioning' && 'Setting up your instance...'}
-            {instance.status === 'starting' && 'Starting instance...'}
-            {instance.status === 'stopping' && 'Stopping instance...'}
-            {instance.status === 'deprovisioning' && 'Removing instance...'}
+            {instance.status === 'provisioning' && 'Setting up your bot...'}
+            {instance.status === 'starting' && 'Starting bot...'}
+            {instance.status === 'stopping' && 'Stopping bot...'}
+            {instance.status === 'deprovisioning' && 'Removing bot...'}
           </p>
         )}
 

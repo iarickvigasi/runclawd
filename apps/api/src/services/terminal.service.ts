@@ -80,7 +80,7 @@ export class TerminalService {
       connectionLogger.info('SSH connection established to server');
 
       const tmuxCmd =
-        'test -x /root/.terminal-init.sh && exec /root/.terminal-init.sh || exec tmux new-session -A -s clawdbot';
+        'test -x /root/.terminal-init.sh && exec /root/.terminal-init.sh || exec tmux new-session -A -s openclaw';
       const pty = { term: 'xterm-256color', cols: 80, rows: 24, width: 0, height: 0 };
 
       sshClient.exec(tmuxCmd, { pty }, (err, stream) => {

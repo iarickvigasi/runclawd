@@ -57,6 +57,12 @@ export const api = {
       token,
     }),
 
+  retryInstance: (id: string, token: string) =>
+    fetchApi<{ message: string }>(`/api/instances/${id}/retry`, {
+      method: 'POST',
+      token,
+    }),
+
   startInstance: (id: string, token: string) =>
     fetchApi<{ message: string }>(`/api/instances/${id}/start`, {
       method: 'POST',
@@ -97,6 +103,13 @@ export const api = {
     fetchApi<{ url: string; sessionId: string }>('/api/billing/checkout', {
       method: 'POST',
       body: JSON.stringify({ plan, successUrl, cancelUrl }),
+      token,
+    }),
+
+  verifyCheckout: (sessionId: string, token: string) =>
+    fetchApi<Instance>('/api/billing/verify-checkout', {
+      method: 'POST',
+      body: JSON.stringify({ sessionId }),
       token,
     }),
 

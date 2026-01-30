@@ -14,15 +14,15 @@ export function SuccessActions({ instanceId }: SuccessActionsProps) {
     {
       icon: Terminal,
       title: 'Open Terminal',
-      description: 'Start using your Moltbot right away',
+      description: 'Start using your OpenClaw bot right away',
       href: instanceId ? `/dashboard/terminal?id=${instanceId}` : '/dashboard/terminal',
       primary: true,
     },
     {
       icon: BookOpen,
       title: 'Read the Docs',
-      description: 'Learn how to get the most out of Moltbot',
-      href: 'https://docs.moltbots.cloud',
+      description: 'Learn how to get the most out of OpenClaw',
+      href: 'https://docs.openclaw.ai',
       external: true,
     },
     {
@@ -46,22 +46,14 @@ export function SuccessActions({ instanceId }: SuccessActionsProps) {
             <CardContent className="pt-6 text-center">
               <div
                 className={`mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-4 ${
-                  action.primary
-                    ? 'bg-primary/20 text-primary'
-                    : 'bg-muted text-muted-foreground'
+                  action.primary ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
                 }`}
               >
                 <Icon className="h-6 w-6" />
               </div>
               <h3 className="font-semibold mb-1">{action.title}</h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                {action.description}
-              </p>
-              <Button
-                variant={action.primary ? 'default' : 'outline'}
-                size="sm"
-                className="w-full"
-              >
+              <p className="text-sm text-muted-foreground mb-4">{action.description}</p>
+              <Button variant={action.primary ? 'default' : 'outline'} size="sm" className="w-full">
                 {action.title}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>

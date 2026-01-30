@@ -106,8 +106,10 @@ export async function provisionWorker(
     // Upload SSH key to Hetzner so it injects the key at image level
     // and disables password auth (avoids expired password issues)
     const shortId = instanceId.split('-')[0];
+    // Sanitize names for Hetzner RFC 1123: only a-z, 0-9, hyphens allowed
+    const safeCustId = instance.customerId.replace(/[^a-z0-9-]/gi, '-').toLowerCase();
     const hetznerSshKeyId = await app.services.hetzner.createSshKey(
-      `clawdbot-${shortId}`,
+      `openclaw-${shortId}`,
       sshPublicKey
     );
 
@@ -115,7 +117,7 @@ export async function provisionWorker(
     let server;
     try {
       server = await app.services.hetzner.createServer({
-        name: `clawdbot-${instance.customerId}-${shortId}`,
+        name: `openclaw-${safeCustId}-${shortId}`,
         plan,
         userData,
         sshKeyIds: [hetznerSshKeyId],
@@ -131,7 +133,7 @@ export async function provisionWorker(
 
     // Create Hetzner volume
     const volume = await app.services.hetzner.createVolume({
-      name: `clawdbot-data-${instance.customerId}`,
+      name: `openclaw-data-${safeCustId}`,
       size: plan.hetzner.volumeSize,
       serverId: server.id,
     });
@@ -188,7 +190,7 @@ export async function provisionWorker(
 
       await new Promise((resolve) => setTimeout(resolve, 25000));
       if (sshReady) return;
-      await updateStep(app, job, instanceId, 'installing_moltbot', 65, 'Installing Moltbot...');
+      await updateStep(app, job, instanceId, 'installing_moltbot', 65, 'Installing OpenClaw...');
 
       cloudInitDone = true;
     })();
@@ -326,7 +328,7 @@ export async function provisionWorker(
       await app.services.email.sendInstanceReadyEmail(user.email, user.email.split('@')[0]);
     }
 
-    await updateStep(app, job, instanceId, 'complete', 100, 'Your Moltbot is live!');
+    await updateStep(app, job, instanceId, 'complete', 100, 'Your OpenClaw bot is live!');
 
     app.log.info({ instanceId }, 'Instance provisioning completed');
   } catch (error) {

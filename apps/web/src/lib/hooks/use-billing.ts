@@ -27,7 +27,7 @@ export function useCreateCheckout() {
       const token = await getToken();
       if (!token) throw new Error('Not authenticated');
 
-      const successUrl = `${window.location.origin}/deploy/progress?checkout=success&plan=${plan}`;
+      const successUrl = `${window.location.origin}/deploy/progress?checkout=success&plan=${plan}&session_id={CHECKOUT_SESSION_ID}`;
       const cancelUrl = `${window.location.origin}/deploy?checkout=canceled`;
 
       const response = await api.createCheckout(plan, successUrl, cancelUrl, token);

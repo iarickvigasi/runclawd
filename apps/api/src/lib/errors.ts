@@ -45,8 +45,10 @@ export class ConflictError extends AppError {
 }
 
 export class ServiceUnavailableError extends AppError {
-  constructor(message = 'Service temporarily unavailable') {
+  public httpStatus?: number;
+  constructor(message = 'Service temporarily unavailable', httpStatus?: number) {
     super(message, 503, 'SERVICE_UNAVAILABLE');
     this.name = 'ServiceUnavailableError';
+    this.httpStatus = httpStatus;
   }
 }

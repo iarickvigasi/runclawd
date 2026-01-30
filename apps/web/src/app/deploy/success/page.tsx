@@ -59,12 +59,13 @@ function DeploySuccessContent() {
 
         {/* Success message */}
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mt-8 mb-3">
-          Your Moltbot is running!
+          Your OpenClaw bot is running!
         </h1>
 
         {plan && (
           <p className="text-muted-foreground mb-10">
-            Deployed on {plan.hetzner.serverType.toUpperCase()} · {plan.limits.cpu} vCPU · {plan.limits.memoryGb}GB RAM
+            Deployed on {plan.hetzner.serverType.toUpperCase()} · {plan.limits.cpu} vCPU ·{' '}
+            {plan.limits.memoryGb}GB RAM
           </p>
         )}
 

@@ -32,7 +32,7 @@ export function DeployButton({ plan }: DeployButtonProps) {
       ) : (
         <>
           <Rocket className="mr-2 h-4 w-4" />
-          Deploy My Moltbot
+          Deploy My OpenClaw
         </>
       )}
     </Button>

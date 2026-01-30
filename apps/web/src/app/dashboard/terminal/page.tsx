@@ -16,7 +16,7 @@ function TerminalContent() {
   if (!instanceId) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <p className="text-muted-foreground">No instance selected</p>
+        <p className="text-muted-foreground">No bot selected</p>
       </div>
     );
   }
@@ -32,7 +32,7 @@ function TerminalContent() {
   if (error || !instance) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <p className="text-destructive">Instance not found</p>
+        <p className="text-destructive">Bot not found</p>
       </div>
     );
   }
@@ -41,7 +41,7 @@ function TerminalContent() {
     return (
       <div className="flex h-96 items-center justify-center">
         <p className="text-muted-foreground">
-          Instance is not running. Start the instance to access the terminal.
+          Bot is not running. Start the bot to access the terminal.
         </p>
       </div>
     );

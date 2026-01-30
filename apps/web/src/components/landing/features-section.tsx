@@ -6,21 +6,21 @@ const features = [
     title: 'Secure by Default',
     subtitle: 'Hardened like the community demanded.',
     description:
-      "Every server ships Docker-sandboxed, with fail2ban, UFW firewall, SSH key-only access, and zero public ports. Your Moltbot can't escape its container. Your gateway is never exposed.",
+      "Every server ships Docker-sandboxed, with fail2ban, UFW firewall, SSH key-only access, and zero public ports. Your OpenClaw can't escape its container. Your gateway is never exposed.",
   },
   {
     icon: Zap,
     title: 'Live in 5 Minutes',
     subtitle: 'Sign up. Pick a plan. Start chatting.',
     description:
-      'No terminal. No Docker compose files. No SSH keys to generate. We provision a dedicated Hetzner VM, install Moltbot, configure security, and connect your channels — all automatically.',
+      'No terminal. No Docker compose files. No SSH keys to generate. We provision a dedicated Hetzner VM, install OpenClaw, configure security, and connect your channels — all automatically.',
   },
   {
     icon: RefreshCw,
     title: 'Auto-Updates, Zero Downtime',
     subtitle: 'Always on the latest version. Without the breakage.',
     description:
-      'New Moltbot releases are tested and deployed to your instance automatically. If anything goes wrong, we roll back. You never touch a terminal.',
+      'New OpenClaw releases are tested and deployed to your instance automatically. If anything goes wrong, we roll back. You never touch a terminal.',
   },
   {
     icon: Lock,
@@ -36,7 +36,7 @@ export function FeaturesSection() {
     <section id="features" className="py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-center">
-          We handle the hard parts. You get the secure machine with Moltbot.
+          We handle the hard parts. You get the secure machine with OpenClaw.
         </h2>
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           {features.map((feature) => (

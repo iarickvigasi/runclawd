@@ -33,7 +33,10 @@ export async function monitorWorker(_data: unknown, app: FastifyInstance): Promi
             .where(eq(instances.id, instance.id));
         }
       } catch (error) {
-        app.log.error({ instanceId: instance.id, error }, 'Error checking instance health');
+        app.log.warn(
+          { instanceId: instance.id, error },
+          'Transient error checking instance health, will retry next cycle'
+        );
       }
     }
 
@@ -72,7 +75,10 @@ export async function monitorWorker(_data: unknown, app: FastifyInstance): Promi
           app.log.info({ instanceId: instance.id }, 'Instance now stopped');
         }
       } catch (error) {
-        app.log.error({ instanceId: instance.id, error }, 'Error checking transitioning instance');
+        app.log.warn(
+          { instanceId: instance.id, error },
+          'Transient error checking instance health, will retry next cycle'
+        );
       }
     }
   } catch (error) {

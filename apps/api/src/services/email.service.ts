@@ -34,13 +34,13 @@ export class EmailService {
   async sendWelcomeEmail(email: string, customerName: string): Promise<void> {
     await this.sendEmail({
       to: email,
-      subject: 'Welcome to ClawdBot!',
+      subject: 'Welcome to OpenClaw!',
       html: `
-        <h1>Welcome to ClawdBot, ${customerName}!</h1>
-        <p>Your ClawdBot instance is being provisioned. You'll receive another email once it's ready.</p>
+        <h1>Welcome to OpenClaw, ${customerName}!</h1>
+        <p>Your OpenClaw bot is being provisioned. You'll receive another email once it's ready.</p>
         <p>In the meantime, you can access your dashboard at <a href="https://app.clawdbot.com/dashboard">app.clawdbot.com</a>.</p>
         <br>
-        <p>Best regards,<br>The ClawdBot Team</p>
+        <p>Best regards,<br>The OpenClaw Team</p>
       `,
     });
   }
@@ -48,13 +48,13 @@ export class EmailService {
   async sendInstanceReadyEmail(email: string, customerName: string): Promise<void> {
     await this.sendEmail({
       to: email,
-      subject: 'Your ClawdBot instance is ready!',
+      subject: 'Your OpenClaw bot is ready!',
       html: `
         <h1>Good news, ${customerName}!</h1>
-        <p>Your ClawdBot instance has been provisioned and is ready to use.</p>
+        <p>Your OpenClaw bot has been provisioned and is ready to use.</p>
         <p>Access your terminal at <a href="https://app.clawdbot.com/dashboard/terminal">app.clawdbot.com/dashboard/terminal</a>.</p>
         <br>
-        <p>Best regards,<br>The ClawdBot Team</p>
+        <p>Best regards,<br>The OpenClaw Team</p>
       `,
     });
   }
@@ -62,14 +62,14 @@ export class EmailService {
   async sendInstanceErrorEmail(email: string, customerName: string, error: string): Promise<void> {
     await this.sendEmail({
       to: email,
-      subject: 'Issue with your ClawdBot instance',
+      subject: 'Issue with your OpenClaw bot',
       html: `
         <h1>Hi ${customerName},</h1>
-        <p>We encountered an issue while setting up your ClawdBot instance:</p>
+        <p>We encountered an issue while setting up your OpenClaw bot:</p>
         <p><em>${error}</em></p>
         <p>Our team has been notified and is working on resolving this. We'll update you as soon as possible.</p>
         <br>
-        <p>Best regards,<br>The ClawdBot Team</p>
+        <p>Best regards,<br>The OpenClaw Team</p>
       `,
     });
   }
@@ -77,13 +77,13 @@ export class EmailService {
   async sendSubscriptionCanceledEmail(email: string, customerName: string): Promise<void> {
     await this.sendEmail({
       to: email,
-      subject: 'Your ClawdBot subscription has been canceled',
+      subject: 'Your OpenClaw subscription has been canceled',
       html: `
         <h1>Hi ${customerName},</h1>
-        <p>Your ClawdBot subscription has been canceled. Your instance will remain active until the end of your current billing period.</p>
+        <p>Your OpenClaw subscription has been canceled. Your bot will remain active until the end of your current billing period.</p>
         <p>If you change your mind, you can reactivate your subscription at any time from your <a href="https://app.clawdbot.com/dashboard/billing">billing settings</a>.</p>
         <br>
-        <p>We hope to see you again!<br>The ClawdBot Team</p>
+        <p>We hope to see you again!<br>The OpenClaw Team</p>
       `,
     });
   }

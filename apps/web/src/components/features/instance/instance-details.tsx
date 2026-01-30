@@ -14,7 +14,7 @@ export function InstanceDetails({ instance }: InstanceDetailsProps) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
-          <span>Instance Information</span>
+          <span>Bot Information</span>
           <StatusBadge status={instance.status} />
         </CardTitle>
       </CardHeader>

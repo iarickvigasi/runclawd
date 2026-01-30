@@ -15,7 +15,7 @@ const STEPS: { key: ProvisioningStep; label: string }[] = [
   { key: 'configuring_firewall', label: 'Setting up firewall (UFW)' },
   { key: 'installing_packages', label: 'Installing fail2ban & tools' },
   { key: 'installing_docker', label: 'Configuring Docker sandbox' },
-  { key: 'installing_moltbot', label: 'Installing Moltbot' },
+  { key: 'installing_moltbot', label: 'Installing OpenClaw' },
   { key: 'connecting_network', label: 'Connecting encrypted network' },
   { key: 'health_check', label: 'Running final health check' },
 ];
@@ -57,21 +57,14 @@ export function ProvisionProgress({ progress, waitingForPayment }: ProvisionProg
     <Card>
       <CardContent className="pt-6">
         {/* Payment processing step (special case) */}
-        <ProvisionStep
-          label="Processing payment"
-          status={waitingForPayment ? 'active' : 'done'}
-        />
+        <ProvisionStep label="Processing payment" status={waitingForPayment ? 'active' : 'done'} />
 
         {/* Regular provisioning steps */}
         {STEPS.map((step) => (
           <ProvisionStep
             key={step.key}
             label={step.label}
-            status={
-              waitingForPayment
-                ? 'waiting'
-                : getStepStatus(step.key, currentStep)
-            }
+            status={waitingForPayment ? 'waiting' : getStepStatus(step.key, currentStep)}
           />
         ))}
 
@@ -84,9 +77,7 @@ export function ProvisionProgress({ progress, waitingForPayment }: ProvisionProg
             />
           </div>
           <p className="mt-2 text-xs text-muted-foreground text-center">
-            {waitingForPayment
-              ? 'Verifying payment...'
-              : progress?.message || 'Preparing...'}
+            {waitingForPayment ? 'Verifying payment...' : progress?.message || 'Preparing...'}
           </p>
         </div>
       </CardContent>

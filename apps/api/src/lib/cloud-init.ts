@@ -31,7 +31,7 @@ packages:
   - lsb-release
 
 write_files:
-  - path: /etc/clawdbot/config.env
+  - path: /etc/openclaw/config.env
     content: |
       CUSTOMER_ID=${customerId}
       PLAN=${plan.id}
@@ -45,7 +45,7 @@ write_files:
     content: |
       ${sshPublicKey}
 
-  - path: /etc/ssh/sshd_config.d/clawdbot.conf
+  - path: /etc/ssh/sshd_config.d/openclaw.conf
     owner: root:root
     permissions: '0644'
     content: |
@@ -70,13 +70,13 @@ write_files:
     content: |
       #!/bin/bash
       # Terminal entry point: run install hook (if needed), then start/attach tmux
-      if tmux has-session -t clawdbot 2>/dev/null; then
-        exec tmux attach-session -t clawdbot
+      if tmux has-session -t openclaw 2>/dev/null; then
+        exec tmux attach-session -t openclaw
       fi
       if [ ! -f /root/.openclaw-installed ] && [ -f /root/.openclaw-install-hook.sh ]; then
-        exec tmux new-session -s clawdbot "bash /root/.openclaw-install-hook.sh; exec bash --login"
+        exec tmux new-session -s openclaw "bash /root/.openclaw-install-hook.sh; exec bash --login"
       else
-        exec tmux new-session -s clawdbot
+        exec tmux new-session -s openclaw
       fi
 
 runcmd:
@@ -99,15 +99,15 @@ runcmd:
   - apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
   # Set up data volume mount
-  - mkdir -p /data/clawdbot
-  - chown -R root:root /data/clawdbot
+  - mkdir -p /data/openclaw
+  - chown -R root:root /data/openclaw
 
   # Source OpenClaw install hook from .bashrc (interactive on first login)
   - echo 'source /root/.openclaw-install-hook.sh' >> /root/.bashrc
 
   # Signal provisioning complete
-  - curl -X POST "https://api.clawdbot.com/internal/provision-complete/${customerId}" || true
+  - curl -X POST "https://api.openclaw.ai/internal/provision-complete/${customerId}" || true
 
-final_message: "ClawdBot instance provisioned successfully"
+final_message: "OpenClaw bot provisioned successfully"
 `;
 }

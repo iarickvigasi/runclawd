@@ -8,7 +8,7 @@ import { useClerk } from '@clerk/nextjs';
 import { Button } from '@/components/ui/button';
 
 const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { name: 'Bots', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Billing', href: '/dashboard/billing', icon: CreditCard },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
   ...(process.env.NODE_ENV !== 'production'
@@ -24,7 +24,7 @@ export function DashboardSidebar() {
     <div className="flex h-screen w-64 flex-col border-r bg-muted/40">
       <div className="flex h-16 items-center border-b px-6">
         <Link href="/dashboard" className="text-xl font-bold">
-          ClawdBot
+          OpenClaw
         </Link>
       </div>
 

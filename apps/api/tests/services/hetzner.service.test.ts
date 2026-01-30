@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import { HetznerService } from '../../src/services/hetzner.service.js';
+import { ServiceUnavailableError } from '../../src/lib/errors.js';
 
 // Mock global fetch
 const mockFetch = vi.fn();
@@ -67,6 +68,7 @@ describe('HetznerService', () => {
     it('throws ServiceUnavailableError on API error', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
+        status: 400,
         statusText: 'Bad Request',
         json: () =>
           Promise.resolve({
@@ -116,9 +118,10 @@ describe('HetznerService', () => {
       expect(result).toEqual(mockServer);
     });
 
-    it('returns null when server not found', async () => {
+    it('returns null when server not found (404)', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
+        status: 404,
         statusText: 'Not Found',
         json: () => Promise.resolve({ error: { message: 'Not found' } }),
       });
@@ -126,6 +129,30 @@ describe('HetznerService', () => {
       const result = await service.getServer(999);
 
       expect(result).toBeNull();
+    });
+
+    it('throws on 500 error', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        statusText: 'Internal Server Error',
+        json: () => Promise.resolve({ error: { message: 'Internal error' } }),
+      });
+
+      await expect(service.getServer(123)).rejects.toThrow('Hetzner API error: Internal error');
+    });
+
+    it('throws on 429 rate limit', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 429,
+        statusText: 'Too Many Requests',
+        json: () => Promise.resolve({ error: { message: 'Rate limit exceeded' } }),
+      });
+
+      await expect(service.getServer(123)).rejects.toThrow(
+        'Hetzner API error: Rate limit exceeded'
+      );
     });
   });
 
@@ -240,9 +267,10 @@ describe('HetznerService', () => {
       expect(result).toEqual(mockVolume);
     });
 
-    it('returns null when volume not found', async () => {
+    it('returns null when volume not found (404)', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
+        status: 404,
         statusText: 'Not Found',
         json: () => Promise.resolve({ error: { message: 'Not found' } }),
       });
@@ -250,6 +278,17 @@ describe('HetznerService', () => {
       const result = await service.getVolume(999);
 
       expect(result).toBeNull();
+    });
+
+    it('throws on 500 error', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        statusText: 'Internal Server Error',
+        json: () => Promise.resolve({ error: { message: 'Internal error' } }),
+      });
+
+      await expect(service.getVolume(456)).rejects.toThrow('Hetzner API error: Internal error');
     });
   });
 
@@ -307,6 +346,7 @@ describe('HetznerService', () => {
     it('falls back to statusText when JSON parse fails in error response', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
+        status: 500,
         statusText: 'Internal Server Error',
         json: () => Promise.reject(new Error('JSON parse error')),
       });
@@ -316,23 +356,22 @@ describe('HetznerService', () => {
       );
     });
 
-    it('network error in getServer returns null', async () => {
+    it('network error in getServer throws', async () => {
       mockFetch.mockRejectedValueOnce(new Error('Network error'));
 
-      const result = await service.getServer(999);
-      expect(result).toBeNull();
+      await expect(service.getServer(999)).rejects.toThrow('Network error');
     });
 
-    it('network error in getVolume returns null', async () => {
+    it('network error in getVolume throws', async () => {
       mockFetch.mockRejectedValueOnce(new Error('Network error'));
 
-      const result = await service.getVolume(999);
-      expect(result).toBeNull();
+      await expect(service.getVolume(999)).rejects.toThrow('Network error');
     });
 
     it('throws ServiceUnavailableError on API error with message', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
+        status: 403,
         statusText: 'Forbidden',
         json: () => Promise.resolve({ error: { message: 'Insufficient permissions' } }),
       });
@@ -345,6 +384,7 @@ describe('HetznerService', () => {
     it('throws ServiceUnavailableError with statusText when no error message', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
+        status: 503,
         statusText: 'Service Unavailable',
         json: () => Promise.resolve({}),
       });
@@ -352,6 +392,23 @@ describe('HetznerService', () => {
       await expect(service.detachVolume(456)).rejects.toThrow(
         'Hetzner API error: Service Unavailable'
       );
+    });
+
+    it('ServiceUnavailableError carries httpStatus from response', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 429,
+        statusText: 'Too Many Requests',
+        json: () => Promise.resolve({ error: { message: 'Rate limited' } }),
+      });
+
+      try {
+        await service.deleteServer(123);
+        expect.unreachable('should have thrown');
+      } catch (error) {
+        expect(error).toBeInstanceOf(ServiceUnavailableError);
+        expect((error as ServiceUnavailableError).httpStatus).toBe(429);
+      }
     });
   });
 });

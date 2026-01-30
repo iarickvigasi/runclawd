@@ -37,9 +37,7 @@ function DeployContent() {
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
       <div className="w-full max-w-4xl">
         <div className="text-center mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
-            Deploy Your Moltbot
-          </h1>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Deploy Your OpenClaw</h1>
           <p className="mt-3 text-lg text-muted-foreground">
             Your dedicated AI server, ready in minutes
           </p>
@@ -79,7 +77,8 @@ function DeployContent() {
                 {/* Specs */}
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">
-                    {plan?.limits.cpu} vCPU · {plan?.limits.memoryGb}GB RAM · {plan?.limits.storageGb}GB SSD
+                    {plan?.limits.cpu} vCPU · {plan?.limits.memoryGb}GB RAM ·{' '}
+                    {plan?.limits.storageGb}GB SSD
                   </span>
                   <span className="font-semibold text-lg">${plan?.price}/mo</span>
                 </div>

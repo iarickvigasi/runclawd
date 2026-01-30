@@ -8,9 +8,9 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Moltbots.cloud — Managed Moltbot Hosting',
+  title: 'OpenClaw — Managed AI Bot Hosting',
   description:
-    'Deploy a private, security-hardened Moltbot server in 5 minutes. Docker-sandboxed, auto-updated, fully managed.',
+    'Deploy a private, security-hardened OpenClaw bot in 5 minutes. Docker-sandboxed, auto-updated, fully managed.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

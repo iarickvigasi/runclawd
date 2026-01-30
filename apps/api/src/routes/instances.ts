@@ -51,7 +51,7 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
     const body = createInstanceSchema.parse(request.body);
 
     // Generate customer ID
-    const customerId = `cust_${Date.now().toString(36)}${Math.random().toString(36).substring(2, 8)}`;
+    const customerId = `cust-${Date.now().toString(36)}${Math.random().toString(36).substring(2, 8)}`;
 
     // Create instance record
     const [instance] = await fastify.db
@@ -123,6 +123,90 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
     return {
       success: true,
       data: { message: 'Instance deletion initiated' },
+    };
+  });
+
+  // Retry failed instance provisioning
+  fastify.post<{ Params: { id: string } }>('/:id/retry', async (request) => {
+    const [instance] = await fastify.db
+      .select()
+      .from(instances)
+      .where(and(eq(instances.id, request.params.id), eq(instances.userId, request.user!.id)))
+      .limit(1);
+
+    if (!instance) {
+      throw new NotFoundError('Instance');
+    }
+
+    if (instance.status !== 'error') {
+      throw new BadRequestError('Only errored instances can be retried');
+    }
+
+    // Clean up orphaned Hetzner resources before retrying
+    if (instance.serverId) {
+      try {
+        await fastify.services.hetzner.deleteServer(parseInt(instance.serverId));
+        fastify.log.info(
+          { instanceId: instance.id, serverId: instance.serverId },
+          'Cleaned up orphaned server'
+        );
+      } catch (error) {
+        fastify.log.warn(
+          { instanceId: instance.id, serverId: instance.serverId, error },
+          'Failed to clean up orphaned server'
+        );
+      }
+    }
+    if (instance.volumeId) {
+      try {
+        await fastify.services.hetzner.detachVolume(parseInt(instance.volumeId));
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        await fastify.services.hetzner.deleteVolume(parseInt(instance.volumeId));
+        fastify.log.info(
+          { instanceId: instance.id, volumeId: instance.volumeId },
+          'Cleaned up orphaned volume'
+        );
+      } catch (error) {
+        fastify.log.warn(
+          { instanceId: instance.id, volumeId: instance.volumeId, error },
+          'Failed to clean up orphaned volume'
+        );
+      }
+    }
+
+    // Reset instance state for re-provisioning
+    await fastify.db
+      .update(instances)
+      .set({
+        status: 'pending',
+        errorMessage: null,
+        serverId: null,
+        volumeId: null,
+        serverIp: null,
+        sshPrivateKey: null,
+        provisionedAt: null,
+      })
+      .where(eq(instances.id, instance.id));
+
+    // Log activity
+    await fastify.db.insert(activityLogs).values({
+      instanceId: instance.id,
+      userId: request.user!.id,
+      action: 'instance.created',
+      details: { retry: true },
+    });
+
+    // Queue provisioning job
+    const queue = getProvisionQueue();
+    await queue.add('provision', {
+      instanceId: instance.id,
+      userId: request.user!.id,
+      plan: instance.plan,
+    });
+
+    return {
+      success: true,
+      data: { message: 'Provisioning retry initiated' },
     };
   });
 
@@ -415,9 +499,19 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
       success: true,
       data: {
         instanceId: instance.id,
-        step: instance.status === 'running' ? 'complete' : instance.status === 'error' ? 'error' : 'queued',
+        step:
+          instance.status === 'running'
+            ? 'complete'
+            : instance.status === 'error'
+              ? 'error'
+              : 'queued',
         percent: instance.status === 'running' ? 100 : instance.status === 'error' ? -1 : 0,
-        message: instance.status === 'running' ? 'Your Moltbot is live!' : instance.status === 'error' ? (instance.errorMessage || 'Unknown error') : 'Waiting to start...',
+        message:
+          instance.status === 'running'
+            ? 'Your Moltbot is live!'
+            : instance.status === 'error'
+              ? instance.errorMessage || 'Unknown error'
+              : 'Waiting to start...',
         updatedAt: instance.updatedAt.toISOString(),
         ...(instance.errorMessage && { error: instance.errorMessage }),
       } as ProvisioningProgress,

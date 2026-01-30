@@ -8,7 +8,7 @@ export default async function SignUpPage({
   const params = await searchParams;
   const plan = params.plan;
 
-  const redirectUrl = `/deploy${plan ? `?plan=${plan}` : ''}`;
+  const redirectUrl = plan ? `/deploy?plan=${plan}` : '/dashboard';
 
   return (
     <div className="flex min-h-screen items-center justify-center">

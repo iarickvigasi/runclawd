@@ -59,6 +59,23 @@ export function useCreateInstance() {
   });
 }
 
+export function useRetryInstance() {
+  const { getToken } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const token = await getToken();
+      if (!token) throw new Error('Not authenticated');
+      await api.retryInstance(id, token);
+    },
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: ['instances', id] });
+      queryClient.invalidateQueries({ queryKey: ['instances'] });
+    },
+  });
+}
+
 export function useDeleteInstance() {
   const { getToken } = useAuth();
   const queryClient = useQueryClient();

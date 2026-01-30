@@ -18,7 +18,7 @@ function InstanceContent() {
   if (!instanceId) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <p className="text-muted-foreground">No instance selected</p>
+        <p className="text-muted-foreground">No bot selected</p>
       </div>
     );
   }
@@ -34,7 +34,7 @@ function InstanceContent() {
   if (error || !instance) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <p className="text-destructive">Instance not found</p>
+        <p className="text-destructive">Bot not found</p>
       </div>
     );
   }
@@ -42,7 +42,7 @@ function InstanceContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Instance Details</h1>
+        <h1 className="text-2xl font-bold">Bot Details</h1>
         <p className="text-muted-foreground">Customer ID: {instance.customerId}</p>
       </div>
 

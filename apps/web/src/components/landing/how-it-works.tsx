@@ -17,7 +17,7 @@ const steps = [
     icon: Rocket,
     num: '3',
     title: 'Start Chatting',
-    description: 'Your secured Moltbot instance is live. Chat, automate, build.',
+    description: 'Your secured OpenClaw bot is live. Chat, automate, build.',
   },
 ];
 

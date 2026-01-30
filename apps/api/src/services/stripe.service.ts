@@ -23,7 +23,7 @@ export class StripeService {
       email,
       name,
       metadata: {
-        source: 'clawdbot',
+        source: 'openclaw',
       },
     });
   }
@@ -99,6 +99,14 @@ export class StripeService {
     return this.stripe.subscriptions.update(subscriptionId, {
       cancel_at_period_end: false,
     });
+  }
+
+  async getCheckoutSession(sessionId: string): Promise<Stripe.Checkout.Session | null> {
+    try {
+      return await this.stripe.checkout.sessions.retrieve(sessionId);
+    } catch {
+      return null;
+    }
   }
 
   constructWebhookEvent(payload: Buffer, signature: string): Stripe.Event {

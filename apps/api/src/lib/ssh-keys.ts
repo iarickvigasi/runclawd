@@ -42,7 +42,7 @@ export function generateSshKeyPair(): SshKeyPair {
 
   // -- Build OpenSSH public key string --
   const pubBlob = Buffer.concat([sshString('ssh-ed25519'), sshString(rawPubKey)]);
-  const openSshPublicKey = `ssh-ed25519 ${pubBlob.toString('base64')} clawdbot-instance`;
+  const openSshPublicKey = `ssh-ed25519 ${pubBlob.toString('base64')} openclaw-instance`;
 
   // -- Build OpenSSH private key (unencrypted) --
   // ed25519 private key in OpenSSH wire format is seed (32) + public (32) = 64 bytes

@@ -1,9 +1,8 @@
 import { FastifyPluginAsync } from 'fastify';
-import { eq } from 'drizzle-orm';
+import { eq, and, inArray } from 'drizzle-orm';
 import { users, instances, subscriptions } from '@clawdbot/db/schema';
 import { getProvisionQueue } from '../jobs/index.js';
 import type Stripe from 'stripe';
-
 
 export const webhookRoutes: FastifyPluginAsync = async (fastify) => {
   // Stripe webhook handler
@@ -21,10 +20,7 @@ export const webhookRoutes: FastifyPluginAsync = async (fastify) => {
       let event: Stripe.Event;
 
       try {
-        event = fastify.services.stripe.constructWebhookEvent(
-          request.rawBody as Buffer,
-          signature
-        );
+        event = fastify.services.stripe.constructWebhookEvent(request.rawBody as Buffer, signature);
       } catch (err) {
         fastify.log.error(err, 'Stripe webhook signature verification failed');
         return reply.status(400).send({ error: 'Invalid signature' });
@@ -86,8 +82,28 @@ async function handleCheckoutCompleted(
     return;
   }
 
+  // Idempotency: check if verify-checkout already created an instance for this user
+  const existingInstances = await fastify.db
+    .select()
+    .from(instances)
+    .where(
+      and(
+        eq(instances.userId, user.id),
+        inArray(instances.status, ['pending', 'provisioning', 'starting', 'running'])
+      )
+    )
+    .limit(1);
+
+  if (existingInstances.length > 0) {
+    fastify.log.info(
+      { instanceId: existingInstances[0].id },
+      'Instance already exists for user, skipping webhook creation'
+    );
+    return;
+  }
+
   // Generate customer ID for instance
-  const instanceCustomerId = `cust_${Date.now().toString(36)}${Math.random().toString(36).substring(2, 8)}`;
+  const instanceCustomerId = `cust-${Date.now().toString(36)}${Math.random().toString(36).substring(2, 8)}`;
 
   // Create instance
   const [instance] = await fastify.db
@@ -223,7 +239,10 @@ async function handleSubscriptionDeleted(
     );
 
     // Send cancellation email
-    await fastify.services.email.sendSubscriptionCanceledEmail(user.email, user.email.split('@')[0]);
+    await fastify.services.email.sendSubscriptionCanceledEmail(
+      user.email,
+      user.email.split('@')[0]
+    );
   }
 }
 

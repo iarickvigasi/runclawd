@@ -27,10 +27,10 @@ export function LandingFooter() {
           <div>
             <div className="flex items-center gap-2 text-lg font-bold">
               <Bot className="h-5 w-5" />
-              Moltbots.cloud
+              OpenClaw
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
-              Managed Moltbot hosting. Secure by default.
+              Managed OpenClaw hosting. Secure by default.
             </p>
           </div>
 
@@ -87,7 +87,7 @@ export function LandingFooter() {
         </div>
 
         <div className="mt-12 border-t border-border pt-8 text-center text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} Moltbots.cloud. All rights reserved.
+          &copy; {new Date().getFullYear()} OpenClaw. All rights reserved.
         </div>
       </div>
     </footer>

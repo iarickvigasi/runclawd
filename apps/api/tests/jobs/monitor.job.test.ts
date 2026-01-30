@@ -165,9 +165,30 @@ describe('monitorWorker', () => {
       // Should not throw
       await monitorWorker({}, mockApp);
 
-      expect(mockApp.log.error).toHaveBeenCalledWith(
+      expect(mockApp.log.warn).toHaveBeenCalledWith(
         expect.objectContaining({ instanceId: 'inst_1' }),
-        expect.stringContaining('Error checking instance health')
+        expect.stringContaining('Transient error checking instance health')
+      );
+    });
+
+    it('does not mark instance as error on transient API failure', async () => {
+      mockApp.db.where
+        .mockResolvedValueOnce([
+          { id: 'inst_1', status: 'running', customerId: 'cust_1', serverId: '123' },
+        ])
+        .mockResolvedValueOnce([]); // transitioning instances
+      // Simulate a transient 500 error (after getServer fix, this throws instead of returning null)
+      mockApp.services.hetzner.getServer.mockRejectedValueOnce(
+        new Error('Hetzner API error: Internal error')
+      );
+
+      await monitorWorker({}, mockApp);
+
+      // Should NOT have called update (no status change to 'error')
+      expect(mockApp.db.update).not.toHaveBeenCalled();
+      expect(mockApp.log.warn).toHaveBeenCalledWith(
+        expect.objectContaining({ instanceId: 'inst_1' }),
+        expect.stringContaining('Transient error checking instance health')
       );
     });
   });

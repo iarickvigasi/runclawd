@@ -11,6 +11,7 @@ export default function SettingsPage() {
       </div>
 
       <UserProfile
+        path="/dashboard/settings"
         appearance={{
           elements: {
             rootBox: 'w-full',

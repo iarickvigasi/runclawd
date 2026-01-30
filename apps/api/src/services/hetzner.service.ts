@@ -69,7 +69,8 @@ export class HetznerService {
     if (!response.ok) {
       const error = (await response.json().catch(() => ({}))) as { error?: { message?: string } };
       throw new ServiceUnavailableError(
-        `Hetzner API error: ${error.error?.message || response.statusText}`
+        `Hetzner API error: ${error.error?.message || response.statusText}`,
+        response.status
       );
     }
 
@@ -79,7 +80,7 @@ export class HetznerService {
   async listServers(): Promise<HetznerServer[]> {
     const response = await this.request<{ servers: HetznerServer[] }>(
       'GET',
-      '/servers?label_selector=service=clawdbot'
+      '/servers?label_selector=service=openclaw'
     );
     return response.servers;
   }
@@ -87,7 +88,7 @@ export class HetznerService {
   async listVolumes(): Promise<HetznerVolume[]> {
     const response = await this.request<{ volumes: HetznerVolume[] }>(
       'GET',
-      '/volumes?label_selector=service=clawdbot'
+      '/volumes?label_selector=service=openclaw'
     );
     return response.volumes;
   }
@@ -103,7 +104,7 @@ export class HetznerService {
       user_data: userData,
       start_after_create: true,
       labels: {
-        service: 'clawdbot',
+        service: 'openclaw',
         plan: plan.id,
       },
     };
@@ -133,8 +134,11 @@ export class HetznerService {
     try {
       const response = await this.request<{ server: HetznerServer }>('GET', `/servers/${serverId}`);
       return response.server;
-    } catch {
-      return null;
+    } catch (error) {
+      if (error instanceof ServiceUnavailableError && error.httpStatus === 404) {
+        return null;
+      }
+      throw error;
     }
   }
 
@@ -165,7 +169,7 @@ export class HetznerService {
       format: 'ext4',
       automount: true,
       labels: {
-        service: 'clawdbot',
+        service: 'openclaw',
       },
     });
 
@@ -176,8 +180,11 @@ export class HetznerService {
     try {
       const response = await this.request<{ volume: HetznerVolume }>('GET', `/volumes/${volumeId}`);
       return response.volume;
-    } catch {
-      return null;
+    } catch (error) {
+      if (error instanceof ServiceUnavailableError && error.httpStatus === 404) {
+        return null;
+      }
+      throw error;
     }
   }
 

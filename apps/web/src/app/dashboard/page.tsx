@@ -20,7 +20,7 @@ export default function DashboardPage() {
   if (error) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <p className="text-destructive">Failed to load instances</p>
+        <p className="text-destructive">Failed to load bots</p>
       </div>
     );
   }
@@ -28,8 +28,8 @@ export default function DashboardPage() {
   if (!instances || instances.length === 0) {
     return (
       <EmptyState
-        title="No instances yet"
-        description="Create your first ClawdBot instance to get started."
+        title="No bots yet"
+        description="Rent your first OpenClaw bot to get started."
         action={<CreateInstanceButton />}
       />
     );
@@ -39,8 +39,8 @@ export default function DashboardPage() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Your Instances</h1>
-          <p className="text-muted-foreground">Manage your ClawdBot instances</p>
+          <h1 className="text-2xl font-bold">Your Bots</h1>
+          <p className="text-muted-foreground">Manage your OpenClaw bots</p>
         </div>
         <CreateInstanceButton />
       </div>

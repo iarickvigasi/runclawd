@@ -9,7 +9,7 @@ const faqs = [
   {
     question: 'How is this different from just renting a VPS?',
     answer:
-      'A VPS gives you a blank Linux box. You still have to install Node.js, pnpm, Docker, configure systemd, set up SSL, harden SSH, configure firewalls, and maintain everything yourself. We handle all of that automatically — you get a fully configured, security-hardened Moltbot instance ready to use in minutes.',
+      'A VPS gives you a blank Linux box. You still have to install Node.js, pnpm, Docker, configure systemd, set up SSL, harden SSH, configure firewalls, and maintain everything yourself. We handle all of that automatically — you get a fully configured, security-hardened OpenClaw instance ready to use in minutes.',
   },
   {
     question: 'Is my data private?',
@@ -27,7 +27,7 @@ const faqs = [
       'Every instance runs Docker-sandboxed with UFW firewall, fail2ban for brute-force protection, SSH key-only authentication (root login disabled), zero publicly exposed ports, and encrypted networking via Tailscale. This is the setup the community has been asking for.',
   },
   {
-    question: 'What happens if Moltbot releases an update?',
+    question: 'What happens if OpenClaw releases an update?',
     answer:
       'We test new releases in a staging environment first. Once verified, updates are deployed to your instance automatically with zero downtime. If an update causes issues, we roll back immediately. You never have to SSH in or run update commands.',
   },
