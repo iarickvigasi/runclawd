@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { eq, and } from 'drizzle-orm';
 import { instances, activityLogs } from '@clawdbot/db/schema';
 import { NotFoundError, BadRequestError } from '../lib/errors.js';
-import { getProvisionQueue } from '../jobs/index.js';
+import { getProvisionQueue, getMonitorQueue } from '../jobs/index.js';
 import type { ProvisioningProgress } from '@clawdbot/types';
 
 const createInstanceSchema = z.object({
@@ -246,6 +246,10 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
       action: 'instance.started',
     });
 
+    // Trigger monitor check after a short delay to pick up the transition
+    const monitorQueue = getMonitorQueue();
+    await monitorQueue.add('health-check-start', {}, { delay: 10000 });
+
     return {
       success: true,
       data: { message: 'Instance starting' },
@@ -291,6 +295,10 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
       action: 'instance.stopped',
     });
 
+    // Trigger monitor check after a short delay to pick up the transition
+    const monitorQueue = getMonitorQueue();
+    await monitorQueue.add('health-check-stop', {}, { delay: 10000 });
+
     return {
       success: true,
       data: { message: 'Instance stopping' },
@@ -329,6 +337,10 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
       userId: request.user!.id,
       action: 'instance.restarted',
     });
+
+    // Trigger monitor check after a short delay to pick up the transition
+    const monitorQueue = getMonitorQueue();
+    await monitorQueue.add('health-check-restart', {}, { delay: 15000 });
 
     return {
       success: true,

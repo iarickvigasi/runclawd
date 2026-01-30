@@ -16,7 +16,18 @@ export function useInstances() {
       const response = await api.getInstances(token);
       return response.data as Instance[];
     },
-    refetchInterval: 30000, // Poll every 30 seconds
+    refetchInterval: (query) => {
+      const instances = query.state.data;
+      // Poll more frequently when any instance is transitioning
+      const hasTransitioning = instances?.some(
+        (i) =>
+          i.status === 'provisioning' ||
+          i.status === 'starting' ||
+          i.status === 'stopping' ||
+          i.status === 'deprovisioning'
+      );
+      return hasTransitioning ? 3000 : 30000;
+    },
   });
 }
 
@@ -34,7 +45,11 @@ export function useInstance(id: string) {
     refetchInterval: (query) => {
       const instance = query.state.data;
       // Poll more frequently during transitions
-      if (instance?.status === 'provisioning' || instance?.status === 'starting') {
+      if (
+        instance?.status === 'provisioning' ||
+        instance?.status === 'starting' ||
+        instance?.status === 'stopping'
+      ) {
         return 3000;
       }
       return 30000;
@@ -106,6 +121,10 @@ export function useStartInstance() {
       queryClient.invalidateQueries({ queryKey: ['instances', id] });
       queryClient.invalidateQueries({ queryKey: ['instances'] });
     },
+    onError: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: ['instances', id] });
+      queryClient.invalidateQueries({ queryKey: ['instances'] });
+    },
   });
 }
 
@@ -120,6 +139,10 @@ export function useStopInstance() {
       await api.stopInstance(id, token);
     },
     onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: ['instances', id] });
+      queryClient.invalidateQueries({ queryKey: ['instances'] });
+    },
+    onError: (_, id) => {
       queryClient.invalidateQueries({ queryKey: ['instances', id] });
       queryClient.invalidateQueries({ queryKey: ['instances'] });
     },
@@ -138,6 +161,11 @@ export function useRestartInstance() {
     },
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: ['instances', id] });
+      queryClient.invalidateQueries({ queryKey: ['instances'] });
+    },
+    onError: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: ['instances', id] });
+      queryClient.invalidateQueries({ queryKey: ['instances'] });
     },
   });
 }
