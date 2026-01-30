@@ -15,7 +15,7 @@ function createInstance(overrides: Partial<Instance> = {}): Instance {
     serverId: '123',
     volumeId: '456',
     serverIp: '1.2.3.4',
-    tailscaleIp: '100.64.0.1',
+    sshPrivateKey: 'encrypted-key',
     provisionedAt: new Date('2024-06-15'),
     errorMessage: null,
     createdAt: new Date('2024-06-01'),
@@ -40,19 +40,9 @@ describe('InstanceDetails', () => {
     expect(screen.getByText('1.2.3.4')).toBeInTheDocument();
   });
 
-  it('renders tailscale IP', () => {
-    render(<InstanceDetails instance={createInstance()} />);
-    expect(screen.getByText('100.64.0.1')).toBeInTheDocument();
-  });
-
   it('shows "Not assigned" when no server IP', () => {
     render(<InstanceDetails instance={createInstance({ serverIp: null })} />);
     expect(screen.getByText('Not assigned')).toBeInTheDocument();
-  });
-
-  it('shows "Not connected" when no tailscale IP', () => {
-    render(<InstanceDetails instance={createInstance({ tailscaleIp: null })} />);
-    expect(screen.getByText('Not connected')).toBeInTheDocument();
   });
 
   it('shows "Not yet" when not provisioned', () => {
@@ -68,11 +58,7 @@ describe('InstanceDetails', () => {
   });
 
   it('shows error message when present', () => {
-    render(
-      <InstanceDetails
-        instance={createInstance({ errorMessage: 'Provisioning failed' })}
-      />
-    );
+    render(<InstanceDetails instance={createInstance({ errorMessage: 'Provisioning failed' })} />);
     expect(screen.getByText('Provisioning failed')).toBeInTheDocument();
   });
 

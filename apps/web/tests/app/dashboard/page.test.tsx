@@ -23,9 +23,7 @@ function renderWithQuery(ui: React.ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>
-  );
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
 describe('DashboardPage', () => {
@@ -68,7 +66,7 @@ describe('DashboardPage', () => {
           serverId: '1',
           volumeId: '1',
           serverIp: null,
-          tailscaleIp: null,
+          sshPrivateKey: null,
           provisionedAt: null,
           errorMessage: null,
           createdAt: new Date(),
@@ -95,7 +93,7 @@ describe('DashboardPage', () => {
           serverId: '1',
           volumeId: '1',
           serverIp: null,
-          tailscaleIp: null,
+          sshPrivateKey: null,
           provisionedAt: null,
           errorMessage: null,
           createdAt: new Date(),

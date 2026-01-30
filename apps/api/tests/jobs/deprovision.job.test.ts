@@ -29,10 +29,6 @@ function createMockApp() {
       terminal: {
         closeAllConnectionsForInstance: vi.fn(),
       },
-      tailscale: {
-        getDeviceByHostname: vi.fn().mockResolvedValue(null),
-        deleteDevice: vi.fn().mockResolvedValue(undefined),
-      },
       hetzner: {
         detachVolume: vi.fn().mockResolvedValue(undefined),
         deleteVolume: vi.fn().mockResolvedValue(undefined),
@@ -80,30 +76,9 @@ describe('deprovisionWorker', () => {
     await vi.advanceTimersByTimeAsync(5000);
     await promise;
 
-    expect(mockApp.services.terminal.closeAllConnectionsForInstance).toHaveBeenCalledWith('inst_test');
-  });
-
-  it('deletes Tailscale device when found', async () => {
-    const instance = { id: 'inst_test', customerId: 'cust_test' };
-    mockApp.db.limit.mockResolvedValueOnce([instance]);
-    mockApp.services.tailscale.getDeviceByHostname.mockResolvedValueOnce({ id: 'ts_device_1' });
-
-    const promise = deprovisionWorker(jobData, mockApp);
-    await vi.advanceTimersByTimeAsync(5000);
-    await promise;
-
-    expect(mockApp.services.tailscale.deleteDevice).toHaveBeenCalledWith('ts_device_1');
-  });
-
-  it('skips Tailscale deletion when no customerId', async () => {
-    const instance = { id: 'inst_test', customerId: '' };
-    mockApp.db.limit.mockResolvedValueOnce([instance]);
-
-    const promise = deprovisionWorker(jobData, mockApp);
-    await vi.advanceTimersByTimeAsync(5000);
-    await promise;
-
-    expect(mockApp.services.tailscale.getDeviceByHostname).not.toHaveBeenCalled();
+    expect(mockApp.services.terminal.closeAllConnectionsForInstance).toHaveBeenCalledWith(
+      'inst_test'
+    );
   });
 
   it('detaches and deletes volume', async () => {

@@ -14,7 +14,7 @@ const instance: Instance = {
   serverId: '123',
   volumeId: '456',
   serverIp: '1.2.3.4',
-  tailscaleIp: '100.64.0.1',
+  sshPrivateKey: 'encrypted-key',
   provisionedAt: new Date(),
   errorMessage: null,
   createdAt: new Date(),

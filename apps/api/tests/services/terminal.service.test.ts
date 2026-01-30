@@ -2,6 +2,26 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import { TerminalService } from '../../src/services/terminal.service.js';
 
+// Mock ssh2
+vi.mock('ssh2', () => {
+  const MockClient = vi.fn().mockImplementation(() => ({
+    on: vi.fn(),
+    connect: vi.fn(),
+    end: vi.fn(),
+    shell: vi.fn(),
+  }));
+  return { Client: MockClient };
+});
+
+// Mock ssh-keys
+vi.mock('../../src/lib/ssh-keys.js', () => ({
+  decryptPrivateKey: vi
+    .fn()
+    .mockReturnValue(
+      '-----BEGIN OPENSSH PRIVATE KEY-----\ntest\n-----END OPENSSH PRIVATE KEY-----'
+    ),
+}));
+
 // Mock ws module
 vi.mock('ws', () => {
   const OPEN = 1;
@@ -49,7 +69,7 @@ describe('TerminalService', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     logger = createMockLogger();
-    service = new TerminalService(logger);
+    service = new TerminalService(logger, 'a'.repeat(64));
   });
 
   afterEach(() => {
@@ -61,7 +81,7 @@ describe('TerminalService', () => {
     it('creates a connection and stores it', async () => {
       const clientWs = createMockWs();
 
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', clientWs);
+      await service.createConnection('inst_1', 'user_1', '1.2.3.4', 'encrypted-key', clientWs);
 
       expect(service.getActiveConnections()).toBe(1);
       expect(service.isConnected('inst_1', 'user_1')).toBe(true);
@@ -71,17 +91,17 @@ describe('TerminalService', () => {
       const clientWs1 = createMockWs();
       const clientWs2 = createMockWs();
 
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', clientWs1);
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', clientWs2);
+      await service.createConnection('inst_1', 'user_1', '1.2.3.4', 'encrypted-key', clientWs1);
+      await service.createConnection('inst_1', 'user_1', '1.2.3.4', 'encrypted-key', clientWs2);
 
       expect(clientWs1.close).toHaveBeenCalled();
       expect(service.getActiveConnections()).toBe(1);
     });
 
-    it('sets up bidirectional message relay handlers', async () => {
+    it('sets up client WebSocket handlers', async () => {
       const clientWs = createMockWs();
 
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', clientWs);
+      await service.createConnection('inst_1', 'user_1', '1.2.3.4', 'encrypted-key', clientWs);
 
       // clientWs should have message, close, error handlers
       expect(clientWs.on).toHaveBeenCalledWith('message', expect.any(Function));
@@ -91,10 +111,10 @@ describe('TerminalService', () => {
   });
 
   describe('closeConnection', () => {
-    it('closes both client and server WebSockets', async () => {
+    it('closes client WebSocket and SSH client', async () => {
       const clientWs = createMockWs();
 
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', clientWs);
+      await service.createConnection('inst_1', 'user_1', '1.2.3.4', 'encrypted-key', clientWs);
       service.closeConnection('inst_1:user_1');
 
       expect(clientWs.close).toHaveBeenCalled();
@@ -112,9 +132,9 @@ describe('TerminalService', () => {
       const clientWs2 = createMockWs();
       const clientWs3 = createMockWs();
 
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', clientWs1);
-      await service.createConnection('inst_1', 'user_2', '100.64.0.1', clientWs2);
-      await service.createConnection('inst_2', 'user_1', '100.64.0.2', clientWs3);
+      await service.createConnection('inst_1', 'user_1', '1.2.3.4', 'encrypted-key', clientWs1);
+      await service.createConnection('inst_1', 'user_2', '1.2.3.4', 'encrypted-key', clientWs2);
+      await service.createConnection('inst_2', 'user_1', '5.6.7.8', 'encrypted-key', clientWs3);
 
       service.closeAllConnectionsForInstance('inst_1');
 
@@ -133,8 +153,20 @@ describe('TerminalService', () => {
     });
 
     it('returns count of active connections', async () => {
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', createMockWs());
-      await service.createConnection('inst_2', 'user_1', '100.64.0.2', createMockWs());
+      await service.createConnection(
+        'inst_1',
+        'user_1',
+        '1.2.3.4',
+        'encrypted-key',
+        createMockWs()
+      );
+      await service.createConnection(
+        'inst_2',
+        'user_1',
+        '5.6.7.8',
+        'encrypted-key',
+        createMockWs()
+      );
 
       expect(service.getActiveConnections()).toBe(2);
     });
@@ -146,7 +178,13 @@ describe('TerminalService', () => {
     });
 
     it('returns true when connected', async () => {
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', createMockWs());
+      await service.createConnection(
+        'inst_1',
+        'user_1',
+        '1.2.3.4',
+        'encrypted-key',
+        createMockWs()
+      );
       expect(service.isConnected('inst_1', 'user_1')).toBe(true);
     });
   });
@@ -154,19 +192,17 @@ describe('TerminalService', () => {
   describe('idle connection cleanup', () => {
     it('cleans up idle connections after timeout', async () => {
       const clientWs = createMockWs();
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', clientWs);
+      await service.createConnection('inst_1', 'user_1', '1.2.3.4', 'encrypted-key', clientWs);
 
       // Advance time past idle timeout (30 minutes + 1 minute check interval)
       vi.advanceTimersByTime(31 * 60 * 1000);
 
-      expect(clientWs.send).toHaveBeenCalledWith(
-        expect.stringContaining('idle_timeout')
-      );
+      expect(clientWs.send).toHaveBeenCalledWith(expect.stringContaining('idle_timeout'));
     });
 
     it('does not clean up active connections', async () => {
       const clientWs = createMockWs();
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', clientWs);
+      await service.createConnection('inst_1', 'user_1', '1.2.3.4', 'encrypted-key', clientWs);
 
       // Only advance 1 minute (well within timeout)
       vi.advanceTimersByTime(60 * 1000);
@@ -178,7 +214,7 @@ describe('TerminalService', () => {
   describe('heartbeat', () => {
     it('sends ping at heartbeat interval', async () => {
       const clientWs = createMockWs();
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', clientWs);
+      await service.createConnection('inst_1', 'user_1', '1.2.3.4', 'encrypted-key', clientWs);
 
       // Advance past heartbeat interval (30 seconds)
       vi.advanceTimersByTime(30 * 1000);
@@ -192,8 +228,8 @@ describe('TerminalService', () => {
       const clientWs1 = createMockWs();
       const clientWs2 = createMockWs();
 
-      await service.createConnection('inst_1', 'user_1', '100.64.0.1', clientWs1);
-      await service.createConnection('inst_2', 'user_1', '100.64.0.2', clientWs2);
+      await service.createConnection('inst_1', 'user_1', '1.2.3.4', 'encrypted-key', clientWs1);
+      await service.createConnection('inst_2', 'user_1', '5.6.7.8', 'encrypted-key', clientWs2);
 
       service.shutdown();
 

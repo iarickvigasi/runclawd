@@ -5,78 +5,75 @@ import { NotFoundError } from '../lib/errors.js';
 
 export const terminalRoutes: FastifyPluginAsync = async (fastify) => {
   // WebSocket terminal connection
-  fastify.get<{ Params: { id: string } }>(
-    '/:id',
-    { websocket: true },
-    async (socket, request) => {
-      // Authenticate request
-      try {
-        await fastify.authenticate(request);
-      } catch {
-        socket.send(JSON.stringify({ type: 'error', message: 'Authentication required' }));
-        socket.close();
-        return;
-      }
+  fastify.get<{ Params: { id: string } }>('/:id', { websocket: true }, async (socket, request) => {
+    // Authenticate request
+    try {
+      await fastify.authenticate(request);
+    } catch {
+      socket.send(JSON.stringify({ type: 'error', message: 'Authentication required' }));
+      socket.close();
+      return;
+    }
 
-      const instanceId = request.params.id;
+    const instanceId = request.params.id;
 
-      // Get instance
-      const [instance] = await fastify.db
-        .select()
-        .from(instances)
-        .where(and(eq(instances.id, instanceId), eq(instances.userId, request.user!.id)))
-        .limit(1);
+    // Get instance
+    const [instance] = await fastify.db
+      .select()
+      .from(instances)
+      .where(and(eq(instances.id, instanceId), eq(instances.userId, request.user!.id)))
+      .limit(1);
 
-      if (!instance) {
-        socket.send(JSON.stringify({ type: 'error', message: 'Instance not found' }));
-        socket.close();
-        return;
-      }
+    if (!instance) {
+      socket.send(JSON.stringify({ type: 'error', message: 'Instance not found' }));
+      socket.close();
+      return;
+    }
 
-      if (instance.status !== 'running') {
-        socket.send(JSON.stringify({ type: 'error', message: 'Instance is not running' }));
-        socket.close();
-        return;
-      }
+    if (instance.status !== 'running') {
+      socket.send(JSON.stringify({ type: 'error', message: 'Instance is not running' }));
+      socket.close();
+      return;
+    }
 
-      if (!instance.tailscaleIp) {
-        socket.send(JSON.stringify({ type: 'error', message: 'Instance not accessible' }));
-        socket.close();
-        return;
-      }
+    if (!instance.serverIp || !instance.sshPrivateKey) {
+      socket.send(JSON.stringify({ type: 'error', message: 'Instance not accessible' }));
+      socket.close();
+      return;
+    }
 
-      // Log terminal connection
+    // Log terminal connection
+    await fastify.db.insert(activityLogs).values({
+      instanceId: instance.id,
+      userId: request.user!.id,
+      action: 'terminal.connected',
+    });
+
+    // Create terminal connection
+    try {
+      await fastify.services.terminal.createConnection(
+        instance.id,
+        request.user!.id,
+        instance.serverIp,
+        instance.sshPrivateKey,
+        socket
+      );
+    } catch (error) {
+      fastify.log.error(error, 'Failed to create terminal connection');
+      socket.send(JSON.stringify({ type: 'error', message: 'Failed to connect to instance' }));
+      socket.close();
+      return;
+    }
+
+    // Log disconnection on close
+    socket.on('close', async () => {
       await fastify.db.insert(activityLogs).values({
         instanceId: instance.id,
         userId: request.user!.id,
-        action: 'terminal.connected',
+        action: 'terminal.disconnected',
       });
-
-      // Create terminal connection
-      try {
-        await fastify.services.terminal.createConnection(
-          instance.id,
-          request.user!.id,
-          instance.tailscaleIp,
-          socket
-        );
-      } catch (error) {
-        fastify.log.error(error, 'Failed to create terminal connection');
-        socket.send(JSON.stringify({ type: 'error', message: 'Failed to connect to instance' }));
-        socket.close();
-        return;
-      }
-
-      // Log disconnection on close
-      socket.on('close', async () => {
-        await fastify.db.insert(activityLogs).values({
-          instanceId: instance.id,
-          userId: request.user!.id,
-          action: 'terminal.disconnected',
-        });
-      });
-    }
-  );
+    });
+  });
 
   // Check terminal availability (non-WebSocket)
   fastify.get<{ Params: { id: string } }>('/:id/status', async (request) => {
@@ -97,7 +94,7 @@ export const terminalRoutes: FastifyPluginAsync = async (fastify) => {
     return {
       success: true,
       data: {
-        available: instance.status === 'running' && !!instance.tailscaleIp,
+        available: instance.status === 'running' && !!instance.serverIp && !!instance.sshPrivateKey,
         connected: isConnected,
         instanceStatus: instance.status,
       },

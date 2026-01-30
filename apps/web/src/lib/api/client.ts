@@ -117,4 +117,36 @@ export const api = {
       totalInstances: number;
       subscriptions: Subscription[];
     }>('/api/billing/overview', { token }),
+
+  // Admin (dev only, no auth)
+  admin: {
+    listServers: () => fetchApi<unknown>('/api/admin/hetzner/servers'),
+    getServer: (id: string) => fetchApi<unknown>(`/api/admin/hetzner/servers/${id}`),
+    createServer: (body: { name: string; plan?: string; location?: string; customerId: string }) =>
+      fetchApi<unknown>('/api/admin/hetzner/servers', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    deleteServer: (id: string) =>
+      fetchApi<unknown>(`/api/admin/hetzner/servers/${id}`, { method: 'DELETE' }),
+    powerOnServer: (id: string) =>
+      fetchApi<unknown>(`/api/admin/hetzner/servers/${id}/poweron`, { method: 'POST' }),
+    powerOffServer: (id: string) =>
+      fetchApi<unknown>(`/api/admin/hetzner/servers/${id}/poweroff`, { method: 'POST' }),
+    rebootServer: (id: string) =>
+      fetchApi<unknown>(`/api/admin/hetzner/servers/${id}/reboot`, { method: 'POST' }),
+    getServerMetrics: (id: string, type: string) =>
+      fetchApi<unknown>(`/api/admin/hetzner/servers/${id}/metrics?type=${type}`),
+    listVolumes: () => fetchApi<unknown>('/api/admin/hetzner/volumes'),
+    getVolume: (id: string) => fetchApi<unknown>(`/api/admin/hetzner/volumes/${id}`),
+    createVolume: (body: { name: string; size: number; serverId: number }) =>
+      fetchApi<unknown>('/api/admin/hetzner/volumes', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    deleteVolume: (id: string) =>
+      fetchApi<unknown>(`/api/admin/hetzner/volumes/${id}`, { method: 'DELETE' }),
+    detachVolume: (id: string) =>
+      fetchApi<unknown>(`/api/admin/hetzner/volumes/${id}/detach`, { method: 'POST' }),
+  },
 };

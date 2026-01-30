@@ -136,7 +136,7 @@ export const constants = {
 
   // Hetzner settings
   hetzner: {
-    location: 'fsn1', // Falkenstein, Germany
+    location: 'hel1', // Helsinki, Finland
     defaultImage: 'ubuntu-24.04',
   },
 };

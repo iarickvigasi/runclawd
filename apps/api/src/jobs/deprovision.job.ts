@@ -17,7 +17,7 @@ export async function deprovisionWorker(
   app.log.info({ instanceId, serverId, volumeId }, 'Starting instance deprovisioning');
 
   try {
-    // Get instance to find Tailscale hostname
+    // Get instance
     const [instance] = await app.db
       .select()
       .from(instances)
@@ -31,17 +31,6 @@ export async function deprovisionWorker(
 
     // Close any active terminal connections
     app.services.terminal.closeAllConnectionsForInstance(instanceId);
-
-    // Delete Tailscale device
-    if (instance.customerId) {
-      const hostname = `clawdbot-${instance.customerId}`;
-      const device = await app.services.tailscale.getDeviceByHostname(hostname);
-
-      if (device) {
-        await app.services.tailscale.deleteDevice(device.id);
-        app.log.info({ instanceId, hostname }, 'Tailscale device deleted');
-      }
-    }
 
     // Delete Hetzner volume (must detach first)
     if (volumeId) {

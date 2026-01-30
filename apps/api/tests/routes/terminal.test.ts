@@ -54,10 +54,11 @@ describe('Terminal Routes', () => {
   });
 
   describe('GET /:id/status', () => {
-    it('returns available when running with tailscaleIp', async () => {
+    it('returns available when running with serverIp and sshPrivateKey', async () => {
       const mockInstance = createMockInstance({
         status: 'running',
-        tailscaleIp: '100.64.0.1',
+        serverIp: '1.2.3.4',
+        sshPrivateKey: 'encrypted-test-key',
       });
       const mockDb = app.db as any;
       mockDb.limit.mockResolvedValueOnce([mockInstance]);
@@ -91,7 +92,8 @@ describe('Terminal Routes', () => {
     it('includes connected state', async () => {
       const mockInstance = createMockInstance({
         status: 'running',
-        tailscaleIp: '100.64.0.1',
+        serverIp: '1.2.3.4',
+        sshPrivateKey: 'encrypted-test-key',
       });
       const mockDb = app.db as any;
       mockDb.limit.mockResolvedValueOnce([mockInstance]);
@@ -118,10 +120,10 @@ describe('Terminal Routes', () => {
       expect(response.statusCode).toBe(404);
     });
 
-    it('returns unavailable when no tailscaleIp', async () => {
+    it('returns unavailable when no sshPrivateKey', async () => {
       const mockInstance = createMockInstance({
         status: 'running',
-        tailscaleIp: null,
+        sshPrivateKey: null,
       });
       const mockDb = app.db as any;
       mockDb.limit.mockResolvedValueOnce([mockInstance]);

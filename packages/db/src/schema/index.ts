@@ -1,5 +1,5 @@
-import { pgTable, text, timestamp, boolean, integer, jsonb, pgEnum } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
+import { pgTable, text, timestamp, boolean, jsonb, pgEnum } from 'drizzle-orm/pg-core';
 
 // Enums
 export const instanceStatusEnum = pgEnum('instance_status', [
@@ -66,7 +66,7 @@ export const instances = pgTable('instances', {
   serverId: text('server_id'),
   volumeId: text('volume_id'),
   serverIp: text('server_ip'),
-  tailscaleIp: text('tailscale_ip'),
+  sshPrivateKey: text('ssh_private_key'),
   provisionedAt: timestamp('provisioned_at', { withTimezone: true }),
   errorMessage: text('error_message'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

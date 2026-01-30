@@ -44,9 +44,7 @@ function renderWithQuery(ui: React.ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>
-  );
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
 describe('InstancePage', () => {
@@ -88,7 +86,7 @@ describe('InstancePage', () => {
         serverId: '123',
         volumeId: '456',
         serverIp: '1.2.3.4',
-        tailscaleIp: '100.64.0.1',
+        sshPrivateKey: 'encrypted-key',
         provisionedAt: new Date(),
         errorMessage: null,
         createdAt: new Date(),
@@ -113,7 +111,7 @@ describe('InstancePage', () => {
         serverId: '123',
         volumeId: '456',
         serverIp: '1.2.3.4',
-        tailscaleIp: '100.64.0.1',
+        sshPrivateKey: 'encrypted-key',
         provisionedAt: new Date(),
         errorMessage: null,
         createdAt: new Date(),

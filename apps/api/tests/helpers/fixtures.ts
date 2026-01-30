@@ -24,7 +24,7 @@ export function createMockInstance(overrides: Partial<Instance> = {}): Instance 
     serverId: 'hetzner_123',
     volumeId: 'vol_123',
     serverIp: '1.2.3.4',
-    tailscaleIp: '100.64.0.1',
+    sshPrivateKey: 'encrypted-test-key',
     provisionedAt: new Date(),
     errorMessage: null,
     createdAt: new Date(),

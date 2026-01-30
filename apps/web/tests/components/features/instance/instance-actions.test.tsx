@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -16,7 +16,7 @@ function createInstance(overrides: Partial<Instance> = {}): Instance {
     serverId: '123',
     volumeId: '456',
     serverIp: '1.2.3.4',
-    tailscaleIp: '100.64.0.1',
+    sshPrivateKey: 'encrypted-key',
     provisionedAt: new Date(),
     errorMessage: null,
     createdAt: new Date(),
@@ -29,9 +29,7 @@ function renderWithQuery(ui: React.ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>
-  );
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
 describe('InstanceActions', () => {
@@ -64,9 +62,7 @@ describe('InstanceActions', () => {
   });
 
   it('disables delete when deprovisioning', () => {
-    renderWithQuery(
-      <InstanceActions instance={createInstance({ status: 'deprovisioning' })} />
-    );
+    renderWithQuery(<InstanceActions instance={createInstance({ status: 'deprovisioning' })} />);
     const deleteBtn = screen.getByText('Delete Instance');
     expect(deleteBtn.closest('button')).toBeDisabled();
   });

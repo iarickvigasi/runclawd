@@ -32,9 +32,6 @@ function createMockApp() {
       returning: vi.fn().mockResolvedValue([]),
     },
     services: {
-      tailscale: {
-        isDeviceOnline: vi.fn().mockResolvedValue(true),
-      },
       hetzner: {
         getServer: vi.fn().mockResolvedValue({ status: 'running' }),
       },
@@ -59,7 +56,6 @@ describe('monitorWorker', () => {
         ])
         .mockReturnValueOnce(mockApp.db) // update().set().where() — return db for await
         .mockResolvedValueOnce([]); // transitioning instances query
-      mockApp.services.tailscale.isDeviceOnline.mockResolvedValueOnce(false);
       mockApp.services.hetzner.getServer.mockResolvedValueOnce(null);
 
       await monitorWorker({}, mockApp);
@@ -76,14 +72,11 @@ describe('monitorWorker', () => {
         ])
         .mockReturnValueOnce(mockApp.db)
         .mockResolvedValueOnce([]);
-      mockApp.services.tailscale.isDeviceOnline.mockResolvedValueOnce(false);
       mockApp.services.hetzner.getServer.mockResolvedValueOnce(null);
 
       await monitorWorker({}, mockApp);
 
-      expect(mockApp.db.set).toHaveBeenCalledWith(
-        expect.objectContaining({ status: 'error' })
-      );
+      expect(mockApp.db.set).toHaveBeenCalledWith(expect.objectContaining({ status: 'error' }));
     });
 
     it('detects server powered off and sets stopped status', async () => {
@@ -93,14 +86,11 @@ describe('monitorWorker', () => {
         ])
         .mockReturnValueOnce(mockApp.db)
         .mockResolvedValueOnce([]);
-      mockApp.services.tailscale.isDeviceOnline.mockResolvedValueOnce(false);
       mockApp.services.hetzner.getServer.mockResolvedValueOnce({ status: 'off' });
 
       await monitorWorker({}, mockApp);
 
-      expect(mockApp.db.set).toHaveBeenCalledWith(
-        expect.objectContaining({ status: 'stopped' })
-      );
+      expect(mockApp.db.set).toHaveBeenCalledWith(expect.objectContaining({ status: 'stopped' }));
     });
 
     it('does not update healthy running instance', async () => {
@@ -109,7 +99,6 @@ describe('monitorWorker', () => {
           { id: 'inst_1', status: 'running', customerId: 'cust_1', serverId: '123' },
         ])
         .mockResolvedValueOnce([]); // transitioning instances (empty)
-      mockApp.services.tailscale.isDeviceOnline.mockResolvedValueOnce(true);
       mockApp.services.hetzner.getServer.mockResolvedValueOnce({ status: 'running' });
 
       await monitorWorker({}, mockApp);
@@ -119,7 +108,7 @@ describe('monitorWorker', () => {
   });
 
   describe('transitioning instances', () => {
-    it('transitions starting instance to running when Tailscale online', async () => {
+    it('transitions starting instance to running when server is running', async () => {
       mockApp.db.where
         .mockResolvedValueOnce([]) // running instances (empty)
         .mockResolvedValueOnce([
@@ -127,13 +116,10 @@ describe('monitorWorker', () => {
         ]) // transitioning instances
         .mockReturnValueOnce(mockApp.db); // update().set().where()
       mockApp.services.hetzner.getServer.mockResolvedValueOnce({ status: 'running' });
-      mockApp.services.tailscale.isDeviceOnline.mockResolvedValueOnce(true);
 
       await monitorWorker({}, mockApp);
 
-      expect(mockApp.db.set).toHaveBeenCalledWith(
-        expect.objectContaining({ status: 'running' })
-      );
+      expect(mockApp.db.set).toHaveBeenCalledWith(expect.objectContaining({ status: 'running' }));
     });
 
     it('transitions stopping instance to stopped when server off', async () => {
@@ -147,9 +133,7 @@ describe('monitorWorker', () => {
 
       await monitorWorker({}, mockApp);
 
-      expect(mockApp.db.set).toHaveBeenCalledWith(
-        expect.objectContaining({ status: 'stopped' })
-      );
+      expect(mockApp.db.set).toHaveBeenCalledWith(expect.objectContaining({ status: 'stopped' }));
     });
 
     it('skips instance with no serverId', async () => {
@@ -174,10 +158,9 @@ describe('monitorWorker', () => {
         ])
         .mockResolvedValueOnce([]); // transitioning instances
       // First instance check fails
-      mockApp.services.tailscale.isDeviceOnline.mockRejectedValueOnce(new Error('API error'));
+      mockApp.services.hetzner.getServer.mockRejectedValueOnce(new Error('API error'));
       // Second instance check succeeds
-      mockApp.services.tailscale.isDeviceOnline.mockResolvedValueOnce(true);
-      mockApp.services.hetzner.getServer.mockResolvedValue({ status: 'running' });
+      mockApp.services.hetzner.getServer.mockResolvedValueOnce({ status: 'running' });
 
       // Should not throw
       await monitorWorker({}, mockApp);

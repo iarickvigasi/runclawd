@@ -34,7 +34,6 @@ vi.mock('../src/plugins/services.js', () => ({
     async (app: any) => {
       app.decorate('services', {
         hetzner: {},
-        tailscale: {},
         terminal: { shutdown: vi.fn() },
         stripe: {},
         email: {},

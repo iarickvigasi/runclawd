@@ -103,6 +103,12 @@ export async function buildApp() {
   await app.register(billingRoutes, { prefix: '/api/billing' });
   await app.register(webhookRoutes, { prefix: '/api/webhooks' });
 
+  // Admin routes (dev only)
+  if (process.env.NODE_ENV !== 'production') {
+    const { adminRoutes } = await import('./routes/admin.js');
+    await app.register(adminRoutes, { prefix: '/api/admin' });
+  }
+
   // Global error handler
   app.setErrorHandler((error, request, reply) => {
     const userId = request.user?.id;
@@ -117,7 +123,12 @@ export async function buildApp() {
     );
 
     const statusCode = (error as { statusCode?: number }).statusCode || 500;
-    const message = statusCode === 500 ? 'Internal Server Error' : (error instanceof Error ? error.message : String(error));
+    const message =
+      statusCode === 500
+        ? 'Internal Server Error'
+        : error instanceof Error
+          ? error.message
+          : String(error);
 
     reply.status(statusCode).send({
       success: false,

@@ -1,13 +1,16 @@
+import { Client, type ClientChannel } from 'ssh2';
 import WebSocket from 'ws';
 import type { FastifyBaseLogger } from 'fastify';
 
 import { constants } from '@clawdbot/config';
+import { decryptPrivateKey } from '../lib/ssh-keys.js';
 
 interface TerminalConnection {
   instanceId: string;
   userId: string;
   clientWs: WebSocket;
-  serverWs: WebSocket;
+  sshClient: Client;
+  sshStream: ClientChannel | null;
   lastActivity: number;
 }
 
@@ -15,9 +18,11 @@ export class TerminalService {
   private connections: Map<string, TerminalConnection> = new Map();
   private idleCheckInterval: NodeJS.Timeout | null = null;
   private logger: FastifyBaseLogger;
+  private sshEncryptionKey: string;
 
-  constructor(logger: FastifyBaseLogger) {
+  constructor(logger: FastifyBaseLogger, sshEncryptionKey: string) {
     this.logger = logger.child({ service: 'terminal' });
+    this.sshEncryptionKey = sshEncryptionKey;
 
     // Start idle connection cleanup
     this.idleCheckInterval = setInterval(() => {
@@ -28,7 +33,8 @@ export class TerminalService {
   async createConnection(
     instanceId: string,
     userId: string,
-    tailscaleIp: string,
+    serverIp: string,
+    encryptedPrivateKey: string,
     clientWs: WebSocket
   ): Promise<void> {
     const connectionId = `${instanceId}:${userId}`;
@@ -37,45 +43,82 @@ export class TerminalService {
     // Close existing connection if any
     this.closeConnection(connectionId);
 
-    // Connect to ttyd on the VM via Tailscale
-    const ttydUrl = `ws://${tailscaleIp}:${constants.terminal.port}/ws`;
+    // Decrypt the per-instance private key
+    let privateKey: string;
+    try {
+      privateKey = decryptPrivateKey(encryptedPrivateKey, this.sshEncryptionKey);
+    } catch (err) {
+      connectionLogger.error(
+        { err },
+        'Failed to decrypt SSH private key — encryption key may have changed'
+      );
+      throw new Error('Failed to decrypt SSH key. The instance may need to be re-provisioned.');
+    }
 
-    const serverWs = new WebSocket(ttydUrl);
+    if (!privateKey.includes('-----BEGIN')) {
+      connectionLogger.error('Decrypted SSH key is not valid PEM — encryption key mismatch');
+      this.connections.delete(connectionId);
+      throw new Error(
+        'Decrypted SSH key is invalid. The instance may need to be re-provisioned with the current encryption key.'
+      );
+    }
+
+    const sshClient = new Client();
 
     const connection: TerminalConnection = {
       instanceId,
       userId,
       clientWs,
-      serverWs,
+      sshClient,
+      sshStream: null,
       lastActivity: Date.now(),
     };
 
     this.connections.set(connectionId, connection);
 
-    // Set up bidirectional message relay
-    serverWs.on('open', () => {
-      connectionLogger.info('Terminal connection established to server');
-      clientWs.send(JSON.stringify({ type: 'connected' }));
+    sshClient.on('ready', () => {
+      connectionLogger.info('SSH connection established to server');
+
+      sshClient.shell({ term: 'xterm-256color', cols: 80, rows: 24 }, (err, stream) => {
+        if (err) {
+          connectionLogger.error({ err }, 'Failed to open SSH shell');
+          clientWs.send(JSON.stringify({ type: 'error', message: 'Failed to open shell' }));
+          clientWs.close();
+          this.connections.delete(connectionId);
+          return;
+        }
+
+        connection.sshStream = stream;
+        clientWs.send(JSON.stringify({ type: 'connected' }));
+
+        // SSH stream → WebSocket (binary terminal data)
+        stream.on('data', (data: Buffer) => {
+          if (clientWs.readyState === WebSocket.OPEN) {
+            clientWs.send(data);
+            connection.lastActivity = Date.now();
+          }
+        });
+
+        stream.on('close', () => {
+          connectionLogger.info('SSH stream closed');
+          if (clientWs.readyState === WebSocket.OPEN) {
+            clientWs.send(JSON.stringify({ type: 'disconnected' }));
+            clientWs.close();
+          }
+          sshClient.end();
+          this.connections.delete(connectionId);
+        });
+
+        stream.stderr.on('data', (data: Buffer) => {
+          if (clientWs.readyState === WebSocket.OPEN) {
+            clientWs.send(data);
+          }
+        });
+      });
     });
 
-    serverWs.on('message', (data) => {
-      if (clientWs.readyState === WebSocket.OPEN) {
-        clientWs.send(data);
-        connection.lastActivity = Date.now();
-      }
-    });
-
-    serverWs.on('close', () => {
-      connectionLogger.info('Terminal server connection closed');
-      if (clientWs.readyState === WebSocket.OPEN) {
-        clientWs.send(JSON.stringify({ type: 'disconnected' }));
-        clientWs.close();
-      }
-      this.connections.delete(connectionId);
-    });
-
-    serverWs.on('error', (error) => {
-      connectionLogger.error({ err: error }, 'Terminal server WebSocket error');
+    sshClient.on('error', (err) => {
+      connectionLogger.error({ err }, 'SSH connection error');
       if (clientWs.readyState === WebSocket.OPEN) {
         clientWs.send(JSON.stringify({ type: 'error', message: 'Connection to server lost' }));
         clientWs.close();
@@ -83,27 +126,52 @@ export class TerminalService {
       this.connections.delete(connectionId);
     });
 
-    // Handle client messages
+    sshClient.on('close', () => {
+      connectionLogger.info('SSH connection closed');
+      if (clientWs.readyState === WebSocket.OPEN) {
+        clientWs.send(JSON.stringify({ type: 'disconnected' }));
+        clientWs.close();
+      }
+      this.connections.delete(connectionId);
+    });
+
+    // Handle client WebSocket messages
     clientWs.on('message', (data) => {
-      if (serverWs.readyState === WebSocket.OPEN) {
-        serverWs.send(data);
+      const msg = data.toString();
+
+      // Check for JSON control messages (resize)
+      try {
+        const parsed = JSON.parse(msg);
+        if (parsed.type === 'resize' && connection.sshStream) {
+          connection.sshStream.setWindow(parsed.rows, parsed.cols, 0, 0);
+          connection.lastActivity = Date.now();
+          return;
+        }
+      } catch {
+        // Not JSON — treat as terminal input
+      }
+
+      if (connection.sshStream) {
+        connection.sshStream.write(data);
         connection.lastActivity = Date.now();
       }
     });
 
     clientWs.on('close', () => {
       connectionLogger.info('Terminal client connection closed');
-      if (serverWs.readyState === WebSocket.OPEN) {
-        serverWs.close();
+      if (connection.sshStream) {
+        connection.sshStream.close();
       }
+      sshClient.end();
       this.connections.delete(connectionId);
     });
 
     clientWs.on('error', (error) => {
       connectionLogger.error({ err: error }, 'Terminal client WebSocket error');
-      if (serverWs.readyState === WebSocket.OPEN) {
-        serverWs.close();
+      if (connection.sshStream) {
+        connection.sshStream.close();
       }
+      sshClient.end();
       this.connections.delete(connectionId);
     });
 
@@ -115,6 +183,15 @@ export class TerminalService {
         clearInterval(heartbeat);
       }
     }, constants.terminal.heartbeatIntervalMs);
+
+    // Connect to the VM via SSH
+    sshClient.connect({
+      host: serverIp,
+      port: 22,
+      username: 'root',
+      privateKey,
+      readyTimeout: 10000,
+    });
   }
 
   closeConnection(connectionId: string): void {
@@ -123,9 +200,10 @@ export class TerminalService {
       if (connection.clientWs.readyState === WebSocket.OPEN) {
         connection.clientWs.close();
       }
-      if (connection.serverWs.readyState === WebSocket.OPEN) {
-        connection.serverWs.close();
+      if (connection.sshStream) {
+        connection.sshStream.close();
       }
+      connection.sshClient.end();
       this.connections.delete(connectionId);
     }
   }

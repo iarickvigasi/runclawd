@@ -1,14 +1,12 @@
 import { FastifyPluginAsync } from 'fastify';
 import fp from 'fastify-plugin';
 import { HetznerService } from '../services/hetzner.service.js';
-import { TailscaleService } from '../services/tailscale.service.js';
 import { TerminalService } from '../services/terminal.service.js';
 import { StripeService } from '../services/stripe.service.js';
 import { EmailService } from '../services/email.service.js';
 
 export interface Services {
   hetzner: HetznerService;
-  tailscale: TailscaleService;
   terminal: TerminalService;
   stripe: StripeService;
   email: EmailService;
@@ -26,11 +24,7 @@ const servicesPluginAsync: FastifyPluginAsync = async (fastify) => {
       apiToken: process.env.HETZNER_API_TOKEN || '',
       imageId: process.env.HETZNER_IMAGE_ID || 'ubuntu-24.04',
     }),
-    tailscale: new TailscaleService({
-      apiKey: process.env.TAILSCALE_API_KEY || '',
-      tailnet: process.env.TAILSCALE_TAILNET || '',
-    }),
-    terminal: new TerminalService(fastify.log),
+    terminal: new TerminalService(fastify.log, process.env.SSH_ENCRYPTION_KEY || ''),
     stripe: new StripeService({
       secretKey: process.env.STRIPE_SECRET_KEY || '',
       webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',

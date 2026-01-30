@@ -59,7 +59,7 @@ describe('backupWorker', () => {
 
   it('skips when instance is not running', async () => {
     mockApp.db.limit.mockResolvedValueOnce([
-      { id: 'inst_test', status: 'stopped', tailscaleIp: '100.64.0.1', userId: 'user_1' },
+      { id: 'inst_test', status: 'stopped', serverIp: '1.2.3.4', userId: 'user_1' },
     ]);
 
     await backupWorker(jobData, mockApp);
@@ -70,9 +70,9 @@ describe('backupWorker', () => {
     );
   });
 
-  it('skips when no tailscaleIp', async () => {
+  it('skips when no serverIp', async () => {
     mockApp.db.limit.mockResolvedValueOnce([
-      { id: 'inst_test', status: 'running', tailscaleIp: null, userId: 'user_1' },
+      { id: 'inst_test', status: 'running', serverIp: null, userId: 'user_1' },
     ]);
 
     await backupWorker(jobData, mockApp);
@@ -85,7 +85,7 @@ describe('backupWorker', () => {
 
   it('logs backup.started activity', async () => {
     mockApp.db.limit.mockResolvedValueOnce([
-      { id: 'inst_test', status: 'running', tailscaleIp: '100.64.0.1', userId: 'user_1' },
+      { id: 'inst_test', status: 'running', serverIp: '1.2.3.4', userId: 'user_1' },
     ]);
 
     const promise = backupWorker(jobData, mockApp);
@@ -103,7 +103,7 @@ describe('backupWorker', () => {
 
   it('logs backup.completed activity on success', async () => {
     mockApp.db.limit.mockResolvedValueOnce([
-      { id: 'inst_test', status: 'running', tailscaleIp: '100.64.0.1', userId: 'user_1' },
+      { id: 'inst_test', status: 'running', serverIp: '1.2.3.4', userId: 'user_1' },
     ]);
 
     const promise = backupWorker(jobData, mockApp);
@@ -120,16 +120,15 @@ describe('backupWorker', () => {
   it('logs backup.failed on error', async () => {
     // First limit call: initial instance lookup (running)
     mockApp.db.limit.mockResolvedValueOnce([
-      { id: 'inst_test', status: 'running', tailscaleIp: '100.64.0.1', userId: 'user_1' },
+      { id: 'inst_test', status: 'running', serverIp: '1.2.3.4', userId: 'user_1' },
     ]);
     // Make the insert().values() throw to trigger error path
-    mockApp.db.values
-      .mockImplementationOnce(() => {
-        throw new Error('DB insert failed');
-      });
+    mockApp.db.values.mockImplementationOnce(() => {
+      throw new Error('DB insert failed');
+    });
     // Second limit call: instance lookup in catch block
     mockApp.db.limit.mockResolvedValueOnce([
-      { id: 'inst_test', status: 'running', tailscaleIp: '100.64.0.1', userId: 'user_1' },
+      { id: 'inst_test', status: 'running', serverIp: '1.2.3.4', userId: 'user_1' },
     ]);
 
     await expect(backupWorker(jobData, mockApp)).rejects.toThrow('DB insert failed');

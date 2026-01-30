@@ -32,7 +32,7 @@ export interface Instance {
   serverId: string | null;
   volumeId: string | null;
   serverIp: string | null;
-  tailscaleIp: string | null;
+  sshPrivateKey: string | null;
   provisionedAt: Date | null;
   errorMessage: string | null;
   createdAt: Date;

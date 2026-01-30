@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -16,7 +16,7 @@ function createInstance(overrides: Partial<Instance> = {}): Instance {
     serverId: '123',
     volumeId: '456',
     serverIp: '1.2.3.4',
-    tailscaleIp: '100.64.0.1',
+    sshPrivateKey: 'encrypted-key',
     provisionedAt: new Date('2024-01-01'),
     errorMessage: null,
     createdAt: new Date('2024-01-01'),
@@ -29,9 +29,7 @@ function renderWithQuery(ui: React.ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>
-  );
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
 describe('InstanceCard', () => {
@@ -77,9 +75,7 @@ describe('InstanceCard', () => {
 
   it('shows error message when in error state', () => {
     renderWithQuery(
-      <InstanceCard
-        instance={createInstance({ status: 'error', errorMessage: 'Server failed' })}
-      />
+      <InstanceCard instance={createInstance({ status: 'error', errorMessage: 'Server failed' })} />
     );
     expect(screen.getByText('Server failed')).toBeInTheDocument();
   });

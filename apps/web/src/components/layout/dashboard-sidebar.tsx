@@ -3,12 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import {
-  LayoutDashboard,
-  CreditCard,
-  Settings,
-  LogOut,
-} from 'lucide-react';
+import { LayoutDashboard, CreditCard, Settings, LogOut, Wrench } from 'lucide-react';
 import { useClerk } from '@clerk/nextjs';
 import { Button } from '@/components/ui/button';
 
@@ -16,6 +11,9 @@ const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Billing', href: '/dashboard/billing', icon: CreditCard },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
+  ...(process.env.NODE_ENV !== 'production'
+    ? [{ name: 'Admin', href: '/dashboard/admin', icon: Wrench }]
+    : []),
 ];
 
 export function DashboardSidebar() {

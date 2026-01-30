@@ -24,7 +24,7 @@ export async function backupWorker(data: BackupJobData, app: FastifyInstance): P
       return;
     }
 
-    if (instance.status !== 'running' || !instance.tailscaleIp) {
+    if (instance.status !== 'running' || !instance.serverIp) {
       app.log.info({ instanceId }, 'Instance not running, skipping backup');
       return;
     }

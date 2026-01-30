@@ -8,8 +8,7 @@ process.env.CLERK_SECRET_KEY = 'sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
 process.env.STRIPE_SECRET_KEY = 'sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
 process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_xxxxxxxxxxxxxxxxxxxxxxx';
 process.env.HETZNER_API_TOKEN = 'test_hetzner_token';
-process.env.TAILSCALE_API_KEY = 'test_tailscale_key';
-process.env.TAILSCALE_TAILNET = 'test.tailnet.ts.net';
+process.env.SSH_ENCRYPTION_KEY = 'a'.repeat(64); // 32-byte hex for AES-256
 process.env.RESEND_API_KEY = 're_test_xxxxxxxxxxxxxxxxxxxxx';
 
 // Global mocks

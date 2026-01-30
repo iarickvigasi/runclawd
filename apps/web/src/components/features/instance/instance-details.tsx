@@ -33,10 +33,6 @@ export function InstanceDetails({ instance }: InstanceDetailsProps) {
             <p className="font-mono text-sm">{instance.serverIp || 'Not assigned'}</p>
           </div>
           <div>
-            <p className="text-sm font-medium text-muted-foreground">Tailscale IP</p>
-            <p className="font-mono text-sm">{instance.tailscaleIp || 'Not connected'}</p>
-          </div>
-          <div>
             <p className="text-sm font-medium text-muted-foreground">Created</p>
             <p className="text-sm">
               {instance.createdAt ? new Date(instance.createdAt).toLocaleString() : 'Unknown'}

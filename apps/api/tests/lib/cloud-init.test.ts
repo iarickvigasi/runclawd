@@ -6,7 +6,7 @@ import { plans } from '@clawdbot/config';
 describe('generateCloudInit', () => {
   const baseParams = {
     customerId: 'cust_abc123',
-    tailscaleAuthKey: 'tskey-auth-abcdef',
+    sshPublicKey: 'ssh-ed25519 AAAA... clawdbot-instance',
     plan: plans.starter,
   };
 
@@ -20,9 +20,17 @@ describe('generateCloudInit', () => {
     expect(result).toContain('CUSTOMER_ID=cust_abc123');
   });
 
-  it('contains the tailscale auth key', () => {
+  it('contains SSH public key in authorized_keys', () => {
     const result = generateCloudInit(baseParams);
-    expect(result).toContain('tskey-auth-abcdef');
+    expect(result).toContain('ssh-ed25519 AAAA... clawdbot-instance');
+  });
+
+  it('disables password authentication and fixes SSH directory permissions', () => {
+    const result = generateCloudInit(baseParams);
+    expect(result).toContain('PasswordAuthentication no');
+    expect(result).toContain('PubkeyAuthentication yes');
+    expect(result).toContain('PermitRootLogin prohibit-password');
+    expect(result).toContain('chmod 700 /root/.ssh');
   });
 
   it('contains CPU limit from plan', () => {
@@ -33,11 +41,6 @@ describe('generateCloudInit', () => {
   it('contains memory limit from plan', () => {
     const result = generateCloudInit(baseParams);
     expect(result).toContain(`MEMORY_LIMIT=${plans.starter.limits.memoryGb}G`);
-  });
-
-  it('sets hostname with customerId', () => {
-    const result = generateCloudInit(baseParams);
-    expect(result).toContain('--hostname=clawdbot-cust_abc123');
   });
 
   it('contains provisioning callback URL', () => {
@@ -64,6 +67,11 @@ describe('generateCloudInit', () => {
       expect(result).toContain('apt-get install -y nodejs');
     });
 
+    it('installs ClawdBot globally', () => {
+      const result = generateCloudInit(baseParams);
+      expect(result).toContain('npm install -g clawdbot');
+    });
+
     it('installs Go', () => {
       const result = generateCloudInit(baseParams);
       expect(result).toContain('go.dev/dl/go');
@@ -80,38 +88,6 @@ describe('generateCloudInit', () => {
       const result = generateCloudInit(baseParams);
       expect(result).toContain('download.docker.com');
       expect(result).toContain('docker-ce');
-    });
-  });
-
-  describe('ttyd systemd service', () => {
-    it('installs ttyd as a native binary', () => {
-      const result = generateCloudInit(baseParams);
-      expect(result).toContain('/usr/local/bin/ttyd');
-      expect(result).toContain('chmod +x /usr/local/bin/ttyd');
-    });
-
-    it('creates a systemd service for ttyd', () => {
-      const result = generateCloudInit(baseParams);
-      expect(result).toContain('/etc/systemd/system/ttyd.service');
-      expect(result).toContain('[Unit]');
-      expect(result).toContain('[Service]');
-      expect(result).toContain('[Install]');
-    });
-
-    it('binds ttyd to loopback only', () => {
-      const result = generateCloudInit(baseParams);
-      expect(result).toContain('--interface lo');
-      expect(result).toContain('--port 7681');
-    });
-
-    it('runs a real root login shell', () => {
-      const result = generateCloudInit(baseParams);
-      expect(result).toContain('/bin/bash -l');
-    });
-
-    it('enables ttyd via systemd', () => {
-      const result = generateCloudInit(baseParams);
-      expect(result).toContain('systemctl enable --now ttyd');
     });
   });
 

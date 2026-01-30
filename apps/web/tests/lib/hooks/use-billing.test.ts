@@ -14,12 +14,13 @@ vi.mock('@/lib/api/client', () => ({
     getBillingOverview: vi.fn(),
     createCheckout: vi.fn(),
     createPortalSession: vi.fn(),
+    admin: {},
   },
 }));
 
 import { api } from '@/lib/api/client';
 
-const mockApi = api as { [K in keyof typeof api]: ReturnType<typeof vi.fn> };
+const mockApi = api as unknown as { [K in keyof typeof api]: ReturnType<typeof vi.fn> };
 
 function createWrapper() {
   const queryClient = new QueryClient({
@@ -28,8 +29,10 @@ function createWrapper() {
       mutations: { retry: false },
     },
   });
-  return ({ children }: { children: React.ReactNode }) =>
+  const Wrapper = ({ children }: { children: React.ReactNode }) =>
     React.createElement(QueryClientProvider, { client: queryClient }, children);
+  Wrapper.displayName = 'QueryWrapper';
+  return Wrapper;
 }
 
 describe('useBillingOverview', () => {

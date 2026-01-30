@@ -15,7 +15,7 @@ const TIPS = [
   },
   {
     emoji: '🐳',
-    text: 'Docker sandbox active — your AI runs in an isolated container and can\'t access the host system.',
+    text: "Docker sandbox active — your AI runs in an isolated container and can't access the host system.",
   },
   {
     emoji: '🛡️',
@@ -27,7 +27,7 @@ const TIPS = [
   },
   {
     emoji: '🔒',
-    text: 'All traffic routed through Tailscale encrypted tunnel — no public ports exposed.',
+    text: 'Terminal access secured with per-instance SSH keys — each server has its own unique key pair.',
   },
   {
     emoji: '🔄',
@@ -66,15 +66,9 @@ export function ProvisionTips() {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div
-          className={`transition-opacity duration-300 ${
-            fadeIn ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
+        <div className={`transition-opacity duration-300 ${fadeIn ? 'opacity-100' : 'opacity-0'}`}>
           <span className="text-2xl mb-2 block">{tip.emoji}</span>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {tip.text}
-          </p>
+          <p className="text-sm text-muted-foreground leading-relaxed">{tip.text}</p>
         </div>
 
         {/* Tip indicators */}
