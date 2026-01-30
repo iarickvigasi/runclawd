@@ -53,6 +53,32 @@ write_files:
       PubkeyAuthentication yes
       PermitRootLogin prohibit-password
 
+  - path: /root/.openclaw-install-hook.sh
+    owner: root:root
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # OpenClaw auto-install on first login (runs once)
+      if [ ! -f /root/.openclaw-installed ]; then
+        echo "Setting up OpenClaw..."
+        bash <(curl -fsSL https://openclaw.ai/install.sh) && touch /root/.openclaw-installed
+      fi
+
+  - path: /root/.terminal-init.sh
+    owner: root:root
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # Terminal entry point: run install hook (if needed), then start/attach tmux
+      if tmux has-session -t clawdbot 2>/dev/null; then
+        exec tmux attach-session -t clawdbot
+      fi
+      if [ ! -f /root/.openclaw-installed ] && [ -f /root/.openclaw-install-hook.sh ]; then
+        exec tmux new-session -s clawdbot "bash /root/.openclaw-install-hook.sh; exec bash --login"
+      else
+        exec tmux new-session -s clawdbot
+      fi
+
 runcmd:
   # Fix SSH directory permissions (write_files creates it with 755, sshd StrictModes requires 700)
   - chmod 700 /root/.ssh
@@ -63,19 +89,6 @@ runcmd:
   - apt-get install -y nodejs
   - npm install -g corepack
   - corepack enable
-
-  # Install ClawdBot
-  - npm install -g clawdbot
-
-  # Install Go (latest stable)
-  - curl -fsSL https://go.dev/dl/go1.23.4.linux-amd64.tar.gz -o /tmp/go.tar.gz
-  - tar -C /usr/local -xzf /tmp/go.tar.gz
-  - echo 'export PATH=$PATH:/usr/local/go/bin' >> /etc/profile.d/go.sh
-  - rm /tmp/go.tar.gz
-
-  # Install Rust via rustup (system-wide)
-  - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
-  - echo 'source /root/.cargo/env' >> /root/.bashrc
 
   # Install Docker (official repo)
   - install -m 0755 -d /etc/apt/keyrings
@@ -88,6 +101,9 @@ runcmd:
   # Set up data volume mount
   - mkdir -p /data/clawdbot
   - chown -R root:root /data/clawdbot
+
+  # Source OpenClaw install hook from .bashrc (interactive on first login)
+  - echo 'source /root/.openclaw-install-hook.sh' >> /root/.bashrc
 
   # Signal provisioning complete
   - curl -X POST "https://api.clawdbot.com/internal/provision-complete/${customerId}" || true

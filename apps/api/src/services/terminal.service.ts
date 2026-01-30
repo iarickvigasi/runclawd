@@ -79,9 +79,13 @@ export class TerminalService {
     sshClient.on('ready', () => {
       connectionLogger.info('SSH connection established to server');
 
-      sshClient.shell({ term: 'xterm-256color', cols: 80, rows: 24 }, (err, stream) => {
+      const tmuxCmd =
+        'test -x /root/.terminal-init.sh && exec /root/.terminal-init.sh || exec tmux new-session -A -s clawdbot';
+      const pty = { term: 'xterm-256color', cols: 80, rows: 24, width: 0, height: 0 };
+
+      sshClient.exec(tmuxCmd, { pty }, (err, stream) => {
         if (err) {
-          connectionLogger.error({ err }, 'Failed to open SSH shell');
+          connectionLogger.error({ err }, 'Failed to open tmux session');
           clientWs.send(JSON.stringify({ type: 'error', message: 'Failed to open shell' }));
           clientWs.close();
           this.connections.delete(connectionId);
