@@ -2,14 +2,15 @@ import type { PlanConfig } from '@clawdbot/config';
 
 interface CloudInitParams {
   customerId: string;
-  tailscaleAuthKey: string;
+  sshPublicKey: string;
   plan: PlanConfig;
 }
 
 export function generateCloudInit(params: CloudInitParams): string {
-  const { customerId, tailscaleAuthKey, plan } = params;
+  const { customerId, sshPublicKey, plan } = params;
 
   return `#cloud-config
+
 package_update: true
 package_upgrade: true
 
@@ -38,32 +39,33 @@ write_files:
       MEMORY_LIMIT=${plan.limits.memoryGb}G
     permissions: '0600'
 
-  - path: /etc/systemd/system/ttyd.service
+  - path: /root/.ssh/authorized_keys
+    owner: root:root
+    permissions: '0600'
     content: |
-      [Unit]
-      Description=ttyd - Terminal emulator as a web service
-      After=network.target
+      ${sshPublicKey}
 
-      [Service]
-      Type=simple
-      ExecStart=/usr/local/bin/ttyd --interface lo --port 7681 -W /bin/bash -l
-      Restart=always
-      RestartSec=5
-
-      [Install]
-      WantedBy=multi-user.target
+  - path: /etc/ssh/sshd_config.d/clawdbot.conf
+    owner: root:root
+    permissions: '0644'
+    content: |
+      PasswordAuthentication no
+      PubkeyAuthentication yes
+      PermitRootLogin prohibit-password
 
 runcmd:
-  # Install Tailscale
-  - curl -fsSL https://tailscale.com/install.sh | sh
-  - systemctl enable --now tailscaled
-  - tailscale up --authkey=${tailscaleAuthKey} --hostname=clawdbot-${customerId}
+  # Fix SSH directory permissions (write_files creates it with 755, sshd StrictModes requires 700)
+  - chmod 700 /root/.ssh
+  - systemctl restart sshd
 
   # Install Node.js 22 via NodeSource
   - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   - apt-get install -y nodejs
   - npm install -g corepack
   - corepack enable
+
+  # Install ClawdBot
+  - npm install -g clawdbot
 
   # Install Go (latest stable)
   - curl -fsSL https://go.dev/dl/go1.23.4.linux-amd64.tar.gz -o /tmp/go.tar.gz
@@ -83,17 +85,9 @@ runcmd:
   - apt-get update
   - apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
-  # Install ttyd (native binary)
-  - curl -fsSL https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 -o /usr/local/bin/ttyd
-  - chmod +x /usr/local/bin/ttyd
-
   # Set up data volume mount
   - mkdir -p /data/clawdbot
   - chown -R root:root /data/clawdbot
-
-  # Enable and start ttyd
-  - systemctl daemon-reload
-  - systemctl enable --now ttyd
 
   # Signal provisioning complete
   - curl -X POST "https://api.clawdbot.com/internal/provision-complete/${customerId}" || true

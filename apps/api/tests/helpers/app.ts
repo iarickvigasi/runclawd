@@ -3,7 +3,6 @@ import { vi } from 'vitest';
 
 import type { HetznerService } from '../../src/services/hetzner.service.js';
 import type { StripeService } from '../../src/services/stripe.service.js';
-import type { TailscaleService } from '../../src/services/tailscale.service.js';
 import type { TerminalService } from '../../src/services/terminal.service.js';
 import type { EmailService } from '../../src/services/email.service.js';
 
@@ -21,6 +20,8 @@ export function createMockHetznerService(): Partial<HetznerService> {
     deleteVolume: vi.fn(),
     detachVolume: vi.fn(),
     getServerMetrics: vi.fn(),
+    createSshKey: vi.fn(),
+    deleteSshKey: vi.fn(),
   };
 }
 
@@ -29,17 +30,6 @@ export function createMockStripeService(): Partial<StripeService> {
     createCheckoutSession: vi.fn(),
     createPortalSession: vi.fn(),
     constructWebhookEvent: vi.fn(),
-  };
-}
-
-export function createMockTailscaleService(): Partial<TailscaleService> {
-  return {
-    createAuthKey: vi.fn(),
-    getDevice: vi.fn(),
-    getDeviceByHostname: vi.fn(),
-    deleteDevice: vi.fn(),
-    isDeviceOnline: vi.fn().mockResolvedValue(true),
-    getDeviceIp: vi.fn().mockResolvedValue('100.64.0.1'),
   };
 }
 
@@ -72,7 +62,6 @@ export async function buildTestApp(): Promise<FastifyInstance> {
   // Decorate with mock services
   app.decorate('hetznerService', createMockHetznerService());
   app.decorate('stripeService', createMockStripeService());
-  app.decorate('tailscaleService', createMockTailscaleService());
   app.decorate('terminalService', createMockTerminalService());
   app.decorate('emailService', createMockEmailService());
 

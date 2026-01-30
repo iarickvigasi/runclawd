@@ -1,9 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import type { Job } from 'bullmq';
+import { Client } from 'ssh2';
 import { eq } from 'drizzle-orm';
 import { instances, activityLogs, users } from '@clawdbot/db/schema';
 import { getPlanById } from '@clawdbot/config';
 import { generateCloudInit } from '../lib/cloud-init.js';
+import { generateSshKeyPair, encryptPrivateKey } from '../lib/ssh-keys.js';
 import type { PlanType, ProvisioningStep, ProvisioningProgress } from '@clawdbot/types';
 
 export interface ProvisionJobData {
@@ -46,10 +48,7 @@ async function updateStep(
   await app.redis.expire(key, 3600);
 
   // Publish to Redis channel for SSE subscribers
-  await app.redis.publish(
-    `provision:events:${instanceId}`,
-    JSON.stringify(progress)
-  );
+  await app.redis.publish(`provision:events:${instanceId}`, JSON.stringify(progress));
 }
 
 export async function provisionWorker(
@@ -87,27 +86,44 @@ export async function provisionWorker(
       throw new Error(`Instance not found: ${instanceId}`);
     }
 
-    // Create Tailscale auth key
-    const tailscaleAuthKey = await app.services.tailscale.createAuthKey({
-      description: `ClawdBot instance ${instance.customerId}`,
-      expirySeconds: 86400,
-      ephemeral: true,
-      preauthorized: true,
-    });
+    // Generate per-instance SSH key pair
+    const { publicKey: sshPublicKey, privateKey: sshPrivateKey } = generateSshKeyPair();
+    const encryptedPrivateKey = encryptPrivateKey(sshPrivateKey, process.env.SSH_ENCRYPTION_KEY!);
 
-    // Generate cloud-init configuration
+    // Store encrypted private key in DB
+    await app.db
+      .update(instances)
+      .set({ sshPrivateKey: encryptedPrivateKey })
+      .where(eq(instances.id, instanceId));
+
+    // Generate cloud-init configuration with SSH public key
     const userData = generateCloudInit({
       customerId: instance.customerId,
-      tailscaleAuthKey: tailscaleAuthKey.key,
+      sshPublicKey,
       plan,
     });
 
-    // Create Hetzner server
-    const server = await app.services.hetzner.createServer({
-      name: `clawdbot-${instance.customerId}`,
-      plan,
-      userData,
-    });
+    // Upload SSH key to Hetzner so it injects the key at image level
+    // and disables password auth (avoids expired password issues)
+    const shortId = instanceId.split('-')[0];
+    const hetznerSshKeyId = await app.services.hetzner.createSshKey(
+      `clawdbot-${shortId}`,
+      sshPublicKey
+    );
+
+    // Create Hetzner server with the SSH key
+    let server;
+    try {
+      server = await app.services.hetzner.createServer({
+        name: `clawdbot-${instance.customerId}-${shortId}`,
+        plan,
+        userData,
+        sshKeyIds: [hetznerSshKeyId],
+      });
+    } finally {
+      // Clean up the temporary Hetzner SSH key (cloud-init also injects it)
+      await app.services.hetzner.deleteSshKey(hetznerSshKeyId).catch(() => {});
+    }
 
     app.log.info({ instanceId, serverId: server.id }, 'Server created');
 
@@ -133,65 +149,163 @@ export async function provisionWorker(
       })
       .where(eq(instances.id, instanceId));
 
-    await updateStep(app, job, instanceId, 'configuring_firewall', 35, 'Setting up firewall (UFW)...');
+    await updateStep(
+      app,
+      job,
+      instanceId,
+      'configuring_firewall',
+      35,
+      'Setting up firewall (UFW)...'
+    );
 
     // Cloud-init simulation: steps 35-65% are timer-based since we can't observe
-    // cloud-init remotely. Run timers in parallel with the Tailscale polling loop.
-    // If Tailscale comes online before timers finish, skip remaining timers.
+    // cloud-init remotely. Run timers in parallel with the SSH readiness check.
     let cloudInitDone = false;
-    let tailscaleIp: string | null = null;
+    let sshReady = false;
 
-    const cloudInitSimulation = (async () => {
+    const _cloudInitSimulation = (async () => {
       await new Promise((resolve) => setTimeout(resolve, 15000));
-      if (tailscaleIp) return;
-      await updateStep(app, job, instanceId, 'installing_packages', 45, 'Installing fail2ban & tools...');
+      if (sshReady) return;
+      await updateStep(
+        app,
+        job,
+        instanceId,
+        'installing_packages',
+        45,
+        'Installing fail2ban & tools...'
+      );
 
       await new Promise((resolve) => setTimeout(resolve, 20000));
-      if (tailscaleIp) return;
-      await updateStep(app, job, instanceId, 'installing_docker', 55, 'Configuring Docker sandbox...');
+      if (sshReady) return;
+      await updateStep(
+        app,
+        job,
+        instanceId,
+        'installing_docker',
+        55,
+        'Configuring Docker sandbox...'
+      );
 
       await new Promise((resolve) => setTimeout(resolve, 25000));
-      if (tailscaleIp) return;
+      if (sshReady) return;
       await updateStep(app, job, instanceId, 'installing_moltbot', 65, 'Installing Moltbot...');
 
       cloudInitDone = true;
     })();
 
-    // Wait for Tailscale to come online (in parallel with cloud-init simulation)
-    const hostname = `clawdbot-${instance.customerId}`;
+    // Wait for SSH to become reachable (in parallel with cloud-init simulation)
+    const serverIp = server.public_net.ipv4.ip;
     let attempts = 0;
     const maxAttempts = 60; // 5 minutes (5s intervals)
 
-    while (!tailscaleIp && attempts < maxAttempts) {
+    while (!sshReady && attempts < maxAttempts) {
       await new Promise((resolve) => setTimeout(resolve, 5000));
-      tailscaleIp = await app.services.tailscale.getDeviceIp(hostname);
-      attempts++;
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const client = new Client();
+          client.on('ready', () => {
+            client.end();
+            resolve();
+          });
+          client.on('error', reject);
+          client.connect({
+            host: serverIp,
+            port: 22,
+            username: 'root',
+            privateKey: sshPrivateKey,
+            readyTimeout: 5000,
+          });
+        });
+        sshReady = true;
+      } catch {
+        attempts++;
+      }
 
-      if (attempts % 12 === 0) {
-        app.log.info({ instanceId, attempts }, 'Waiting for Tailscale...');
+      if (attempts % 12 === 0 && attempts > 0) {
+        app.log.info({ instanceId, attempts }, 'Waiting for SSH...');
       }
     }
 
-    // Wait for cloud-init simulation to finish (if Tailscale came first)
+    // Wait for cloud-init simulation to finish (if SSH came first)
     if (!cloudInitDone) {
-      // Tailscale is online, skip remaining timers
+      // SSH is ready, skip remaining timers
     }
 
-    if (!tailscaleIp) {
-      throw new Error('Tailscale device did not come online within timeout');
+    if (!sshReady) {
+      throw new Error('SSH did not become reachable within timeout');
     }
 
-    await updateStep(app, job, instanceId, 'connecting_network', 75, 'Connecting encrypted network...');
+    await updateStep(
+      app,
+      job,
+      instanceId,
+      'connecting_network',
+      75,
+      'Waiting for system setup to complete...'
+    );
 
-    app.log.info({ instanceId, tailscaleIp }, 'Tailscale device online');
+    app.log.info({ instanceId, serverIp }, 'SSH reachable, waiting for cloud-init to complete');
+
+    // Wait for cloud-init to finish (installs packages, fixes SSH, etc.)
+    await new Promise<void>((resolve, reject) => {
+      const cloudInitTimeout = setTimeout(
+        () => {
+          ciClient.end();
+          reject(new Error('Cloud-init did not complete within 10 minutes'));
+        },
+        10 * 60 * 1000
+      );
+
+      const ciClient = new Client();
+      ciClient.on('ready', () => {
+        ciClient.exec('cloud-init status --wait', (err, stream) => {
+          if (err) {
+            clearTimeout(cloudInitTimeout);
+            ciClient.end();
+            reject(err);
+            return;
+          }
+          let output = '';
+          stream.on('data', (data: Buffer) => {
+            output += data.toString();
+          });
+          stream.stderr.on('data', (data: Buffer) => {
+            output += data.toString();
+          });
+          stream.on('close', (code: number) => {
+            clearTimeout(cloudInitTimeout);
+            ciClient.end();
+            app.log.info(
+              { instanceId, output: output.trim(), exitCode: code },
+              'cloud-init finished'
+            );
+            if (code === 0 || output.includes('done')) {
+              resolve();
+            } else {
+              reject(new Error(`cloud-init failed (exit ${code}): ${output.trim()}`));
+            }
+          });
+        });
+      });
+      ciClient.on('error', (err) => {
+        clearTimeout(cloudInitTimeout);
+        reject(err);
+      });
+      ciClient.connect({
+        host: serverIp,
+        port: 22,
+        username: 'root',
+        privateKey: sshPrivateKey,
+        readyTimeout: 10000,
+      });
+    });
 
     await updateStep(app, job, instanceId, 'health_check', 90, 'Running final health check...');
 
-    // Update instance with Tailscale IP and set to running
+    // Update instance status to running
     await app.db
       .update(instances)
       .set({
-        tailscaleIp,
         status: 'running',
         provisionedAt: new Date(),
       })
@@ -202,7 +316,7 @@ export async function provisionWorker(
       instanceId,
       userId,
       action: 'instance.provisioned',
-      details: { plan: planType, serverId: server.id, tailscaleIp },
+      details: { plan: planType, serverId: server.id, serverIp },
     });
 
     // Get user for email notification

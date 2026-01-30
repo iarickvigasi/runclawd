@@ -11,6 +11,7 @@ interface CreateServerOptions {
   plan: PlanConfig;
   location?: string;
   userData: string;
+  sshKeyIds?: number[];
 }
 
 interface CreateVolumeOptions {
@@ -66,7 +67,7 @@ export class HetznerService {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({})) as { error?: { message?: string } };
+      const error = (await response.json().catch(() => ({}))) as { error?: { message?: string } };
       throw new ServiceUnavailableError(
         `Hetzner API error: ${error.error?.message || response.statusText}`
       );
@@ -75,10 +76,26 @@ export class HetznerService {
     return response.json() as Promise<T>;
   }
 
-  async createServer(options: CreateServerOptions): Promise<HetznerServer> {
-    const { name, plan, location = 'fsn1', userData } = options;
+  async listServers(): Promise<HetznerServer[]> {
+    const response = await this.request<{ servers: HetznerServer[] }>(
+      'GET',
+      '/servers?label_selector=service=clawdbot'
+    );
+    return response.servers;
+  }
 
-    const response = await this.request<{ server: HetznerServer }>('POST', '/servers', {
+  async listVolumes(): Promise<HetznerVolume[]> {
+    const response = await this.request<{ volumes: HetznerVolume[] }>(
+      'GET',
+      '/volumes?label_selector=service=clawdbot'
+    );
+    return response.volumes;
+  }
+
+  async createServer(options: CreateServerOptions): Promise<HetznerServer> {
+    const { name, plan, location = 'hel1', userData, sshKeyIds } = options;
+
+    const body: Record<string, unknown> = {
       name,
       server_type: plan.hetzner.serverType,
       location,
@@ -89,9 +106,27 @@ export class HetznerService {
         service: 'clawdbot',
         plan: plan.id,
       },
-    });
+    };
+
+    if (sshKeyIds && sshKeyIds.length > 0) {
+      body.ssh_keys = sshKeyIds;
+    }
+
+    const response = await this.request<{ server: HetznerServer }>('POST', '/servers', body);
 
     return response.server;
+  }
+
+  async createSshKey(name: string, publicKey: string): Promise<number> {
+    const response = await this.request<{ ssh_key: { id: number } }>('POST', '/ssh_keys', {
+      name,
+      public_key: publicKey,
+    });
+    return response.ssh_key.id;
+  }
+
+  async deleteSshKey(sshKeyId: number): Promise<void> {
+    await this.request('DELETE', `/ssh_keys/${sshKeyId}`);
   }
 
   async getServer(serverId: number): Promise<HetznerServer | null> {
@@ -120,7 +155,7 @@ export class HetznerService {
   }
 
   async createVolume(options: CreateVolumeOptions): Promise<HetznerVolume> {
-    const { name, size, location = 'fsn1', serverId } = options;
+    const { name, size, location = 'hel1', serverId } = options;
 
     const response = await this.request<{ volume: HetznerVolume }>('POST', '/volumes', {
       name,
