@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import posthog from 'posthog-js';
 
@@ -68,12 +67,6 @@ export function LandingHero() {
   return (
     <section className="pt-32 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-1.5 text-sm text-muted-foreground mb-8">
-          <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-          Based on OpenClaw — 68,000+ GitHub Stars
-        </div>
-
         {/* Headline */}
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
           Your own OpenClaw bot. Running in 5 minutes.{' '}
