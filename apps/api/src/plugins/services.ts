@@ -31,7 +31,7 @@ const servicesPluginAsync: FastifyPluginAsync = async (fastify) => {
     }),
     email: new EmailService({
       apiKey: process.env.RESEND_API_KEY || '',
-      fromEmail: process.env.FROM_EMAIL || 'noreply@clawdbot.com',
+      fromEmail: process.env.FROM_EMAIL || 'noreply@runclaw.ai',
     }),
   };
 

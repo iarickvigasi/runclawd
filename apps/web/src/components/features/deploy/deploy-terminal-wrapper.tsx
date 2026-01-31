@@ -42,7 +42,7 @@ export function DeployTerminalWrapper({ instance }: DeployTerminalWrapperProps) 
             Dashboard
           </Link>
           <Link
-            href="https://docs.openclaw.ai"
+            href="https://docs.runclaw.ai"
             target="_blank"
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground transition-colors"

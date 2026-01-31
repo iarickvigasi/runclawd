@@ -18,7 +18,7 @@ describe('EmailService', () => {
   beforeEach(() => {
     service = new EmailService({
       apiKey: 're_test_key',
-      fromEmail: 'noreply@clawdbot.com',
+      fromEmail: 'noreply@runclaw.ai',
     });
     // Access the mock send function
     mockSend = (service as any).resend.emails.send;
@@ -34,7 +34,7 @@ describe('EmailService', () => {
       });
 
       expect(mockSend).toHaveBeenCalledWith({
-        from: 'noreply@clawdbot.com',
+        from: 'noreply@runclaw.ai',
         to: 'user@example.com',
         subject: 'Test Subject',
         html: '<p>Hello</p>',
@@ -81,7 +81,7 @@ describe('EmailService', () => {
       await service.sendWelcomeEmail('user@example.com', 'John');
 
       const call = mockSend.mock.calls[0][0];
-      expect(call.html).toContain('app.clawdbot.com');
+      expect(call.html).toContain('runclaw.ai');
     });
   });
 

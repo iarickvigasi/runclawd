@@ -163,7 +163,7 @@ function DeployProgressContent() {
               <RefreshCw className="mr-2 h-4 w-4" />
               Try Again
             </Button>
-            <Button onClick={() => window.open('mailto:support@openclaw.ai', '_blank')}>
+            <Button onClick={() => window.open('mailto:support@runclaw.ai', '_blank')}>
               Contact Support
             </Button>
           </div>

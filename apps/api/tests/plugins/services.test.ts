@@ -67,7 +67,7 @@ describe('Services Plugin', () => {
 
     expect(EmailService).toHaveBeenCalledWith({
       apiKey: process.env.RESEND_API_KEY || '',
-      fromEmail: process.env.FROM_EMAIL || 'noreply@clawdbot.com',
+      fromEmail: process.env.FROM_EMAIL || 'noreply@runclaw.ai',
     });
   });
 });

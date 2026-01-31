@@ -38,7 +38,7 @@ export class EmailService {
       html: `
         <h1>Welcome to OpenClaw, ${customerName}!</h1>
         <p>Your OpenClaw bot is being provisioned. You'll receive another email once it's ready.</p>
-        <p>In the meantime, you can access your dashboard at <a href="https://app.clawdbot.com/dashboard">app.clawdbot.com</a>.</p>
+        <p>In the meantime, you can access your dashboard at <a href="https://runclaw.ai/dashboard">runclaw.ai</a>.</p>
         <br>
         <p>Best regards,<br>The OpenClaw Team</p>
       `,
@@ -52,7 +52,7 @@ export class EmailService {
       html: `
         <h1>Good news, ${customerName}!</h1>
         <p>Your OpenClaw bot has been provisioned and is ready to use.</p>
-        <p>Access your terminal at <a href="https://app.clawdbot.com/dashboard/terminal">app.clawdbot.com/dashboard/terminal</a>.</p>
+        <p>Access your terminal at <a href="https://runclaw.ai/dashboard/terminal">runclaw.ai/dashboard/terminal</a>.</p>
         <br>
         <p>Best regards,<br>The OpenClaw Team</p>
       `,
@@ -81,7 +81,7 @@ export class EmailService {
       html: `
         <h1>Hi ${customerName},</h1>
         <p>Your OpenClaw subscription has been canceled. Your bot will remain active until the end of your current billing period.</p>
-        <p>If you change your mind, you can reactivate your subscription at any time from your <a href="https://app.clawdbot.com/dashboard/billing">billing settings</a>.</p>
+        <p>If you change your mind, you can reactivate your subscription at any time from your <a href="https://runclaw.ai/dashboard/billing">billing settings</a>.</p>
         <br>
         <p>We hope to see you again!<br>The OpenClaw Team</p>
       `,

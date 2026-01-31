@@ -61,7 +61,7 @@ services:
       HETZNER_IMAGE_ID: ${HETZNER_IMAGE_ID:-ubuntu-24.04}
       SSH_ENCRYPTION_KEY: ${SSH_ENCRYPTION_KEY}
       RESEND_API_KEY: ${RESEND_API_KEY}
-      FROM_EMAIL: ${FROM_EMAIL:-noreply@clawdbot.com}
+      FROM_EMAIL: ${FROM_EMAIL:-noreply@runclaw.ai}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:6100}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     depends_on:

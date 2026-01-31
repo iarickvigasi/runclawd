@@ -32,7 +32,7 @@ function TypingTerminal() {
         <span className="h-3 w-3 rounded-full bg-red-500" />
         <span className="h-3 w-3 rounded-full bg-yellow-500" />
         <span className="h-3 w-3 rounded-full bg-green-500" />
-        <span className="ml-2 text-xs text-muted-foreground">openclaw.ai — deploy</span>
+        <span className="ml-2 text-xs text-muted-foreground">runclaw.ai — deploy</span>
       </div>
 
       {/* Terminal body */}

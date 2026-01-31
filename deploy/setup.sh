@@ -2,16 +2,16 @@
 set -e
 
 # =============================================================================
-# Moltbots.cloud Production Setup Script
+# runclaw.ai Production Setup Script
 # Run as root on a fresh Ubuntu 24.04 server
 # =============================================================================
 
-DOMAIN="moltbots.cloud"
+DOMAIN="runclaw.ai"
 EMAIL="iarick.vigasi@gmail.com"  # For Let's Encrypt notifications
 APP_DIR="/opt/moltbots"
 
 echo "=========================================="
-echo "  Moltbots.cloud Production Setup"
+echo "  runclaw.ai Production Setup"
 echo "=========================================="
 
 # -----------------------------------------------------------------------------

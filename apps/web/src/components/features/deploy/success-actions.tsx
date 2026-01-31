@@ -22,7 +22,7 @@ export function SuccessActions({ instanceId }: SuccessActionsProps) {
       icon: BookOpen,
       title: 'Read the Docs',
       description: 'Learn how to get the most out of OpenClaw',
-      href: 'https://docs.openclaw.ai',
+      href: 'https://docs.runclaw.ai',
       external: true,
     },
     {

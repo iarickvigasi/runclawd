@@ -75,7 +75,7 @@ write_files:
       # OpenClaw auto-install on first login (runs once)
       if [ ! -f /root/.openclaw-installed ]; then
         echo "Setting up OpenClaw..."
-        bash <(curl -fsSL https://openclaw.ai/install.sh) && touch /root/.openclaw-installed
+        bash <(curl -fsSL https://runclaw.ai/install.sh) && touch /root/.openclaw-installed
       fi
 
   - path: /root/.terminal-init.sh
@@ -130,7 +130,7 @@ runcmd:
   - echo 'source /root/.openclaw-install-hook.sh' >> /root/.bashrc
 
   # Signal provisioning complete
-  - curl -X POST "https://api.openclaw.ai/internal/provision-complete/${customerId}" || true
+  - curl -X POST "https://api.runclaw.ai/internal/provision-complete/${customerId}" || true
 
 final_message: "OpenClaw bot provisioned successfully"
 `;
