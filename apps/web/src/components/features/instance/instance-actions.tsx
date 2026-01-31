@@ -22,6 +22,7 @@ import {
 import type { Instance } from '@clawdbot/types';
 import { Play, Square, RotateCcw, Trash2, Terminal, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
+import posthog from 'posthog-js';
 
 interface InstanceActionsProps {
   instance: Instance;
@@ -44,7 +45,17 @@ export function InstanceActions({ instance }: InstanceActionsProps) {
     deleteMutation.isPending ||
     retryMutation.isPending;
 
+  const trackAction = (action: string) => {
+    posthog.capture('instance_action_performed', {
+      instance_id: instance.id,
+      plan_id: instance.plan,
+      action,
+      previous_status: instance.status,
+    });
+  };
+
   const handleDelete = async () => {
+    trackAction('delete');
     await deleteMutation.mutateAsync(instance.id);
     setDeleteDialogOpen(false);
     router.push('/dashboard');
@@ -68,7 +79,10 @@ export function InstanceActions({ instance }: InstanceActionsProps) {
               <Button
                 className="w-full"
                 variant="outline"
-                onClick={() => restartMutation.mutate(instance.id)}
+                onClick={() => {
+                  trackAction('restart');
+                  restartMutation.mutate(instance.id);
+                }}
                 disabled={isLoading}
               >
                 <RotateCcw className="mr-2 h-4 w-4" />
@@ -77,7 +91,10 @@ export function InstanceActions({ instance }: InstanceActionsProps) {
               <Button
                 className="w-full"
                 variant="outline"
-                onClick={() => stopMutation.mutate(instance.id)}
+                onClick={() => {
+                  trackAction('stop');
+                  stopMutation.mutate(instance.id);
+                }}
                 disabled={isLoading}
               >
                 <Square className="mr-2 h-4 w-4" />
@@ -89,7 +106,10 @@ export function InstanceActions({ instance }: InstanceActionsProps) {
           {instance.status === 'stopped' && (
             <Button
               className="w-full"
-              onClick={() => startMutation.mutate(instance.id)}
+              onClick={() => {
+                trackAction('start');
+                startMutation.mutate(instance.id);
+              }}
               disabled={isLoading}
             >
               <Play className="mr-2 h-4 w-4" />
@@ -100,7 +120,10 @@ export function InstanceActions({ instance }: InstanceActionsProps) {
           {instance.status === 'error' && (
             <Button
               className="w-full"
-              onClick={() => retryMutation.mutate(instance.id)}
+              onClick={() => {
+                trackAction('retry');
+                retryMutation.mutate(instance.id);
+              }}
               disabled={isLoading}
             >
               <RefreshCw className="mr-2 h-4 w-4" />

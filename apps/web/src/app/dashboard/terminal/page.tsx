@@ -1,17 +1,30 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useInstance } from '@/lib/hooks/use-instances';
 import { XTermTerminal } from '@/components/features/terminal/xterm-terminal';
 import { TerminalHeader } from '@/components/features/terminal/terminal-header';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
+import posthog from 'posthog-js';
 
 function TerminalContent() {
   const searchParams = useSearchParams();
   const instanceId = searchParams.get('id');
+  const hasTrackedOpen = useRef(false);
 
   const { data: instance, isLoading, error } = useInstance(instanceId || '');
+
+  // Track terminal page opened
+  useEffect(() => {
+    if (instance && instance.status === 'running' && !hasTrackedOpen.current) {
+      hasTrackedOpen.current = true;
+      posthog.capture('terminal_opened', {
+        instance_id: instance.id,
+        plan_id: instance.plan,
+      });
+    }
+  }, [instance]);
 
   if (!instanceId) {
     return (

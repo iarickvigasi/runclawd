@@ -1,8 +1,11 @@
+'use client';
+
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { plans } from '@clawdbot/config';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import posthog from 'posthog-js';
 
 export function PricingSection() {
   const planList = Object.values(plans);
@@ -56,7 +59,18 @@ export function PricingSection() {
                   </ul>
                 </CardContent>
                 <CardFooter>
-                  <Link href={`/sign-up?plan=${plan.id}`} className="w-full">
+                  <Link
+                    href={`/sign-up?plan=${plan.id}`}
+                    className="w-full"
+                    onClick={() => {
+                      posthog.capture('pricing_cta_clicked', {
+                        plan_id: plan.id,
+                        plan_name: plan.name,
+                        plan_price: plan.price,
+                        button_text: isPro ? 'Launch My Server' : 'Get Started',
+                      });
+                    }}
+                  >
                     <Button className="w-full" variant={isPro ? 'default' : 'outline'}>
                       {isPro ? 'Launch My Server' : 'Get Started'}
                     </Button>

@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
 import { CreditCard, Package, Receipt } from 'lucide-react';
+import posthog from 'posthog-js';
 
 export default function BillingPage() {
   const { data: overview, isLoading } = useBillingOverview();
@@ -69,15 +70,19 @@ export default function BillingPage() {
         <CardContent>
           {overview?.hasStripeAccount ? (
             <Button
-              onClick={() => portalMutation.mutate()}
+              onClick={() => {
+                posthog.capture('billing_portal_opened', {
+                  active_subscriptions: overview?.activeSubscriptions || 0,
+                  total_instances: overview?.totalInstances || 0,
+                });
+                portalMutation.mutate();
+              }}
               disabled={portalMutation.isPending}
             >
               {portalMutation.isPending ? 'Opening...' : 'Open Billing Portal'}
             </Button>
           ) : (
-            <p className="text-muted-foreground">
-              Create an instance to set up billing.
-            </p>
+            <p className="text-muted-foreground">Create an instance to set up billing.</p>
           )}
         </CardContent>
       </Card>
@@ -106,8 +111,8 @@ export default function BillingPage() {
                       sub.status === 'active'
                         ? 'bg-green-100 text-green-700'
                         : sub.status === 'canceled'
-                        ? 'bg-red-100 text-red-700'
-                        : 'bg-yellow-100 text-yellow-700'
+                          ? 'bg-red-100 text-red-700'
+                          : 'bg-yellow-100 text-yellow-700'
                     }`}
                   >
                     {sub.status}

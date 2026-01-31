@@ -4,6 +4,7 @@ import { useCreateCheckout } from '@/lib/hooks/use-billing';
 import { Button } from '@/components/ui/button';
 import { Loader2, Rocket } from 'lucide-react';
 import type { PlanType } from '@clawdbot/types';
+import posthog from 'posthog-js';
 
 interface DeployButtonProps {
   plan: PlanType | null;
@@ -14,6 +15,9 @@ export function DeployButton({ plan }: DeployButtonProps) {
 
   const handleDeploy = () => {
     if (!plan) return;
+    posthog.capture('checkout_initiated', {
+      plan_id: plan,
+    });
     checkoutMutation.mutate(plan);
   };
 

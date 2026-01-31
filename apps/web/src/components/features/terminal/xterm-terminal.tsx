@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import type { Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
+import posthog from 'posthog-js';
 
 interface XTermTerminalProps {
   instanceId: string;
@@ -115,6 +116,10 @@ export function XTermTerminal({ instanceId }: XTermTerminalProps) {
         if (dims) {
           ws.send(JSON.stringify({ type: 'resize', cols: dims.cols, rows: dims.rows }));
         }
+        // Track terminal connection success
+        posthog.capture('terminal_connected', {
+          instance_id: instanceId,
+        });
       };
 
       ws.onmessage = (event) => {
@@ -137,6 +142,12 @@ export function XTermTerminal({ instanceId }: XTermTerminalProps) {
             setStatus('error');
             setErrorMessage(data.message);
             terminal.write(`\r\n\r\nError: ${data.message}\r\n`);
+            // Track terminal error from server
+            posthog.capture('terminal_error', {
+              instance_id: instanceId,
+              error_type: 'server_error',
+              error_message: data.message,
+            });
             return;
           }
           if (data.type === 'idle_timeout') {
@@ -154,6 +165,12 @@ export function XTermTerminal({ instanceId }: XTermTerminalProps) {
         setStatus('error');
         setErrorMessage('Connection error');
         terminal.write('\r\n\r\nConnection error.\r\n');
+        // Track terminal connection error
+        posthog.capture('terminal_error', {
+          instance_id: instanceId,
+          error_type: 'connection_error',
+          error_message: 'Connection error',
+        });
       };
 
       ws.onclose = () => {

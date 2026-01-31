@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import posthog from 'posthog-js';
 
 const terminalLines = [
   { text: '$ openclaw deploy --plan pro', style: 'text-white' },
@@ -89,10 +90,26 @@ export function LandingHero() {
 
         {/* CTAs */}
         <div className="mt-10 flex justify-center gap-4">
-          <Link href="/sign-up?plan=pro">
+          <Link
+            href="/sign-up?plan=pro"
+            onClick={() => {
+              posthog.capture('hero_cta_clicked', {
+                button_text: 'Launch My Server',
+                destination: '/sign-up?plan=pro',
+              });
+            }}
+          >
             <Button size="lg">Launch My Server →</Button>
           </Link>
-          <a href="#pricing">
+          <a
+            href="#pricing"
+            onClick={() => {
+              posthog.capture('hero_cta_clicked', {
+                button_text: 'View Pricing',
+                destination: '#pricing',
+              });
+            }}
+          >
             <Button size="lg" variant="outline">
               View Pricing ↓
             </Button>

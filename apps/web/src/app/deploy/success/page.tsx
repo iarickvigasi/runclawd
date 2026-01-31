@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@clerk/nextjs';
 import { api } from '@/lib/api/client';
@@ -9,6 +9,7 @@ import { SuccessCelebration } from '@/components/features/deploy/success-celebra
 import { SuccessActions } from '@/components/features/deploy/success-actions';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
 import type { Instance } from '@clawdbot/types';
+import posthog from 'posthog-js';
 
 function DeploySuccessContent() {
   const searchParams = useSearchParams();
@@ -17,6 +18,7 @@ function DeploySuccessContent() {
 
   const [instance, setInstance] = useState<Instance | null>(null);
   const [loading, setLoading] = useState(true);
+  const hasTrackedSuccess = useRef(false);
 
   useEffect(() => {
     if (!instanceId) {
@@ -30,7 +32,20 @@ function DeploySuccessContent() {
         if (!token) return;
 
         const response = await api.getInstance(instanceId, token);
-        setInstance(response.data as Instance);
+        const fetchedInstance = response.data as Instance;
+        setInstance(fetchedInstance);
+
+        // Track deployment success event (only once)
+        if (!hasTrackedSuccess.current && fetchedInstance) {
+          hasTrackedSuccess.current = true;
+          const instancePlan = plans[fetchedInstance.plan];
+          posthog.capture('deployment_success_viewed', {
+            instance_id: fetchedInstance.id,
+            plan_id: fetchedInstance.plan,
+            plan_name: instancePlan?.name,
+            plan_price: instancePlan?.price,
+          });
+        }
       } catch {
         // Instance not found or error
       } finally {
