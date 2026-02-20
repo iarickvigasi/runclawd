@@ -1,0 +1,418 @@
+openapi: '3.1.0'
+info:
+  title: Shikigami Provisioner
+  description: Stateless VPS lifecycle management across cloud providers
+  version: '1.0.0'
+servers:
+  - url: http://localhost:4001
+    description: Local development
+security:
+  - bearerAuth: []
+
+paths:
+  /servers:
+    post:
+      operationId: createServer
+      summary: Create a new server
+      description: Provisions a new server with the given spec. Returns a job ID for async tracking.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateServerRequest'
+      responses:
+        '202':
+          description: Server provisioning started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvisionJobResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      operationId: listServers
+      summary: List servers
+      description: Lists servers, optionally filtered by labels.
+      parameters:
+        - name: label
+          in: query
+          description: 'Label filter in key=value format (repeatable)'
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Server list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /servers/{serverId}:
+    get:
+      operationId: getServer
+      summary: Get server info
+      description: Returns current information about a specific server.
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Server info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerInfoResponse'
+        '404':
+          description: Server not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      operationId: deleteServer
+      summary: Delete a server
+      description: Deletes a server. Returns a job ID for async tracking.
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '202':
+          description: Server deletion started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvisionJobResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /servers/{serverId}/rebuild:
+    post:
+      operationId: rebuildServer
+      summary: Rebuild a server from snapshot
+      description: Rebuilds a server using the specified snapshot image.
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RebuildServerRequest'
+      responses:
+        '202':
+          description: Server rebuild started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvisionJobResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /jobs/{jobId}:
+    get:
+      operationId: getJobStatus
+      summary: Get job status
+      description: Returns the current status of an async provisioning job.
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Job status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvisionJobResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /servers/{serverId}/snapshots:
+    post:
+      operationId: createSnapshot
+      summary: Create a server snapshot
+      description: Creates a snapshot of the specified server.
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSnapshotRequest'
+      responses:
+        '202':
+          description: Snapshot creation started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotInfoResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /snapshots/{snapshotId}:
+    delete:
+      operationId: deleteSnapshot
+      summary: Delete a snapshot
+      description: Deletes a snapshot by ID.
+      parameters:
+        - name: snapshotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Snapshot deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /health:
+    get:
+      operationId: healthCheck
+      summary: Health check
+      description: Returns service health status. No authentication required.
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Shared secret for internal service authentication
+
+  schemas:
+    CreateServerRequest:
+      type: object
+      required:
+        - name
+        - region
+        - sshKeyIds
+      properties:
+        name:
+          type: string
+          description: Human-readable server name
+        region:
+          type: string
+          description: Cloud provider region identifier
+        sshKeyIds:
+          type: array
+          items:
+            type: string
+          description: SSH key IDs to inject
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+          description: Arbitrary key-value labels
+          default: {}
+        userData:
+          type: string
+          description: Cloud-init user data script
+        snapshotId:
+          type: string
+          description: Snapshot ID to create from
+
+    RebuildServerRequest:
+      type: object
+      required:
+        - snapshotId
+      properties:
+        snapshotId:
+          type: string
+          description: Snapshot ID to rebuild from
+
+    CreateSnapshotRequest:
+      type: object
+      required:
+        - description
+      properties:
+        description:
+          type: string
+          description: Human-readable snapshot description
+
+    ProvisionJobResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            jobId:
+              type: string
+            serverId:
+              type: string
+            status:
+              type: string
+              enum: [running, success, error]
+
+    ServerInfoResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            status:
+              type: string
+              enum: [initializing, running, stopping, off, deleting, rebuilding, unknown]
+            ipv4:
+              type: string
+            ipv6:
+              type: string
+            region:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
+
+    ServerListResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServerInfoResponse/properties/data'
+
+    SnapshotInfoResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+            description:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
+            imageSize:
+              type: number
+
+    HealthResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            service:
+              type: string
+              example: provisioner
+            version:
+              type: string
+              example: '1.0.0'
+            uptime:
+              type: number
+            timestamp:
+              type: string
+              format: date-time
+
+    SuccessResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
