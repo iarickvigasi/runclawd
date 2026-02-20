@@ -18,6 +18,5 @@
       "@shikigami/config": ["./shared/config/src"]
     }
   },
-  "references": [{ "path": "./shared/types" }, { "path": "./shared/config" }],
   "exclude": ["node_modules", "dist"]
 }
