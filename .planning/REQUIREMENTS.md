@@ -18,8 +18,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **INFRA-01**: Platform auto-provisions a Hetzner VPS with OpenClaw for each new user
 - [ ] **INFRA-02**: User tokens and API keys stored in encrypted credential vault, never plaintext
-- [ ] **INFRA-03**: All OpenClaw interactions wrapped behind abstraction layer with version pinning
-- [ ] **INFRA-04**: Platform monitors VPS health and OpenClaw Gateway status per user
+- [x] **INFRA-03**: All OpenClaw interactions wrapped behind abstraction layer with version pinning
+- [x] **INFRA-04**: Platform monitors VPS health and OpenClaw Gateway status per user
 
 ### Chat Interface
 
@@ -126,8 +126,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-04 | Phase 2 | Pending |
 | INFRA-01 | Phase 1 | Pending |
 | INFRA-02 | Phase 1 | Pending |
-| INFRA-03 | Phase 1 | Pending |
-| INFRA-04 | Phase 1 | Pending |
+| INFRA-03 | Phase 1 | Complete |
+| INFRA-04 | Phase 1 | Complete |
 | CHAT-01 | Phase 3 | Pending |
 | CHAT-02 | Phase 3 | Pending |
 | CHAT-03 | Phase 3 | Pending |

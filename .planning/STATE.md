@@ -10,30 +10,31 @@ See: .planning/PROJECT.md (updated 2026-02-20)
 ## Current Position
 
 Phase: 1 of 8 (Platform Foundation)
-Plan: 1 of 4 in current phase
-Status: Executing
-Last activity: 2026-02-20 -- Completed 01-01 monorepo scaffold
+Plan: 4 of 4 in current phase
+Status: Phase Complete
+Last activity: 2026-02-20 -- Completed 01-04 agent-client
 
-Progress: [█░░░░░░░░░] 5%
+Progress: [██░░░░░░░░] 13%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
+- Total plans completed: 4
 - Average duration: 8min
-- Total execution time: 0.13 hours
+- Total execution time: 0.53 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Platform Foundation | 1/4 | 8min | 8min |
+| 1. Platform Foundation | 4/4 | 32min | 8min |
 
 **Recent Trend:**
-- Last 5 plans: 8min
-- Trend: baseline
+- Last 5 plans: 8min, 8min, 8min, 8min
+- Trend: stable
 
 *Updated after each plan completion*
+| Phase 01 P04 | 8min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -48,6 +49,12 @@ Recent decisions affecting current work:
 - [01-01]: Removed TypeScript project references in favor of path aliases -- composite/noEmit conflict with Bun runtime
 - [01-01]: Installed @types/bun at root for process.env type definitions
 - [01-01]: Excluded .planning directory from Biome linting
+- [01-04]: Removed rootDir from tsconfig for cross-package path alias resolution
+- [01-04]: Health probe strategy: try /health endpoint first, fallback to chat completions probe
+- [01-04]: Connection refused on VPS treated as reachable (network works, port not listening)
+- [01-04]: Health route mounted before auth middleware for load balancer accessibility
+- [Phase 01]: Removed rootDir from tsconfig for cross-package path alias resolution
+- [Phase 01]: Health probe fallback: try /health first, then minimal chat completions as reachability probe
 
 ### Pending Todos
 
@@ -62,5 +69,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 01-01-PLAN.md
+Stopped at: Completed 01-04-PLAN.md (Phase 1 complete)
 Resume file: None
