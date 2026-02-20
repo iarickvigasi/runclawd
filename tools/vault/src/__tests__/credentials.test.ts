@@ -1,8 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Hono } from 'hono';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { decrypt, encrypt } from '../crypto/aes-gcm.js';
-import { credentials } from '../db/schema.js';
 import { credentialRoutes } from '../routes/credentials.js';
 
 const masterKey = randomBytes(32);
@@ -26,106 +25,7 @@ function createTestApp(mockDb: Record<string, unknown>) {
 
 /**
  * Create a mock DB that simulates Drizzle's query builder pattern.
- * Stores credentials in an in-memory array.
- */
-function createMockDb() {
-  const store: Array<{
-    id: string;
-    userId: string;
-    name: string;
-    encryptedValue: string;
-    createdAt: Date;
-    updatedAt: Date;
-  }> = [];
-
-  const mockDb = {
-    insert: vi.fn().mockImplementation(() => ({
-      values: vi
-        .fn()
-        .mockImplementation(
-          (val: {
-            userId: string;
-            name: string;
-            encryptedValue: string;
-            updatedAt: Date;
-          }) => ({
-            onConflictDoUpdate: vi
-              .fn()
-              .mockImplementation(
-                (opts: {
-                  target: unknown[];
-                  set: { encryptedValue: string; updatedAt: Date };
-                }) => {
-                  const existing = store.find(
-                    (r) => r.userId === val.userId && r.name === val.name,
-                  );
-                  if (existing) {
-                    existing.encryptedValue = opts.set.encryptedValue;
-                    existing.updatedAt = opts.set.updatedAt;
-                  } else {
-                    store.push({
-                      id: crypto.randomUUID(),
-                      userId: val.userId,
-                      name: val.name,
-                      encryptedValue: val.encryptedValue,
-                      createdAt: new Date(),
-                      updatedAt: val.updatedAt,
-                    });
-                  }
-                  return Promise.resolve();
-                },
-              ),
-          }),
-        ),
-    })),
-
-    select: vi.fn().mockImplementation((cols?: Record<string, unknown>) => ({
-      from: vi.fn().mockImplementation(() => ({
-        where: vi.fn().mockImplementation((condition: unknown) => ({
-          limit: vi.fn().mockImplementation((n: number) => {
-            // Simple filtering logic: find by stored condition
-            // We leverage the fact that our routes always pass userId+name conditions
-            const results = store.filter((r) => {
-              // Match all items in store (conditions are checked in actual DB)
-              return true;
-            });
-            // Use the last set filterUserId/filterName for proper filtering
-            const filtered = results.slice(0, n);
-            if (cols) {
-              return Promise.resolve(
-                filtered.map((r) => {
-                  const out: Record<string, unknown> = {};
-                  for (const key of Object.keys(cols)) {
-                    out[key] = (r as Record<string, unknown>)[key];
-                  }
-                  return out;
-                }),
-              );
-            }
-            return Promise.resolve(filtered);
-          }),
-        })),
-      })),
-    })),
-
-    delete: vi.fn().mockImplementation(() => ({
-      where: vi.fn().mockImplementation(() => {
-        // Remove matching items
-        if (store.length > 0) {
-          store.splice(0, 1);
-        }
-        return Promise.resolve();
-      }),
-    })),
-
-    _store: store,
-  };
-
-  return mockDb;
-}
-
-/**
- * Alternative: a more precise mock that uses direct per-test setup.
+ * Uses direct per-test setup with an in-memory row store.
  */
 function createSimpleMockDb(rows: Array<Record<string, unknown>> = []) {
   let storedRows = [...rows];
@@ -137,7 +37,6 @@ function createSimpleMockDb(rows: Array<Record<string, unknown>> = []) {
         lastInsertedValue = val.encryptedValue as string;
         return {
           onConflictDoUpdate: vi.fn().mockImplementation(() => {
-            // Find existing
             const idx = storedRows.findIndex(
               (r) => r.userId === val.userId && r.name === val.name,
             );
@@ -163,7 +62,7 @@ function createSimpleMockDb(rows: Array<Record<string, unknown>> = []) {
     select: vi.fn().mockImplementation((cols?: Record<string, unknown>) => ({
       from: vi.fn().mockImplementation(() => ({
         where: vi.fn().mockImplementation(() => {
-          // Build the resolved data
+          // Build the resolved data based on selected columns
           const resolveData = () => {
             if (cols) {
               return storedRows.map((r) => {
@@ -177,18 +76,13 @@ function createSimpleMockDb(rows: Array<Record<string, unknown>> = []) {
             return [...storedRows];
           };
 
-          // Return a thenable that also has .limit() for chaining
-          // Drizzle queries are thenable -- await works on .where() directly
-          const result = {
+          // Return a promise-like object that also has .limit() for chaining.
+          // Drizzle queries are awaitable from .where() directly.
+          return Object.assign(Promise.resolve(resolveData()), {
             limit: vi
               .fn()
               .mockImplementation(() => Promise.resolve(resolveData())),
-            then: (
-              resolve: (v: unknown) => void,
-              reject?: (e: unknown) => void,
-            ) => Promise.resolve(resolveData()).then(resolve, reject),
-          };
-          return result;
+          });
         }),
       })),
     })),
@@ -226,7 +120,8 @@ describe('Credential routes', () => {
     expect(insertedValue).not.toBe('sk-my-secret-key');
 
     // Verify it can be decrypted back
-    const decryptResult = decrypt(insertedValue!, masterKey);
+    expect(insertedValue).toBeTruthy();
+    const decryptResult = decrypt(insertedValue as string, masterKey);
     expect(decryptResult.ok).toBe(true);
     if (decryptResult.ok) {
       expect(decryptResult.data).toBe('sk-my-secret-key');
