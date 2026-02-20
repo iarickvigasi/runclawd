@@ -35,6 +35,8 @@ Progress: [██░░░░░░░░] 13%
 
 *Updated after each plan completion*
 | Phase 01 P04 | 8min | 3 tasks | 15 files |
+| Phase 01 P03 | 9min | 3 tasks | 16 files |
+| Phase 01 P02 | 8min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -55,6 +57,11 @@ Recent decisions affecting current work:
 - [01-04]: Health route mounted before auth middleware for load balancer accessibility
 - [Phase 01]: Removed rootDir from tsconfig for cross-package path alias resolution
 - [Phase 01]: Health probe fallback: try /health first, then minimal chat completions as reachability probe
+- [Phase 01-02]: Removed rootDir from provisioner tsconfig -- path aliases resolve outside package root
+- [Phase 01-02]: Used direct fetch for provider API calls -- openapi-fetch typed client deferred until Hetzner/DO spec management needed
+- [Phase 01-02]: Added AUTH_SECRET env var for bearer token auth middleware on provisioner routes
+- [Phase 01-03]: Used Object.assign on Promise for thenable mock pattern -- Drizzle query builders need both .limit() chaining and direct await
+- [Phase 01-03]: Fixed agent-client openapi-fetch version (^7.0.0 -> ^0.13.0) -- pre-existing blocking issue
 
 ### Pending Todos
 
