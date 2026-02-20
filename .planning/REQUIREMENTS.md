@@ -1,7 +1,7 @@
 # Requirements: Shikigami
 
 **Defined:** 2026-02-20
-**Core Value:** The agent configures itself through conversation — user talks, agent sets itself up with the right tools, integrations, and behaviors, and becomes their personal operating system.
+**Core Value:** The agent configures itself through conversation -- user talks, agent sets itself up with the right tools, integrations, and behaviors, and becomes their personal operating system.
 
 ## v1 Requirements
 
@@ -34,7 +34,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **CONF-02**: Agent configures its own personality (SOUL.md) based on conversation
 - [ ] **CONF-03**: Agent discovers and sets up tool integrations through conversation
 - [ ] **CONF-04**: Agent installs relevant skills based on discovered workflows
-- [ ] **CONF-05**: User never needs to edit config files — all configuration through chat
+- [ ] **CONF-05**: User never needs to edit config files -- all configuration through chat
 
 ### Integration
 
@@ -62,7 +62,7 @@ Deferred to future release. Tracked but not in current roadmap.
 
 ### Trust & Control
 
-- **TRUST-01**: Progressive trust escalation — agent earns autonomy over time based on approval history
+- **TRUST-01**: Progressive trust escalation -- agent earns autonomy over time based on approval history
 - **TRUST-02**: Approval queue dashboard UI for reviewing and managing pending actions
 - **TRUST-03**: Audit log of all agent actions with full context
 
@@ -108,7 +108,7 @@ Explicitly excluded. Documented to prevent scope creep.
 |---------|--------|
 | Custom hardware / native mobile app | Rabbit R1 and Humane AI Pin failed. Web-first, messaging delivery. Mobile later as PWA |
 | Fully autonomous agent (no safety floor) | Trust is non-negotiable. Even with minimal v1 approvals, destructive actions always need consent |
-| Visual workflow builder / agent IDE | Contradicts core premise — configuration through conversation, not drag-and-drop |
+| Visual workflow builder / agent IDE | Contradicts core premise -- configuration through conversation, not drag-and-drop |
 | Model training / fine-tuning interface | Separate domain. Memory handles personalization. Behavior tuning through conversation |
 | Enterprise multi-tenant / team features | Personal AI OS first. One user, one agent, one VPS. Teams come after personal experience validated |
 | Blockchain / crypto / token integration | Regulatory complexity, speculative users. If needed, connect as any other API |
@@ -120,40 +120,40 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | — | Pending |
-| AUTH-02 | — | Pending |
-| AUTH-03 | — | Pending |
-| AUTH-04 | — | Pending |
-| INFRA-01 | — | Pending |
-| INFRA-02 | — | Pending |
-| INFRA-03 | — | Pending |
-| INFRA-04 | — | Pending |
-| CHAT-01 | — | Pending |
-| CHAT-02 | — | Pending |
-| CHAT-03 | — | Pending |
-| CHAT-04 | — | Pending |
-| CONF-01 | — | Pending |
-| CONF-02 | — | Pending |
-| CONF-03 | — | Pending |
-| CONF-04 | — | Pending |
-| CONF-05 | — | Pending |
-| INTG-01 | — | Pending |
-| INTG-02 | — | Pending |
-| INTG-03 | — | Pending |
-| INTG-04 | — | Pending |
-| MEM-01 | — | Pending |
-| MEM-02 | — | Pending |
-| MEM-03 | — | Pending |
-| APPR-01 | — | Pending |
-| APPR-02 | — | Pending |
-| APPR-03 | — | Pending |
-| APPR-04 | — | Pending |
+| AUTH-01 | Phase 2 | Pending |
+| AUTH-02 | Phase 2 | Pending |
+| AUTH-03 | Phase 2 | Pending |
+| AUTH-04 | Phase 2 | Pending |
+| INFRA-01 | Phase 1 | Pending |
+| INFRA-02 | Phase 1 | Pending |
+| INFRA-03 | Phase 1 | Pending |
+| INFRA-04 | Phase 1 | Pending |
+| CHAT-01 | Phase 3 | Pending |
+| CHAT-02 | Phase 3 | Pending |
+| CHAT-03 | Phase 3 | Pending |
+| CHAT-04 | Phase 3 | Pending |
+| CONF-01 | Phase 7 | Pending |
+| CONF-02 | Phase 7 | Pending |
+| CONF-03 | Phase 7 | Pending |
+| CONF-04 | Phase 7 | Pending |
+| CONF-05 | Phase 7 | Pending |
+| INTG-01 | Phase 6 | Pending |
+| INTG-02 | Phase 6 | Pending |
+| INTG-03 | Phase 8 | Pending |
+| INTG-04 | Phase 8 | Pending |
+| MEM-01 | Phase 4 | Pending |
+| MEM-02 | Phase 4 | Pending |
+| MEM-03 | Phase 4 | Pending |
+| APPR-01 | Phase 5 | Pending |
+| APPR-02 | Phase 5 | Pending |
+| APPR-03 | Phase 5 | Pending |
+| APPR-04 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 28 total
-- Mapped to phases: 0
-- Unmapped: 28
+- Mapped to phases: 28
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-20*
-*Last updated: 2026-02-20 after initial definition*
+*Last updated: 2026-02-20 after roadmap creation*
