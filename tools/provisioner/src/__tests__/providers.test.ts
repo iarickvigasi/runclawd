@@ -68,7 +68,7 @@ describe('HetznerProvider', () => {
 
       const body = JSON.parse(options?.body as string);
       expect(body.name).toBe('test-server');
-      expect(body.server_type).toBe('cx22');
+      expect(body.server_type).toBe('cx23');
       expect(body.location).toBe('fsn1');
       expect(body.user_data).toBe('#!/bin/bash\necho hello');
     });

@@ -106,7 +106,7 @@ export class HetznerProvider implements CloudProvider {
   async createServer(spec: ServerSpec): Promise<Result<ProvisionJob>> {
     const body: Record<string, unknown> = {
       name: spec.name,
-      server_type: 'cx22',
+      server_type: 'cx23',
       location: spec.region,
       ssh_keys: spec.sshKeyIds.map(Number),
       labels: spec.labels,
