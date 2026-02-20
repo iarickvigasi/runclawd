@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import { createEnvSchema, loadEnv } from '@shikigami/config';
+import { z } from 'zod';
 
 const envSchema = createEnvSchema(
   z.object({
@@ -13,8 +13,6 @@ const envSchema = createEnvSchema(
 
 export type Env = z.infer<typeof envSchema>;
 
-export function loadVaultEnv(
-  env?: Record<string, string | undefined>,
-): Env {
+export function loadVaultEnv(env?: Record<string, string | undefined>): Env {
   return loadEnv(envSchema, env);
 }

@@ -1,8 +1,8 @@
+import type { Result } from '@shikigami/types';
+import { err, ok } from '@shikigami/types';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
-import type { Result } from '@shikigami/types';
-import { err, ok } from '@shikigami/types';
 import { loadVaultEnv } from '../env.js';
 
 /**
