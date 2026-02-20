@@ -32,12 +32,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. All tokens, API keys, and credentials are stored encrypted in a credential vault -- never plaintext on disk
   3. All OpenClaw API interactions go through an abstraction layer with version pinning -- no direct OpenClaw API calls from platform code
   4. Platform can query VPS health status and OpenClaw Gateway status for any user and surface whether the agent is reachable
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [ ] 01-01-PLAN.md -- Monorepo scaffold with Bun workspaces, shared/types (Result pattern), and shared/config (typed env reader)
+- [ ] 01-02-PLAN.md -- Provisioner tool with multi-provider abstraction (Hetzner + DigitalOcean), server lifecycle management
+- [ ] 01-03-PLAN.md -- Vault tool with AES-256-GCM encryption, Drizzle-managed credential storage in PostgreSQL
+- [ ] 01-04-PLAN.md -- Agent-client tool with OpenClaw Gateway abstraction, version pinning, and two-layer health monitoring
 
 ### Phase 2: Authentication
 **Goal**: Users can create accounts and securely access their agent from the browser
@@ -150,7 +151,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Platform Foundation | 0/3 | Not started | - |
+| 1. Platform Foundation | 0/4 | Planned | - |
 | 2. Authentication | 0/2 | Not started | - |
 | 3. Chat Interface | 0/3 | Not started | - |
 | 4. Agent Memory | 0/2 | Not started | - |
