@@ -1,0 +1,22 @@
+{
+  "name": "shikigami",
+  "private": true,
+  "workspaces": [
+    "tools/*",
+    "services/*",
+    "shared/*"
+  ],
+  "scripts": {
+    "test": "vitest",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.0",
+    "@biomejs/biome": "^2.0.0",
+    "openapi-typescript": "^7.0.0",
+    "typescript": "^5.7.0"
+  }
+}
