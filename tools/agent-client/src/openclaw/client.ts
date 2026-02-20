@@ -1,5 +1,5 @@
-import { err, ok } from '@shikigami/types';
 import type { Result } from '@shikigami/types';
+import { err, ok } from '@shikigami/types';
 import type {
   ChatCompletionResponse,
   ChatMessage,
@@ -39,22 +39,19 @@ export class OpenClawClient implements GatewayClient {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
 
-      const response = await fetch(
-        `${config.gatewayUrl}/v1/chat/completions`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${config.authToken}`,
-          },
-          body: JSON.stringify({
-            model: 'openclaw',
-            messages,
-            stream,
-          }),
-          signal: controller.signal,
+      const response = await fetch(`${config.gatewayUrl}/v1/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.authToken}`,
         },
-      );
+        body: JSON.stringify({
+          model: 'openclaw',
+          messages,
+          stream,
+        }),
+        signal: controller.signal,
+      });
 
       clearTimeout(timeout);
 

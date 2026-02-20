@@ -22,10 +22,9 @@ describe('checkGatewayHealth', () => {
 
   it('returns reachable true when gateway /health responds', async () => {
     vi.mocked(fetch).mockResolvedValue(
-      new Response(
-        JSON.stringify({ version: 'v2026.2.14', uptime: 7200 }),
-        { status: 200 },
-      ),
+      new Response(JSON.stringify({ version: 'v2026.2.14', uptime: 7200 }), {
+        status: 200,
+      }),
     );
 
     const result = await checkGatewayHealth(mockConfig, 5000);
@@ -50,7 +49,10 @@ describe('checkGatewayHealth', () => {
   });
 
   it('returns reachable false on timeout', async () => {
-    const abortError = new DOMException('The operation was aborted', 'AbortError');
+    const abortError = new DOMException(
+      'The operation was aborted',
+      'AbortError',
+    );
     vi.mocked(fetch).mockRejectedValue(abortError);
 
     const result = await checkGatewayHealth(mockConfig, 100);
@@ -72,9 +74,7 @@ describe('checkVpsHealth', () => {
   });
 
   it('returns reachable true when VPS IP responds', async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      new Response('', { status: 200 }),
-    );
+    vi.mocked(fetch).mockResolvedValue(new Response('', { status: 200 }));
 
     const result = await checkVpsHealth('10.0.0.1', 5000);
 
@@ -87,7 +87,10 @@ describe('checkVpsHealth', () => {
   });
 
   it('returns reachable false when VPS IP is unreachable', async () => {
-    const abortError = new DOMException('The operation was aborted', 'AbortError');
+    const abortError = new DOMException(
+      'The operation was aborted',
+      'AbortError',
+    );
     vi.mocked(fetch).mockRejectedValue(abortError);
 
     const result = await checkVpsHealth('10.0.0.99', 5000);

@@ -29,9 +29,7 @@ describe('OpenClawClient', () => {
     it('returns successful ChatCompletionResponse', async () => {
       const mockResponse = {
         id: 'chatcmpl-123',
-        choices: [
-          { message: { role: 'assistant', content: 'Hello!' } },
-        ],
+        choices: [{ message: { role: 'assistant', content: 'Hello!' } }],
         model: 'openclaw',
         usage: {
           prompt_tokens: 10,
@@ -61,14 +59,15 @@ describe('OpenClawClient', () => {
 
     it('sends Authorization header with auth token', async () => {
       vi.mocked(fetch).mockResolvedValue(
-        new Response(JSON.stringify({ id: '1', choices: [], model: 'openclaw' }), {
-          status: 200,
-        }),
+        new Response(
+          JSON.stringify({ id: '1', choices: [], model: 'openclaw' }),
+          {
+            status: 200,
+          },
+        ),
       );
 
-      await client.sendMessage(mockConfig, [
-        { role: 'user', content: 'Hi' },
-      ]);
+      await client.sendMessage(mockConfig, [{ role: 'user', content: 'Hi' }]);
 
       expect(fetch).toHaveBeenCalledWith(
         'http://10.0.0.1:18789/v1/chat/completions',
@@ -82,14 +81,15 @@ describe('OpenClawClient', () => {
 
     it('sets model to openclaw in request body', async () => {
       vi.mocked(fetch).mockResolvedValue(
-        new Response(JSON.stringify({ id: '1', choices: [], model: 'openclaw' }), {
-          status: 200,
-        }),
+        new Response(
+          JSON.stringify({ id: '1', choices: [], model: 'openclaw' }),
+          {
+            status: 200,
+          },
+        ),
       );
 
-      await client.sendMessage(mockConfig, [
-        { role: 'user', content: 'Hi' },
-      ]);
+      await client.sendMessage(mockConfig, [{ role: 'user', content: 'Hi' }]);
 
       const callArgs = vi.mocked(fetch).mock.calls[0];
       const body = JSON.parse(callArgs[1]?.body as string);
@@ -116,9 +116,7 @@ describe('OpenClawClient', () => {
     });
 
     it('returns err Result on network error', async () => {
-      vi.mocked(fetch).mockRejectedValue(
-        new TypeError('fetch failed'),
-      );
+      vi.mocked(fetch).mockRejectedValue(new TypeError('fetch failed'));
 
       const result = await client.sendMessage(mockConfig, [
         { role: 'user', content: 'Hi' },
@@ -205,10 +203,9 @@ describe('OpenClawClient', () => {
   describe('checkHealth', () => {
     it('returns reachable true when /health endpoint responds', async () => {
       vi.mocked(fetch).mockResolvedValue(
-        new Response(
-          JSON.stringify({ version: 'v2026.2.14', uptime: 3600 }),
-          { status: 200 },
-        ),
+        new Response(JSON.stringify({ version: 'v2026.2.14', uptime: 3600 }), {
+          status: 200,
+        }),
       );
 
       const result = await client.checkHealth(mockConfig);

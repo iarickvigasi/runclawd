@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import { createEnvSchema, loadEnv } from '@shikigami/config';
+import { z } from 'zod';
 
 const envSchema = createEnvSchema(
   z.object({
@@ -13,9 +13,7 @@ const envSchema = createEnvSchema(
       }),
     HEALTH_TIMEOUT_MS: z.coerce.number().default(10000),
     LOG_LEVEL: z.string().default('info'),
-    INTERNAL_AUTH_SECRET: z
-      .string()
-      .min(1, 'INTERNAL_AUTH_SECRET is required'),
+    INTERNAL_AUTH_SECRET: z.string().min(1, 'INTERNAL_AUTH_SECRET is required'),
   }),
 );
 

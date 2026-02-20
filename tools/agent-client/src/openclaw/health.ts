@@ -1,5 +1,5 @@
-import { err, ok } from '@shikigami/types';
 import type { Result } from '@shikigami/types';
+import { err, ok } from '@shikigami/types';
 import type { GatewayConfig, GatewayHealth, VpsHealth } from './interface.js';
 
 /**
@@ -144,17 +144,11 @@ export async function checkCombinedHealth(
     ]);
 
     if (!vpsResult.ok) {
-      return err(
-        'VPS_HEALTH_CHECK_FAILED',
-        vpsResult.error.message,
-      );
+      return err('VPS_HEALTH_CHECK_FAILED', vpsResult.error.message);
     }
 
     if (!gatewayResult.ok) {
-      return err(
-        'GATEWAY_HEALTH_CHECK_FAILED',
-        gatewayResult.error.message,
-      );
+      return err('GATEWAY_HEALTH_CHECK_FAILED', gatewayResult.error.message);
     }
 
     return ok({
@@ -162,9 +156,6 @@ export async function checkCombinedHealth(
       gateway: gatewayResult.data,
     });
   } catch (e) {
-    return err(
-      'COMBINED_HEALTH_CHECK_FAILED',
-      (e as Error).message,
-    );
+    return err('COMBINED_HEALTH_CHECK_FAILED', (e as Error).message);
   }
 }
