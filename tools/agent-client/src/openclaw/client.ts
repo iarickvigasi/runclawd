@@ -87,7 +87,7 @@ export class OpenClawClient implements GatewayClient {
           Authorization: `Bearer ${config.authToken}`,
         },
         body: JSON.stringify({
-          toolName: invocation.toolName,
+          tool: invocation.toolName,
           parameters: invocation.parameters,
         }),
         signal: controller.signal,
