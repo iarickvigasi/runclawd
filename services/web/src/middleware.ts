@@ -1,4 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from '@shikigami/auth/nextjs';
+import { NextResponse } from 'next/server';
 
 const isPublicRoute = createRouteMatcher([
   '/',
@@ -11,7 +12,7 @@ export default clerkMiddleware(async (auth, req) => {
   if (!isPublicRoute(req)) {
     const { userId } = await auth();
     if (!userId) {
-      return Response.redirect(new URL('/unauthorized', req.url));
+      return NextResponse.redirect(new URL('/unauthorized', req.url));
     }
   }
 });
