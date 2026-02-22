@@ -1,0 +1,39 @@
+{
+  "name": "@shikigami/auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./nextjs": "./src/nextjs.ts",
+    "./fastify": "./src/fastify.ts"
+  },
+  "dependencies": {
+    "@clerk/backend": "^1.27.0",
+    "@clerk/fastify": "^2.6.0",
+    "@clerk/nextjs": "^6.38.0",
+    "zod": "^3.24.0"
+  },
+  "peerDependencies": {
+    "fastify": ">=4.0.0",
+    "next": ">=14.0.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "fastify": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  }
+}
