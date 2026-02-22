@@ -15,7 +15,10 @@
     "noEmit": true,
     "paths": {
       "@shikigami/types": ["./shared/types/src"],
-      "@shikigami/config": ["./shared/config/src"]
+      "@shikigami/config": ["./shared/config/src"],
+      "@shikigami/auth": ["./shared/auth/src"],
+      "@shikigami/auth/nextjs": ["./shared/auth/src/nextjs"],
+      "@shikigami/auth/fastify": ["./shared/auth/src/fastify"]
     }
   },
   "exclude": ["node_modules", "dist"]
