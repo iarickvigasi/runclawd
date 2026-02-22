@@ -13,6 +13,7 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
+    "jsx": "preserve",
     "paths": {
       "@shikigami/types": ["./shared/types/src"],
       "@shikigami/config": ["./shared/config/src"],
