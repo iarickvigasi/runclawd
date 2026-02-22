@@ -49,11 +49,12 @@ Plans:
   2. User receives a verification email after signup and must verify before full access
   3. User can log in and is routed to their agent's chat interface
   4. User session survives browser refresh and tab close/reopen without requiring re-login
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md -- @shikigami/auth shared package with Clerk abstraction layer
+- [ ] 02-02-PLAN.md -- Fastify API service with users table, Clerk webhook sync, and JWT validation
+- [ ] 02-03-PLAN.md -- Next.js web app with Clerk auth flow, route protection, and stub dashboard
 
 ### Phase 3: Chat Interface
 **Goal**: Users can have real-time conversations with their agent through a polished browser-based chat
@@ -152,7 +153,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Platform Foundation | 1/4 | Complete    | 2026-02-20 |
-| 2. Authentication | 0/2 | Not started | - |
+| 2. Authentication | 0/3 | Not started | - |
 | 3. Chat Interface | 0/3 | Not started | - |
 | 4. Agent Memory | 0/2 | Not started | - |
 | 5. Approval System | 0/3 | Not started | - |
