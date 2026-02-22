@@ -52,7 +52,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 02-01-PLAN.md -- @shikigami/auth shared package with Clerk abstraction layer
+- [x] 02-01-PLAN.md -- @shikigami/auth shared package with Clerk abstraction layer
 - [ ] 02-02-PLAN.md -- Fastify API service with users table, Clerk webhook sync, and JWT validation
 - [ ] 02-03-PLAN.md -- Next.js web app with Clerk auth flow, route protection, and stub dashboard
 
