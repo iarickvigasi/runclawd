@@ -1,61 +1,64 @@
-# Project State: Shikigami
+# Project State
+
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-02-23)
+
+**Core value:** A user signs up, names their agent, and within seconds is talking to a sovereign AI that lives on its own server -- one that learns them, connects their tools, and reshapes its own interface to serve them.
+**Current focus:** Phase 1 - Golden Snapshot and VPS Pool
 
 ## Current Position
 
-**Workflow:** /gsd:new-project — Step 8 (Create Roadmap) is NEXT
-**Status:** Requirements defined (35 v1 requirements), research complete, ready to spawn roadmapper
+Phase: 1 of 8 (Golden Snapshot and VPS Pool)
+Plan: 0 of 3 in current phase
+Status: Ready to plan
+Last activity: 2026-02-23 -- Roadmap created (8 phases, 35 requirements mapped)
 
-## What's Done
+Progress: [░░░░░░░░░░] 0%
 
-1. ✓ Codebase mapped (.planning/codebase/ — 7 documents)
-2. ✓ Deep questioning completed
-3. ✓ PROJECT.md written and committed
-4. ✓ config.json created (yolo, comprehensive, parallel, quality profile)
-5. ✓ Research completed — 4 parallel researchers + synthesizer
-6. ✓ Requirements defined — 35 v1 requirements across 7 categories
-7. ✓ OpenClaw reference document created (.planning/research/OPENCLAW-REFERENCE.md)
+## Performance Metrics
 
-## What's Next
+**Velocity:**
+- Total plans completed: 0
+- Average duration: -
+- Total execution time: 0 hours
 
-**Spawn gsd-roadmapper** with these inputs:
-- .planning/PROJECT.md
-- .planning/REQUIREMENTS.md
-- .planning/research/SUMMARY.md
-- .planning/config.json
+**By Phase:**
 
-The roadmapper will:
-1. Derive phases from requirements
-2. Map every v1 requirement to exactly one phase
-3. Derive success criteria per phase
-4. Write ROADMAP.md, STATE.md, update REQUIREMENTS.md traceability
-5. Present roadmap for user approval
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| - | - | - | - |
 
-After roadmap approval → commit → project initialization complete.
+**Recent Trend:**
+- Last 5 plans: -
+- Trend: -
 
-## Key Context
+*Updated after each plan completion*
 
-- **OpenClaw is external framework** — provides memory, history, persona, Telegram, multi-channel natively. Shikigami configures it, doesn't rebuild it. See .planning/research/OPENCLAW-REFERENCE.md
-- **OpenClaw requires Node.js 22+** on VPSes (NOT Bun). Bun stays on central platform only.
-- **Config settings**: mode=yolo, depth=comprehensive, parallel=true, model_profile=quality, all workflow agents enabled
-- **Roadmapper model**: Use opus (quality profile)
-- **User feedback on requirements**: INFRA-07/08 were config settings not features — merged into INFRA-06. Tailscale not locked in — networking approach TBD. OpenClaw handles memory/history/persona/Telegram natively.
+## Accumulated Context
 
-## Decisions
+### Decisions
 
-- Platform-first, not vertical-first
-- Self-evolving UI is core to this milestone (full page control)
-- Conversational onboarding is essential
-- Telegram as primary mobile channel (WhatsApp deferred — Meta policy risk)
-- Approval system deferred to later milestone
-- Stripe billing deferred
-- Build on existing codebase
+Decisions are logged in PROJECT.md Key Decisions table.
+Recent decisions affecting current work:
 
-## Blockers
+- [Roadmap]: Security woven into relevant phases (not standalone security phase)
+- [Roadmap]: ONBD-07/ONBD-08 placed in Composio/Telegram phases (not onboarding phase) so the offer coincides with the capability
+- [Roadmap]: Landing page (Phase 7) can be parallelized with Phases 4-6 since it has no VPS dependency
+- [Roadmap]: Phase 1 is the heaviest phase (8 requirements) -- golden snapshot integrates 6+ technologies
 
-None
+### Pending Todos
 
-## Session
+None yet.
 
-- **Date:** 2026-02-23
-- **Stopped at:** /gsd:new-project Step 7→8 transition (requirements committed, roadmap next)
-- **Resume with:** `/gsd:new-project` continuation — spawn roadmapper (Step 8)
+### Blockers/Concerns
+
+- [Phase 1]: Highest-complexity phase -- research flagged for Packer + hcloud, cloud-init, OpenClaw hardening, cgroup config
+- [Phase 5]: Composio on-VPS deployment pattern needs validation (docs assume cloud-hosted)
+- [Phase 8]: Self-evolving UI sandboxing needs research before implementation
+
+## Session Continuity
+
+Last session: 2026-02-23
+Stopped at: Roadmap created, awaiting user review
+Resume file: None
