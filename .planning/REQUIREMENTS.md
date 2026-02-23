@@ -11,7 +11,7 @@ Requirements for beta launch. Each maps to roadmap phases.
 
 - [x] **INFRA-01**: Platform maintains a pool of pre-warmed VPSes ready for instant assignment on user signup
 - [x] **INFRA-02**: VPS pool supports multiple providers (Hetzner primary + at least one fallback) for capacity and resilience
-- [ ] **INFRA-03**: Each pre-warmed VPS boots from a golden snapshot with OpenClaw (Node.js 22+), Caddy, starter web app, and security hardening pre-installed
+- [x] **INFRA-03**: Each pre-warmed VPS boots from a golden snapshot with OpenClaw (Node.js 22+), Caddy, starter web app, and security hardening pre-installed
 - [ ] **INFRA-04**: User's named subdomain (`name.domain.tld`) routes to their assigned VPS via automated DNS record creation (Cloudflare API)
 - [x] **INFRA-05**: Central platform can reach user VPSes for health checks, updates, and management (networking approach TBD — Tailscale, agent-phones-home, or direct API)
 - [x] **INFRA-06**: Golden snapshot includes systemd services for OpenClaw and web app with auto-restart, cgroup memory limits, and LLM cost safeguards in OpenClaw config
@@ -61,9 +61,9 @@ Requirements for beta launch. Each maps to roadmap phases.
 ### Security
 
 - [x] **SECR-01**: Each VPS is single-tenant — only the user who created the agent has access
-- [ ] **SECR-02**: Platform secrets (Hetzner API keys, Clerk keys) are never exposed to user VPS environments
+- [x] **SECR-02**: Platform secrets (Hetzner API keys, Clerk keys) are never exposed to user VPS environments
 - [ ] **SECR-03**: User API keys and OAuth tokens are encrypted at rest on the VPS (AES-256-GCM)
-- [ ] **SECR-04**: VPS runs with strict firewall rules — inbound access limited to authenticated channels only
+- [x] **SECR-04**: VPS runs with strict firewall rules — inbound access limited to authenticated channels only
 - [ ] **SECR-05**: LLM API keys are isolated — never sent to LLM context, only used by the OpenClaw runtime
 
 ## v2 Requirements
@@ -111,7 +111,7 @@ Deferred to future release. Tracked but not in current roadmap.
 |-------------|-------|--------|
 | INFRA-01 | Phase 1 | Complete |
 | INFRA-02 | Phase 1 | Complete |
-| INFRA-03 | Phase 1 | Pending |
+| INFRA-03 | Phase 1 | Complete |
 | INFRA-04 | Phase 2 | Pending |
 | INFRA-05 | Phase 1 | Complete |
 | INFRA-06 | Phase 1 | Complete |
@@ -143,9 +143,9 @@ Deferred to future release. Tracked but not in current roadmap.
 | EVUI-05 | Phase 8 | Pending |
 | EVUI-06 | Phase 8 | Pending |
 | SECR-01 | Phase 1 | Complete |
-| SECR-02 | Phase 1 | Pending |
+| SECR-02 | Phase 1 | Complete |
 | SECR-03 | Phase 5 | Pending |
-| SECR-04 | Phase 1 | Pending |
+| SECR-04 | Phase 1 | Complete |
 | SECR-05 | Phase 3 | Pending |
 
 **Coverage:**
@@ -155,4 +155,4 @@ Deferred to future release. Tracked but not in current roadmap.
 
 ---
 *Requirements defined: 2026-02-23*
-*Last updated: 2026-02-23 after roadmap creation*
+*Last updated: 2026-02-23 after Phase 1 completion*

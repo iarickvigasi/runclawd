@@ -12,7 +12,7 @@ Shikigami delivers a sovereign AI operating system where each user gets a dedica
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Golden Snapshot and VPS Pool** - Pre-warmed VPS pool with OpenClaw, Caddy, security hardening, and central-to-VPS management channel
+- [x] **Phase 1: Golden Snapshot and VPS Pool** - Pre-warmed VPS pool with OpenClaw, Caddy, security hardening, and central-to-VPS management channel
 - [ ] **Phase 2: Naming Ceremony and VPS Assignment** - Signup flow from naming to live subdomain with assigned VPS
 - [ ] **Phase 3: Starter Web App and Agent Core** - Chat interface on subdomain connecting to OpenClaw with memory, persona, and starter template
 - [ ] **Phase 4: Conversational Onboarding** - Agent introduces itself as a Shikigami spirit and learns the user through conversation
@@ -36,9 +36,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Phone-home daemon and shared WebSocket protocol types
-- [ ] 01-02-PLAN.md — API WebSocket handler, VPS pool DB schema, and pool manager
-- [ ] 01-03-PLAN.md — Packer golden snapshot templates and provisioning scripts
+- [x] 01-01-PLAN.md — Phone-home daemon and shared WebSocket protocol types
+- [x] 01-02-PLAN.md — API WebSocket handler, VPS pool DB schema, and pool manager
+- [x] 01-03-PLAN.md — Packer golden snapshot templates and provisioning scripts
 
 ### Phase 2: Naming Ceremony and VPS Assignment
 **Goal**: A user can name their Shikigami, create an account, and be routed to a live subdomain backed by their own VPS -- the "magical moment" from signup to sovereign agent
@@ -154,7 +154,7 @@ Note: Phase 7 (Landing Page) can be developed in parallel with Phases 4-6.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Golden Snapshot and VPS Pool | 0/3 | Planned | - |
+| 1. Golden Snapshot and VPS Pool | 3/3 | Complete | 2026-02-23 |
 | 2. Naming Ceremony and VPS Assignment | 0/2 | Not started | - |
 | 3. Starter Web App and Agent Core | 0/3 | Not started | - |
 | 4. Conversational Onboarding | 0/1 | Not started | - |
