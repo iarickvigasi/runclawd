@@ -8,13 +8,11 @@ ufw --force reset
 ufw default deny incoming
 ufw default allow outgoing
 
-# Allow HTTPS only (Caddy handles TLS termination)
+# Allow HTTPS (Caddy handles TLS termination)
 ufw allow 443/tcp
 
-# SSH is NOT opened in the golden image
-# Packer uses SSH during build, but SSH port is closed for production VPSes
-# Emergency access: use Hetzner Cloud Console (out-of-band)
-# Per research open question #1: keep sshd installed but port closed
+# Allow SSH (key-based auth only, managed via WebSocket commands)
+ufw allow 22/tcp
 
 # Enable UFW
 ufw --force enable

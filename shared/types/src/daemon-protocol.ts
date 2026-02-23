@@ -47,6 +47,7 @@ export type CentralMessage =
   | { type: 'configure'; commandId: string; config: Record<string, unknown> }
   | { type: 'update'; commandId: string; packages: string[] }
   | { type: 'health_check'; commandId: string }
+  | { type: 'update_ssh_keys'; commandId: string; keys: string[] }
   | { type: 'shutdown'; commandId: string; reason: string };
 
 /**
@@ -113,6 +114,11 @@ export const centralMessageSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('health_check'),
     commandId: z.string(),
+  }),
+  z.object({
+    type: z.literal('update_ssh_keys'),
+    commandId: z.string(),
+    keys: z.array(z.string()),
   }),
   z.object({
     type: z.literal('shutdown'),

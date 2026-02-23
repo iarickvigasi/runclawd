@@ -57,6 +57,14 @@ connection.onCommand(async (msg: CentralMessage) => {
       connection.sendCommandResult(msg.commandId, result.ok, undefined, result.error);
       break;
     }
+    case 'update_ssh_keys': {
+      const result = await commandHandler.handleUpdateSshKeys(
+        msg.commandId,
+        msg.keys,
+      );
+      connection.sendCommandResult(msg.commandId, result.ok, undefined, result.error);
+      break;
+    }
     case 'shutdown': {
       await commandHandler.handleShutdown(msg.commandId, msg.reason);
       break;

@@ -11,26 +11,7 @@ su - shikigami -c "openclaw onboard --install-daemon" || true
 # Verify installation
 openclaw --version || echo "OpenClaw installed (version check may require config)"
 
-# Create a template gateway config that will be overwritten at assignment time
-# This is a minimal placeholder -- real config pushed via WebSocket configure command
-cat > /home/shikigami/.openclaw/openclaw.json << 'OCEOF'
-{
-  "gateway": {
-    "port": 18789,
-    "auth": {
-      "enabled": true
-    }
-  },
-  "models": {
-    "default": {
-      "provider": "anthropic",
-      "model": "claude-sonnet-4-20250514",
-      "maxTokensPerMinute": 100000,
-      "maxTokensPerDay": 1000000
-    }
-  }
-}
-OCEOF
-chown shikigami:shikigami /home/shikigami/.openclaw/openclaw.json
+# No config baked in -- entire config pushed via WebSocket configure command at assignment time
+# This includes API keys, model selection, token limits, and gateway settings
 
 echo "OpenClaw installed"

@@ -1,5 +1,6 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { execSync } from 'node:child_process';
 import type pino from 'pino';
 import { collectMetrics, collectFullStatus } from './telemetry.js';
 
@@ -77,6 +78,34 @@ export class CommandHandler {
 
     // Actual update logic deferred to later phase
     return { ok: true };
+  }
+
+  /**
+   * Handle an update_ssh_keys command.
+   * Replaces authorized_keys for the shikigami user with the provided keys.
+   */
+  async handleUpdateSshKeys(
+    commandId: string,
+    keys: string[],
+  ): Promise<{ ok: boolean; error?: string }> {
+    this.logger.info({ commandId, keyCount: keys.length }, 'Handling update_ssh_keys command');
+
+    const sshDir = '/home/shikigami/.ssh';
+    const authKeysPath = `${sshDir}/authorized_keys`;
+
+    try {
+      mkdirSync(sshDir, { recursive: true });
+      writeFileSync(authKeysPath, keys.join('\n') + '\n', { mode: 0o600 });
+      execSync(`chown -R shikigami:shikigami ${sshDir}`);
+      execSync(`chmod 700 ${sshDir}`);
+
+      this.logger.info({ keyCount: keys.length }, 'SSH authorized_keys updated');
+      return { ok: true };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error({ commandId, error: message }, 'update_ssh_keys failed');
+      return { ok: false, error: message };
+    }
   }
 
   /**
