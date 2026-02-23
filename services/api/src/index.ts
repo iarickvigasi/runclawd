@@ -3,7 +3,10 @@ import Fastify from 'fastify';
 import pino from 'pino';
 import { createDb } from './db/client.js';
 import { loadApiEnv } from './env.js';
+import { PoolManager } from './pool/manager.js';
+import { ProvisionerClient } from './pool/provisioner-client.js';
 import { healthRoutes } from './routes/health.js';
+import { poolRoutes } from './routes/pool.js';
 import { userRoutes } from './routes/users.js';
 import { webhookRoutes } from './routes/webhooks.js';
 import { ConnectionRegistry } from './ws/connections.js';
@@ -37,6 +40,27 @@ app.register(webhookRoutes, { db });
 // Daemon authentication is done via vpsPool.daemonToken, not Clerk JWT
 app.register(wsRoutes, { db, registry });
 
+// Pool management: provisioner client + pool manager
+const provisionerClient = new ProvisionerClient(
+  env.PROVISIONER_URL,
+  env.PROVISIONER_AUTH_SECRET,
+);
+
+const poolManager = new PoolManager(db, provisionerClient, {
+  targetSize: env.POOL_TARGET_SIZE,
+  snapshotId: env.POOL_SNAPSHOT_ID ?? '',
+  region: env.POOL_REGION,
+  sshKeyIds: env.POOL_SSH_KEY_IDS
+    ? env.POOL_SSH_KEY_IDS.split(',').map((s) => s.trim()).filter(Boolean)
+    : [],
+}, logger);
+
+// Pool routes: internal auth (NOT Clerk-protected)
+app.register(poolRoutes, {
+  poolManager,
+  internalAuthSecret: env.INTERNAL_AUTH_SECRET,
+});
+
 // Protected routes: scoped under Clerk plugin for JWT validation
 app.register(async (protectedScope) => {
   protectedScope.register(clerkPlugin, {
@@ -51,6 +75,16 @@ const start = async () => {
   try {
     await app.listen({ port: env.PORT, host: '0.0.0.0' });
     logger.info({ port: env.PORT }, 'API service listening');
+
+    // Startup pool replenishment (fire-and-forget)
+    // Only run if a golden snapshot ID is configured (otherwise nothing to provision from)
+    if (env.POOL_SNAPSHOT_ID) {
+      poolManager.checkAndReplenish().catch((e) => {
+        logger.error(e, 'Startup pool replenishment failed');
+      });
+    } else {
+      logger.info('POOL_SNAPSHOT_ID not set -- skipping startup pool replenishment');
+    }
   } catch (e) {
     logger.error(e, 'Failed to start API service');
     process.exit(1);
