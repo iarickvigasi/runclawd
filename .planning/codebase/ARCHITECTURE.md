@@ -1,155 +1,187 @@
 # Architecture
 
-**Analysis Date:** 2026-02-20
+**Analysis Date:** 2026-02-23
 
 ## Pattern Overview
 
-**Overall:** Hub-and-Spoke Microservices with Shared-Nothing Tools
+**Overall:** Hub-and-Spoke Microservices with Shared Library Core
 
 **Key Characteristics:**
-- The API service (not yet implemented) is the exclusive orchestrator — tools never call each other
-- Every tool is an independent Hono HTTP service with its own Dockerfile, `/health` endpoint, and OpenAPI spec
-- All inter-service communication uses Bearer token auth with a shared `INTERNAL_AUTH_SECRET`
-- All functions return `Result<T>` — exceptions are never thrown for expected errors
-- All HTTP responses use a unified envelope `{ ok, data?, error? }`
+- The API service (`services/api`) is the single hub — it is the only process that calls tools
+- Tools (`tools/*`) are single-purpose HTTP microservices; they never call each other
+- All services share a Result<T> error pattern and unified HTTP response envelope via `@shikigami/types`
+- Configuration is 12-factor (environment variables only), validated at startup via Zod in `@shikigami/config`
+- Each tool exposes a `/health` endpoint with no authentication for load-balancer probing
 
 ## Layers
 
-**Shared Foundation:**
-- Purpose: Reusable types and config utilities consumed by all tools and services
-- Location: `shared/types/src/`, `shared/config/src/`
-- Contains: `Result<T>` type + helpers, `ApiResponse<T>` envelope, Zod-based env loader
-- Depends on: Nothing (leaf packages)
-- Used by: Every tool and service
+**Web Frontend (Next.js App Router):**
+- Purpose: User-facing interface, authentication session management
+- Location: `services/web/src/`
+- Contains: Next.js App Router pages, layout, middleware, Clerk auth components
+- Depends on: `@shikigami/auth` (Clerk wrappers), Next.js
+- Used by: End users via browser
 
-**Tools (Hono HTTP Services):**
-- Purpose: Single-responsibility backend processes — each does exactly one job
+**API Service (Fastify hub):**
+- Purpose: Central orchestrator; receives requests from the web client and calls internal tools
+- Location: `services/api/src/`
+- Contains: Fastify server entry, route handlers, Drizzle DB client, env schema
+- Depends on: `@shikigami/types`, `@shikigami/config`, `@shikigami/auth`, PostgreSQL via Drizzle
+- Used by: Web client (external), tools never call this
+
+**Tools (Hono microservices):**
+- Purpose: Single-purpose, stateless (or independently stateful) services called only by the API hub
 - Location: `tools/provisioner/`, `tools/vault/`, `tools/agent-client/`
-- Contains: Hono app setup, route handlers, domain logic, provider/client abstractions
-- Depends on: `@shikigami/types`, `@shikigami/config`
-- Used by: API service (hub) exclusively
+- Contains: Hono server entry, route handlers, provider/crypto/client abstractions, env schema
+- Depends on: `@shikigami/types`, `@shikigami/config`; some tools also use PostgreSQL
+- Used by: API service only
 
-**Services (planned):**
-- Purpose: User-facing API gateway (Fastify) and web UI (Next.js)
-- Location: `services/` (directory referenced in workspaces, not yet present on disk)
-- Contains: Will house the Fastify API hub and Next.js web frontend
-- Depends on: All tools via internal HTTP calls
+**Shared Packages:**
+- Purpose: Common type primitives and configuration utilities consumed by all layers
+- Location: `shared/types/`, `shared/config/`, `shared/auth/`
+- Contains: `Result<T>` type + helpers, `ApiResponse<T>` envelope, Zod env loader, Clerk re-exports
+- Depends on: Zod (config), Clerk SDKs (auth)
+- Used by: Every service and tool
 
 ## Data Flow
 
-**User Chat Request (planned end-to-end):**
-1. User sends message through Next.js web client
-2. Web client POSTs to Fastify API service
-3. API service authenticates the request, resolves user's VM details
-4. API service calls `agent-client` tool: `POST /chat` with `gatewayUrl`, `authToken`, `messages`
-5. `agent-client` forwards to OpenClaw Gateway running on user's VPS: `POST /v1/chat/completions`
-6. Gateway response flows back up through `agent-client` → API → web client
+**User Chat Request:**
+1. Browser sends authenticated request to Next.js web (`services/web/`)
+2. Next.js middleware (`services/web/src/middleware.ts`) validates Clerk session; redirects unauthenticated to `/unauthorized`
+3. Web client calls API service (`services/api/`)
+4. API service validates Clerk JWT via `clerkPlugin` on the protected scope
+5. API service retrieves user credentials from vault (`tools/vault/`) if needed
+6. API service calls agent-client (`tools/agent-client/`) with `gatewayUrl`, `authToken`, and messages
+7. Agent-client proxies the request to the user's OpenClaw Gateway on their VPS
+8. Response travels back: Gateway → agent-client → API service → web client → browser
 
-**VM Provisioning Flow:**
-1. API service calls `provisioner` tool: `POST /servers`
-2. Provisioner calls Hetzner or DigitalOcean cloud API
-3. Returns `ProvisionJob` immediately (async — job ID for polling)
-4. API service polls `GET /jobs/:jobId` until `status: 'success'`
+**User Account Creation (Webhook):**
+1. Clerk sends a signed `user.created` event to `POST /api/webhooks`
+2. API service verifies webhook signature via `verifyWebhook()` from `@shikigami/auth/fastify`
+3. On success, API inserts or upserts a `users` row in PostgreSQL
+4. If a user calls `GET /api/users/me` before their webhook arrives (race condition), the API creates a minimal record with `email: 'pending@webhook'` and upserts when the webhook arrives
 
-**Credential Storage Flow:**
-1. API service calls `vault` tool: `PUT /credentials/:userId/:name`
-2. Vault encrypts value with AES-256-GCM using master key
-3. Stores `base64(iv + ciphertext + authTag)` in PostgreSQL
-4. Retrieval: `GET /credentials/:userId/:name` → decrypt → return plaintext
+**VPS Provisioning:**
+1. API service calls `POST /servers` on provisioner (`tools/provisioner/`)
+2. Provisioner routes the request through the active `CloudProvider` implementation (Hetzner or DigitalOcean)
+3. Provider call is async — provisioner returns a `ProvisionJob` immediately
+4. Caller polls `GET /jobs/:jobId` to track async completion
 
 **State Management:**
-- Provisioner: Stateless — all state lives in cloud provider APIs (Hetzner/DigitalOcean)
-- Vault: Stateful — PostgreSQL is the system of record for encrypted credentials
-- Agent-client: Stateless — caller provides `gatewayUrl` and `authToken` per request
+- Web layer: Stateless — auth state held entirely in Clerk sessions (browser cookies)
+- API service: Owns the `users` table in PostgreSQL (Drizzle ORM)
+- Vault tool: Owns the `credentials` table in PostgreSQL (Drizzle ORM), values AES-256-GCM encrypted
+- Provisioner: Stateless — no database; queries cloud provider APIs for current state
+- Agent-client: Stateless — no database; each request carries its own `gatewayUrl` and `authToken`
 
 ## Key Abstractions
 
 **Result<T> Pattern:**
-- Purpose: Typed error handling without exceptions for expected failures
-- Examples: `shared/types/src/result.ts`
-- Pattern: Every function that can fail returns `Result<T> = { ok: true, data: T } | { ok: false, error: { code, message } }`. Use `ok(data)` and `err(code, message)` helpers.
-
-```typescript
-// From shared/types/src/result.ts
-export type Result<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: { code: string; message: string } };
-```
-
-**CloudProvider Interface:**
-- Purpose: Abstracts Hetzner and DigitalOcean behind a single contract so route handlers don't know which provider is active
-- Examples: `tools/provisioner/src/providers/interface.ts`, `tools/provisioner/src/providers/hetzner.ts`, `tools/provisioner/src/providers/digitalocean.ts`
-- Pattern: Route handlers call `c.get('provider')` to get the injected `CloudProvider` instance. Provider selection happens at startup via `DEFAULT_PROVIDER` env var.
-
-**GatewayClient Interface:**
-- Purpose: Abstracts all HTTP calls to OpenClaw Gateways — route handlers never use raw `fetch` against gateway URLs
-- Examples: `tools/agent-client/src/openclaw/interface.ts`, `tools/agent-client/src/openclaw/client.ts`
-- Pattern: `OpenClawClient` implements `GatewayClient`. Routes receive the client via factory function injection.
+- Purpose: Typed error propagation without exceptions for expected failures
+- Definition: `shared/types/src/result.ts`
+- Shape: `{ ok: true; data: T } | { ok: false; error: { code: string; message: string } }`
+- Helpers: `ok(data)` and `err(code, message)` — use these everywhere
+- Used by: Every tool's internal functions and all provider/client method return types
 
 **ApiResponse<T> Envelope:**
-- Purpose: All HTTP responses from all tools use the same JSON shape
-- Examples: `shared/types/src/envelope.ts`
-- Pattern: Use `successResponse(data)` for 2xx, `errorResponse(code, message)` for errors
+- Purpose: Unified HTTP response format across all services and tools
+- Definition: `shared/types/src/envelope.ts`
+- Shape: `{ ok: boolean; data?: T; error?: { code: string; message: string } }`
+- Helpers: `successResponse(data)` and `errorResponse(code, message)`
+- Used by: All Fastify and Hono route handlers
 
-**Env Schema Pattern:**
-- Purpose: Fail-fast validated config — if required env vars are missing, the process won't start
-- Examples: `tools/provisioner/src/env.ts`, `tools/vault/src/env.ts`, `tools/agent-client/src/env.ts`
-- Pattern: Define a Zod schema with `createEnvSchema()`, load with `loadEnv()`. Returns a fully-typed config object.
+**CloudProvider Interface:**
+- Purpose: Abstract multi-cloud VPS lifecycle (Hetzner, DigitalOcean) behind a single contract
+- Definition: `tools/provisioner/src/providers/interface.ts`
+- Concrete implementations: `tools/provisioner/src/providers/hetzner.ts`, `tools/provisioner/src/providers/digitalocean.ts`
+- All methods return `Result<T>` — never throw
+- Route handlers access the active provider via Hono context variable (`c.get('provider')`), never importing concrete classes directly
+
+**GatewayClient Interface:**
+- Purpose: Abstract all HTTP calls to user OpenClaw Gateways behind a typed contract
+- Definition: `tools/agent-client/src/openclaw/interface.ts`
+- Concrete implementation: `tools/agent-client/src/openclaw/client.ts` (`OpenClawClient`)
+- Methods: `sendMessage`, `invokeTool`, `checkHealth` — all return `Result<T>`
+- Agent-client is stateless about users: caller provides `gatewayUrl` and `authToken` per request
+
+**Typed Environment Config:**
+- Purpose: Fail-fast, fully typed environment variable loading using Zod
+- Definition: `shared/config/src/env.ts`
+- Pattern: Each service/tool defines a local `env.ts` using `createEnvSchema()` + `loadEnv()`
+- Examples: `services/api/src/env.ts`, `tools/provisioner/src/env.ts`, `tools/vault/src/env.ts`, `tools/agent-client/src/env.ts`
+
+**Auth Abstraction (`@shikigami/auth`):**
+- Purpose: Re-exports Clerk SDK components with consistent import paths across Next.js and Fastify
+- Definition: `shared/auth/src/`
+- Fastify entry (`shared/auth/src/fastify.ts`): exports `clerkPlugin`, `getAuth`, `verifyWebhook`
+- Next.js entry (`shared/auth/src/nextjs.ts`): exports `ClerkProvider`, `clerkMiddleware`, `createRouteMatcher`, `currentUser`, UI components
 
 ## Entry Points
 
+**Web Client:**
+- Location: `services/web/src/app/layout.tsx`
+- Triggers: Next.js App Router — every page render
+- Responsibilities: Wraps all pages in `<ClerkProvider>`, sets global metadata
+
+**Web Middleware:**
+- Location: `services/web/src/middleware.ts`
+- Triggers: Every matched HTTP request to the Next.js server (matcher excludes static assets)
+- Responsibilities: Checks Clerk session; redirects unauthenticated requests to `/unauthorized`
+
+**API Service:**
+- Location: `services/api/src/index.ts`
+- Triggers: Process start via `bun run src/index.ts`
+- Responsibilities: Initializes PostgreSQL, registers routes in auth scope tiers (public, webhook-signed, Clerk-protected), starts Fastify on `PORT` (default 4010), registers graceful shutdown
+
 **Provisioner Tool:**
 - Location: `tools/provisioner/src/index.ts`
-- Triggers: `bun run tools/provisioner/src/index.ts` (via Docker CMD)
-- Responsibilities: Loads config, selects cloud provider, wires Hono middleware (auth + provider injection), mounts `/health` and `/servers` routes, starts Bun HTTP server on port 4001, registers SIGTERM/SIGINT handlers
+- Triggers: Process start via `bun run src/index.ts`
+- Responsibilities: Selects cloud provider from `DEFAULT_PROVIDER` env var, mounts Hono routes, starts `Bun.serve` on `PORT` (default 4001)
 
 **Vault Tool:**
 - Location: `tools/vault/src/index.ts`
-- Triggers: `bun run src/index.ts` from within `tools/vault/` (Docker CMD)
-- Responsibilities: Loads config, validates master key format, initializes PostgreSQL + Drizzle, wires Hono auth middleware, mounts `/health` and `/credentials` routes, starts Bun server on port 4002
+- Triggers: Process start via `bun run src/index.ts`
+- Responsibilities: Validates `VAULT_MASTER_KEY` format (64 hex chars), initializes PostgreSQL, mounts Hono routes, starts `Bun.serve` on `PORT` (default 4002)
 
 **Agent-Client Tool:**
 - Location: `tools/agent-client/src/index.ts`
-- Triggers: `bun run tools/agent-client/src/index.ts` (via Docker CMD)
-- Responsibilities: Loads config, rejects `latest` image tag, creates `OpenClawClient`, wires Hono bearer auth middleware, mounts health and chat/tools routes, starts Bun server on port 4003
-
-**DB Migrations (Vault):**
-- Location: `tools/vault/src/db/migrate.ts`
-- Triggers: Run separately before vault service starts
-- Responsibilities: Connects to PostgreSQL, runs Drizzle migrations from `./drizzle` folder
+- Triggers: Process start via `bun run src/index.ts`
+- Responsibilities: Rejects `OPENCLAW_IMAGE_TAG=latest` at startup, instantiates `OpenClawClient`, mounts Hono routes, starts `Bun.serve` on `PORT` (default 4003)
 
 ## Error Handling
 
-**Strategy:** Result pattern for expected errors, exceptions only for truly unexpected runtime failures (e.g., OOM). Global error handlers in each Hono app catch any unhandled throws and return `{ ok: false, error: { code: 'INTERNAL_ERROR', ... } }` with HTTP 500.
+**Strategy:** Result<T> pattern for expected errors; exceptions reserved for truly unrecoverable failures (process exit)
 
 **Patterns:**
-- All provider methods return `Result<T>`, never throw
-- Route handlers check `result.ok` and call `errorResponse()` before returning
-- Crypto functions (`encrypt`/`decrypt`) wrap node:crypto in try/catch and return `err(...)` on failure
-- Gateway client wraps `fetch` in try/catch, maps `AbortError` to `TIMEOUT`, network errors to `GATEWAY_UNREACHABLE`
-
-```typescript
-// Standard route handler pattern
-const result = await provider.createServer(spec);
-if (!result.ok) {
-  return c.json(errorResponse(result.error.code, result.error.message), 500);
-}
-return c.json(successResponse(result.data), 202);
-```
+- All tool/provider methods return `Result<T>` — callers check `result.ok` before accessing `result.data`
+- Route handlers use `errorResponse(code, message)` to map `result.error` to HTTP responses
+- Hono tools register a global `app.onError` handler that returns a 500 envelope for unhandled exceptions
+- Fastify API service relies on Fastify's built-in error logging (logger is pino)
+- Startup failures (missing env vars, bad master key) throw synchronously and crash the process with a clear message
 
 ## Cross-Cutting Concerns
 
-**Logging:** Structured JSON via pino in all tools. Logger initialized at startup with `name` tag identifying the service. Never use `console.log`. Level controlled by `LOG_LEVEL` env var.
+**Logging:**
+- Framework: `pino` with `{ name: '<service>' }` for log source identification
+- Level: Configurable via `LOG_LEVEL` env var (default `info`)
+- Format: Structured JSON in all services and tools
+- Rule: Never use `console.log` in production code
 
-**Validation:** Zod at two layers — env var validation at startup (fail-fast) and request body validation inline in route handlers (manual checks, not Zod middleware yet).
+**Validation:**
+- Input validation: Manual checks in route handlers (type guards, required field checks)
+- Environment validation: Zod schema via `@shikigami/config` at process startup
 
-**Authentication:** Shared secret Bearer token. Every tool checks `Authorization: Bearer <INTERNAL_AUTH_SECRET>` on all routes except `/health`. The `/health` endpoint is always unauthenticated (used by Docker health checks and load balancers).
+**Authentication:**
+- External (user-facing): Clerk JWT validated by `clerkPlugin` (Fastify) or `clerkMiddleware` (Next.js)
+- Internal (service-to-service): Shared secret Bearer token checked in each tool's auth middleware
+- Webhooks: Svix signature verification via `verifyWebhook()` — separate from Clerk session auth
 
-**Service Ports:**
-- Provisioner: 4001
-- Vault: 4002
-- Agent-Client: 4003
+**Database Access:**
+- ORM: Drizzle ORM with `postgres.js` driver
+- API service schema: `services/api/src/db/schema.ts` (users table)
+- Vault schema: `tools/vault/src/db/schema.ts` (credentials table)
+- Migrations: `drizzle-kit generate` + `bun run src/db/migrate.ts` per service
 
 ---
 
-*Architecture analysis: 2026-02-20*
+*Architecture analysis: 2026-02-23*

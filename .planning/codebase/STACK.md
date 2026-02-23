@@ -1,112 +1,112 @@
 # Technology Stack
 
-**Analysis Date:** 2026-02-20
+**Analysis Date:** 2026-02-23
 
 ## Languages
 
 **Primary:**
-- TypeScript 5.7 - All source code across every tool and shared package
+- TypeScript 5.7 - All source code across every package (strict mode enabled)
 
 **Secondary:**
 - YAML - OpenAPI specs (`tools/*/openapi.yaml`)
+- TSX - React components in `services/web/src/`
 
 ## Runtime
 
 **Environment:**
-- Bun 1.3.9 - Primary runtime (pinned in all Dockerfiles via `oven/bun:1.3.9`)
-- Never use Node.js directly; never use `bun <script>` — always `bun run <script>`
+- Bun 1.3.9 (pinned in all Dockerfiles via `oven/bun:1.3.9`)
+- Never use Node.js directly; Bun is the sole runtime for all packages
 
 **Package Manager:**
-- Bun workspaces (root `package.json` defines `workspaces: ["tools/*", "services/*", "shared/*"]`)
+- Bun workspaces (`bun install`, `bun run <script>`)
 - Lockfile: `bun.lock` present at repo root
 
 ## Frameworks
 
-**HTTP (all tools):**
-- Hono 4.x - Lightweight HTTP framework used across all three tools
-  - `tools/agent-client/src/index.ts`
-  - `tools/provisioner/src/index.ts`
-  - `tools/vault/src/index.ts`
-- `@hono/zod-openapi` 0.18.x - OpenAPI schema integration with Hono
+**Core (HTTP - API service):**
+- Fastify 5.2.0 - Primary API service HTTP server (`services/api/`)
+- Hono 4.0.0 + `@hono/zod-openapi` 0.18.0 - All tool HTTP servers (`tools/*/`)
 
-**Database ORM (vault only):**
-- Drizzle ORM 0.38.x - Used only in `tools/vault/`
-- `drizzle-kit` 0.30.x - Schema migration CLI (`db:generate`, `db:migrate`, `db:push`)
+**Frontend:**
+- Next.js 15.0.0 - Web frontend (`services/web/`)
+- React 19.0.0 + React DOM 19.0.0 - UI layer
+
+**Database ORM:**
+- Drizzle ORM 0.38.0 - Used in `services/api/` and `tools/vault/`
+- drizzle-kit 0.30.0 - Migration CLI (devDependency)
 
 **Testing:**
-- Vitest 3.x - Root `vitest.config.ts` runs tests across all workspace projects
-  - Config: `/Users/iavi/Projects/Shikigami/vitest.config.ts`
-  - Run: `bun run test` from repo root
+- Vitest 3.0.0 - Test runner (configured at root `vitest.config.ts`, runs across all workspaces)
 
 **Build/Dev:**
-- `openapi-typescript` 7.x - Generates TypeScript types from `openapi.yaml` specs
-  - Used in provisioner: `bun run generate:types`
-- Biome 2.x - Linting and formatting (replaces ESLint + Prettier)
-  - Config: `/Users/iavi/Projects/Shikigami/biome.json`
+- Biome 2.0.0 - Linting and formatting (single tool replacing ESLint + Prettier)
+- `openapi-typescript` 7.0.0 - Generates TypeScript types from OpenAPI specs
 
 ## Key Dependencies
 
-**Shared across all tools:**
-- `@shikigami/types` (workspace) - `Result<T>` discriminated union, `ApiResponse<T>` envelope, `ok()`/`err()`/`successResponse()`/`errorResponse()` helpers
-  - Source: `shared/types/src/result.ts`, `shared/types/src/envelope.ts`
+**Critical:**
+- `@shikigami/types` (workspace) - `Result<T>` pattern, API response envelope helpers (`ok`, `err`, `successResponse`, `errorResponse`)
 - `@shikigami/config` (workspace) - Zod-validated env loader (`createEnvSchema`, `loadEnv`)
-  - Source: `shared/config/src/env.ts`
-- `zod` 3.24.x - Schema validation (env config, request bodies)
-- `pino` 9.x - Structured JSON logging (all tools)
-- `openapi-fetch` 0.13.x - Typed HTTP client generated from OpenAPI specs
+- `@shikigami/auth` (workspace) - Clerk auth wrappers for Fastify and Next.js
+- `zod` 3.24.0 - Schema validation; present in every package
+- `pino` 9.0.0 - Structured JSON logging; present in all tools and services
 
-**Vault-specific:**
-- `drizzle-orm` 0.38.x - ORM and query builder
-- `postgres` 3.4.x - PostgreSQL driver (`postgres.js`)
-- Node.js built-in `node:crypto` - AES-256-GCM encryption (no external crypto library)
+**Infrastructure:**
+- `postgres` 3.4.0 - PostgreSQL driver (used with Drizzle in `services/api/` and `tools/vault/`)
+- `openapi-fetch` 0.13.0 - Type-safe HTTP client for inter-tool calls (`tools/agent-client/`, `tools/provisioner/`)
+- `dotenv` 16.4.0 - `.env` file loading in `@shikigami/config`
+- `svix` 1.60.0 - Clerk webhook signature verification in `services/api/`
 
-## TypeScript Configuration
-
-**Compiler options** (`/Users/iavi/Projects/Shikigami/tsconfig.json`):
-- `strict: true` — strict mode enabled
-- `target: ESNext`, `module: ESNext`, `moduleResolution: Bundler`
-- `isolatedModules: true`
-- `noEmit: true` (typecheck only; Bun runs TypeScript directly)
-- Path aliases: `@shikigami/types` → `./shared/types/src`, `@shikigami/config` → `./shared/config/src`
-
-## Code Style Configuration
-
-**Biome** (`/Users/iavi/Projects/Shikigami/biome.json`):
-- `indentStyle: space`, `indentWidth: 2`
-- `quoteStyle: single`
-- `semicolons: always`
-- Import organizing: enabled
-- Linter: recommended rules enabled
+**Auth:**
+- `@clerk/backend` 1.27.0 - Server-side Clerk SDK
+- `@clerk/fastify` 2.6.0 - Fastify plugin for Clerk JWT validation
+- `@clerk/nextjs` 6.38.0 - Next.js middleware and components for Clerk
 
 ## Configuration
 
 **Environment:**
-- 12-factor style: environment variables only, no config files
-- Zod-validated at startup via `@shikigami/config` — fails fast on missing/invalid vars
-- Each tool defines its own Zod schema in `src/env.ts`
-
-| Tool | Port | Required Env Vars |
-|------|------|-------------------|
-| provisioner | 4001 | `HETZNER_API_TOKEN`, `AUTH_SECRET` |
-| vault | 4002 | `DATABASE_URL`, `VAULT_MASTER_KEY`, `INTERNAL_AUTH_SECRET` |
-| agent-client | 4003 | `OPENCLAW_IMAGE_TAG`, `INTERNAL_AUTH_SECRET` |
+- 12-factor style: environment variables only, no config files with secrets
+- Every package defines a Zod schema in its local `src/env.ts` file
+- `@shikigami/config`'s `createEnvSchema` + `loadEnv` validates at startup and fails fast
+- `.env` file support via `dotenv` (loaded by `@shikigami/config`)
+- No `.env` file detected at repo root (not committed)
 
 **Build:**
-- No build step — Bun runs TypeScript source directly
-- Docker images use `bun run src/index.ts` directly (no transpile step)
+- `tsconfig.json` at root; each package has its own extending it
+- `biome.json` at root (covers all packages, excludes `node_modules`, `dist`, `coverage`, `.planning`)
+- `vitest.config.ts` at root pointing to `tools/*`, `services/*`, `shared/*` projects
+- Drizzle config per service: `services/api/drizzle.config.ts`; vault uses `drizzle-kit` CLI directly
+
+## TypeScript Path Aliases
+
+Defined in root `tsconfig.json`:
+```json
+"@shikigami/types"     → shared/types/src
+"@shikigami/config"    → shared/config/src
+"@shikigami/auth"      → shared/auth/src
+"@shikigami/auth/nextjs" → shared/auth/src/nextjs
+"@shikigami/auth/fastify" → shared/auth/src/fastify
+```
 
 ## Platform Requirements
 
 **Development:**
-- Bun 1.3.9+ runtime
-- No Node.js required
-- PostgreSQL instance (for vault)
+- Bun 1.3.9+
+- PostgreSQL (for `services/api` and `tools/vault`)
+- All dependencies via `bun install`
 
 **Production:**
-- Docker containers per tool (each has its own Dockerfile)
-- Base image: `oven/bun:1.3.9` (pinned, never `:latest`)
-- No Docker Compose file exists yet (planned)
+- Docker image: `oven/bun:1.3.9` (pinned, never `:latest`)
+- Tools run as standalone containers; each tool has its own `Dockerfile`
+- No Docker Compose file detected (tools have individual Dockerfiles only)
+- Tool ports: provisioner=4001, vault=4002, agent-client=4003, API=4010
+
+## Module System
+
+- All packages: `"type": "module"` (ESM throughout)
+- Imports use `.js` extension for compiled output compatibility
+- `moduleResolution: "Bundler"` in tsconfig (Bun-native)
 
 ---
 
-*Stack analysis: 2026-02-20*
+*Stack analysis: 2026-02-23*

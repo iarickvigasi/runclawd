@@ -1,161 +1,141 @@
 # External Integrations
 
-**Analysis Date:** 2026-02-20
+**Analysis Date:** 2026-02-23
 
 ## APIs & External Services
 
-**Cloud Providers (provisioner tool):**
+**Authentication (Clerk):**
+- Clerk - User authentication, session management, and user lifecycle webhooks
+  - SDK/Client: `@clerk/backend` 1.27.0, `@clerk/fastify` 2.6.0, `@clerk/nextjs` 6.38.0
+  - Abstracted in: `shared/auth/src/fastify.ts` (re-exports `clerkPlugin`, `getAuth`, `verifyWebhook`) and `shared/auth/src/nextjs.ts` (re-exports `ClerkProvider`, `clerkMiddleware`, etc.)
+  - Next.js usage: `ClerkProvider` wraps root layout at `services/web/src/app/layout.tsx`; `clerkMiddleware` protects routes at `services/web/src/middleware.ts`
+  - Fastify usage: `clerkPlugin` registered on protected route scope in `services/api/src/index.ts`
+  - Auth env vars: `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SIGNING_SECRET`
 
-- **Hetzner Cloud** - Primary cloud provider for VPS provisioning
-  - REST API: `https://api.hetzner.cloud/v1`
-  - Auth: `HETZNER_API_TOKEN` (Bearer token)
-  - Implementation: `tools/provisioner/src/providers/hetzner.ts`
+**Cloud Infrastructure - Hetzner Cloud (primary provider):**
+- Hetzner Cloud REST API (`https://api.hetzner.cloud/v1`)
+  - Used by: `tools/provisioner/src/providers/hetzner.ts`
+  - Operations: create/delete/rebuild/get/list servers, create/delete snapshots, get job status
   - Default server type: `cx23`, default image: `ubuntu-24.04`
-  - Operations: create/delete/rebuild servers, create/delete snapshots, poll async actions
+  - Auth: Bearer token via `HETZNER_API_TOKEN` env var
+  - No SDK; raw `fetch` calls wrapped in `HetznerProvider` class implementing `CloudProvider` interface
 
-- **DigitalOcean** - Secondary/optional cloud provider
-  - REST API: `https://api.digitalocean.com/v2`
-  - Auth: `DIGITALOCEAN_API_TOKEN` (Bearer token, optional)
-  - Implementation: `tools/provisioner/src/providers/digitalocean.ts`
-  - Default server size: `s-2vcpu-4gb`, default image: `ubuntu-24-04-x64`
-  - Operations: create/delete/rebuild droplets, create/delete snapshots, poll actions
-  - Activated via: `DEFAULT_PROVIDER=digitalocean` env var
+**Cloud Infrastructure - DigitalOcean (secondary provider):**
+- DigitalOcean REST API (`https://api.digitalocean.com/v2`)
+  - Used by: `tools/provisioner/src/providers/digitalocean.ts`
+  - Operations: create/delete/rebuild Droplets, create/delete snapshots, get action status
+  - Default droplet size: `s-2vcpu-4gb`, default image: `ubuntu-24-04-x64`
+  - Auth: Bearer token via `DIGITALOCEAN_API_TOKEN` env var
+  - No SDK; raw `fetch` calls wrapped in `DigitalOceanProvider` class implementing same `CloudProvider` interface
+  - Active when `DEFAULT_PROVIDER=digitalocean` env var is set
 
-Both providers implement the `CloudProvider` interface at `tools/provisioner/src/providers/interface.ts`. Only one provider is active at runtime (controlled by `DEFAULT_PROVIDER`).
-
-**OpenClaw Gateway (agent-client tool):**
-
-- **OpenClaw** - Self-hosted AI agent runtime deployed on user VPS instances
-  - No fixed external URL — each user has their own Gateway on their VPS
-  - Gateway URL provided per-request by the API service
-  - Auth: per-user Bearer token, provided by API service per-request
-  - Implementation: `tools/agent-client/src/openclaw/client.ts`
-  - Interface contract: `tools/agent-client/src/openclaw/interface.ts`
-  - Endpoints called:
-    - `POST {gatewayUrl}/v1/chat/completions` — OpenAI-compatible chat
-    - `POST {gatewayUrl}/tools/invoke` — tool invocation
-    - `GET {gatewayUrl}/health` — health probe (with fallback to chat completions)
-  - Version pinning: `OPENCLAW_IMAGE_TAG` must be a specific tag (e.g., `v2026.2.14`), never `latest`
-  - Agent-client is stateless — no user config stored, all gateway details passed per-request
+**OpenClaw Gateway (per-user AI agent runtime):**
+- Custom HTTP API running on user VPS instances
+  - Used by: `tools/agent-client/src/openclaw/client.ts`
+  - Endpoints called: `POST /v1/chat/completions` (OpenAI-compatible), `POST /tools/invoke`, `GET /health`
+  - Version pinning: `OPENCLAW_IMAGE_TAG` env var (must not be `latest`; validated at startup)
+  - Auth: per-request Bearer token provided by caller (API service passes `gatewayUrl` + `authToken`)
+  - Interface contract: `GatewayClient` in `tools/agent-client/src/openclaw/interface.ts`
+  - Timeout: configurable via `HEALTH_TIMEOUT_MS` (health probes), 30s default for chat/tool requests
 
 ## Data Storage
 
 **Databases:**
-
-- **PostgreSQL** - Used exclusively by the vault tool for encrypted credential storage
-  - Connection env var: `DATABASE_URL` (full connection string)
-  - Driver: `postgres.js` (`postgres` npm package, v3.4.x)
-  - ORM: Drizzle ORM (`drizzle-orm/postgres-js`)
-  - Schema location: `tools/vault/src/db/schema.ts`
-  - Migrations: Drizzle Kit, migration folder: `tools/vault/drizzle/`
-  - Migration runner: `tools/vault/src/db/migrate.ts`
-  - Table: `credentials` — columns: `id` (uuid), `userId` (text), `name` (text), `encryptedValue` (text), `createdAt`, `updatedAt`
-  - Unique constraint: `(userId, name)` — one credential per user per name
-  - Upsert on conflict for PUT operations
+- PostgreSQL (primary relational database)
+  - Used by: `services/api/` (users table) and `tools/vault/` (credentials table)
+  - Client: Drizzle ORM (`drizzle-orm` 0.38.0) with `postgres.js` 3.4.0 driver
+  - Migrations: Drizzle Kit (`drizzle-kit generate`, `db:migrate`, `db:push` scripts)
+  - API service schema: `services/api/src/db/schema.ts` (users table with `clerkId`, `email`, `name`)
+  - Vault schema: `tools/vault/src/db/schema.ts` (credentials table with `userId`, `name`, `encryptedValue`; unique on `(userId, name)`)
+  - Connection env var: `DATABASE_URL` (both API and vault use same var name, separate databases)
 
 **File Storage:**
-- None — no file storage integration
+- Local filesystem only - no object storage integration detected
 
 **Caching:**
-- None — no caching layer
+- None detected
 
 ## Authentication & Identity
 
-**Internal Service Auth (all tools):**
-- Shared secret Bearer token for internal service-to-service calls
-- Each tool validates `Authorization: Bearer <secret>` on every request except `/health`
-- Env vars: `INTERNAL_AUTH_SECRET` (vault, agent-client), `AUTH_SECRET` (provisioner)
-- Implemented via custom middleware in vault/provisioner; `hono/bearer-auth` middleware in agent-client (`tools/agent-client/src/index.ts`)
-- The `/health` endpoint on all tools is exempt from auth (used by load balancers/Docker healthchecks)
+**Auth Provider:**
+- Clerk (external SaaS)
+  - Next.js frontend: `ClerkProvider` + `clerkMiddleware` protect all non-public routes; redirect unauthorized to `/unauthorized`
+  - Fastify API: `clerkPlugin` validates JWTs on protected route scope; webhook route excluded (uses signature verification instead)
+  - Internal tool auth: Shared secret Bearer token (`INTERNAL_AUTH_SECRET` / `AUTH_SECRET`) for API-to-tool HTTP calls
+  - Webhook signature verification: `verifyWebhook` from `@clerk/fastify/webhooks` (uses `CLERK_WEBHOOK_SIGNING_SECRET`)
 
-**User Auth:**
-- Not implemented at tool level — tools are internal services
-- API service (not yet built) handles user-facing auth
-
-**OpenClaw Gateway Auth:**
-- Per-user Bearer tokens provided by the API service to agent-client
-- Agent-client forwards these tokens to the user's OpenClaw Gateway
-- Agent-client does not validate or store these tokens
+**Internal Service Auth:**
+- Shared secret Bearer token pattern for hub-and-spoke tool calls
+  - API service sends `Authorization: Bearer <INTERNAL_AUTH_SECRET>` to tools
+  - Each tool validates this token in its auth middleware
+  - Env var names: `INTERNAL_AUTH_SECRET` (vault, agent-client), `AUTH_SECRET` (provisioner)
 
 ## Encryption
 
-**At-rest credential encryption (vault):**
-- AES-256-GCM via Node.js built-in `node:crypto`
-- Master key: `VAULT_MASTER_KEY` (64 hex chars = 32 bytes, validated at startup)
-- 12-byte random IV per encryption, 16-byte auth tag
-- Storage format: `base64(iv + ciphertext + authTag)`
-- Implementation: `tools/vault/src/crypto/aes-gcm.ts`
-- No external crypto libraries used
+**Credential Vault:**
+- AES-256-GCM symmetric encryption via Node.js built-in `node:crypto`
+  - Implementation: `tools/vault/src/crypto/aes-gcm.ts`
+  - Key: `VAULT_MASTER_KEY` env var (must be 64 hex characters = 32 bytes; generate with `openssl rand -hex 32`)
+  - Format: `base64(12-byte IV + ciphertext + 16-byte auth tag)`
+  - Credentials stored encrypted in PostgreSQL; never returned as plaintext via list endpoints
 
 ## Monitoring & Observability
 
 **Error Tracking:**
-- None — no external error tracking service integrated
+- None detected (no Sentry, Datadog, or similar)
 
 **Logs:**
-- Pino structured JSON logging in all tools
-- Log level configurable via `LOG_LEVEL` env var (default: `info`)
-- Logger names: `'vault'`, `'provisioner'`, `'agent-client'`
-- Never use `console.log` in production code
+- Structured JSON via pino 9.0.0 across all tools and services
+- Log level controlled per-service via `LOG_LEVEL` env var (default: `'info'`)
+- Never use `console.log` in production code (project convention)
 
-**Health Endpoints:**
-- Every tool exposes `GET /health` (no auth required)
-- Returns: `{ ok: true, data: { service, version, uptime, timestamp } }`
-- Docker healthchecks use `curl -f http://localhost:<port>/health`
+**Health Checks:**
+- Every tool and service exposes `GET /health` (no auth required)
+- Dockerfiles use `HEALTHCHECK` directives calling the health endpoint (provisioner Dockerfile has explicit HEALTHCHECK; others expose port only)
+- Agent-client has two-layer health: VPS TCP probe + Gateway HTTP probe run in parallel
 
 ## CI/CD & Deployment
 
 **Hosting:**
-- Docker containers per tool
-- Each tool has its own Dockerfile: `tools/agent-client/Dockerfile`, `tools/provisioner/Dockerfile`, `tools/vault/Dockerfile`
-- Base image pinned: `oven/bun:1.3.9`
+- Not explicitly configured in codebase (no cloud deployment config detected)
 
 **CI Pipeline:**
-- None detected — no CI config files present
-
-**Container Ports:**
-- provisioner: 4001
-- vault: 4002
-- agent-client: 4003
+- None detected (no GitHub Actions, CircleCI, etc. config found)
 
 ## Webhooks & Callbacks
 
 **Incoming:**
-- None — no incoming webhook endpoints
+- `POST /api/webhooks` in `services/api/src/routes/webhooks.ts`
+  - Source: Clerk (user lifecycle events)
+  - Events handled: `user.created`, `user.updated` (syncs user data to local PostgreSQL)
+  - Unhandled events logged at debug level and ignored
+  - Signature verified via `verifyWebhook` (HMAC via `CLERK_WEBHOOK_SIGNING_SECRET`)
 
 **Outgoing:**
-- None — all integrations are request/response, no outgoing webhooks
+- None detected
 
-## Environment Configuration
+## OpenAPI Specifications
 
-**Required env vars by tool:**
+Each tool ships a machine-readable OpenAPI 3.1.0 spec:
+- `tools/provisioner/openapi.yaml` - Server/snapshot/job lifecycle CRUD
+- `tools/vault/openapi.yaml` - Credential store CRUD
+- `tools/agent-client/openapi.yaml` - Chat and tool invocation endpoints
 
-`tools/provisioner/src/env.ts`:
-- `HETZNER_API_TOKEN` — required, Hetzner Cloud API token
-- `AUTH_SECRET` — required, shared secret for internal Bearer auth
-- `DIGITALOCEAN_API_TOKEN` — optional, required only if `DEFAULT_PROVIDER=digitalocean`
-- `DEFAULT_PROVIDER` — optional, `hetzner` (default) or `digitalocean`
-- `PORT` — optional, default 4001
-- `LOG_LEVEL` — optional, default `info`
+Types can be generated from specs using `openapi-typescript` (devDependency at root):
+```bash
+bun run generate:types  # in tools/provisioner/
+```
 
-`tools/vault/src/env.ts`:
-- `DATABASE_URL` — required, PostgreSQL connection string
-- `VAULT_MASTER_KEY` — required, 64 hex chars (generate: `openssl rand -hex 32`)
-- `INTERNAL_AUTH_SECRET` — required, shared secret for internal Bearer auth
-- `PORT` — optional, default 4002
-- `LOG_LEVEL` — optional, default `info`
+## Environment Configuration Summary
 
-`tools/agent-client/src/env.ts`:
-- `OPENCLAW_IMAGE_TAG` — required, pinned Docker image version (e.g., `v2026.2.14`), never `latest`
-- `INTERNAL_AUTH_SECRET` — required, shared secret for internal Bearer auth
-- `HEALTH_TIMEOUT_MS` — optional, default 10000ms
-- `PORT` — optional, default 4003
-- `LOG_LEVEL` — optional, default `info`
-
-**Secrets location:**
-- `.env` file expected at runtime (noted in project conventions), contents never committed
-- All secrets validated by Zod schemas at startup — missing secrets cause immediate failure with descriptive error
+| Service/Tool | Required Env Vars |
+|---|---|
+| `services/api` | `DATABASE_URL`, `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SIGNING_SECRET`, `INTERNAL_AUTH_SECRET` |
+| `services/web` | Clerk public key (via Next.js env conventions) |
+| `tools/provisioner` | `HETZNER_API_TOKEN`, `AUTH_SECRET` |
+| `tools/vault` | `DATABASE_URL`, `VAULT_MASTER_KEY`, `INTERNAL_AUTH_SECRET` |
+| `tools/agent-client` | `OPENCLAW_IMAGE_TAG`, `INTERNAL_AUTH_SECRET` |
 
 ---
 
-*Integration audit: 2026-02-20*
+*Integration audit: 2026-02-23*

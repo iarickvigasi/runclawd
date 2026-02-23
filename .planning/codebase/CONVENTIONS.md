@@ -1,93 +1,99 @@
 # Coding Conventions
 
-**Analysis Date:** 2026-02-20
+**Analysis Date:** 2026-02-23
 
 ## Naming Patterns
 
 **Files:**
-- kebab-case for all source files: `aes-gcm.ts`, `credentials.ts`, `agent-client`
-- Test files use `.test.ts` suffix: `result.test.ts`, `crypto.test.ts`
-- Entry point is always `index.ts`
-- Environment config is always `env.ts` in each package
+- `kebab-case` for all source files: `aes-gcm.ts`, `agent-client`, `drizzle.config.ts`
+- Test files use `*.test.ts` suffix: `credentials.test.ts`, `providers.test.ts`
+- Route files named after the resource they serve: `users.ts`, `health.ts`, `webhooks.ts`
+- Entry point is always `src/index.ts`
+- Environment config module always `src/env.ts`
 
 **Functions:**
-- camelCase for functions: `createServer`, `loadVaultEnv`, `checkGatewayHealth`
-- Factory functions prefixed with `create`: `createEnvSchema`, `createTestApp`, `createSimpleMockDb`
-- Loader functions prefixed with `load`: `loadEnv`, `loadVaultEnv`, `loadConfig`
-- Boolean-returning functions prefixed with `check` or use predicates on `result.ok`
+- `camelCase` for all functions: `loadVaultEnv()`, `createMockDb()`, `buildApp()`
+- Named exports for route modules, not default exports: `export async function userRoutes(...)`
+- Env loader functions named `load[Service]Env()` per package: `loadApiEnv()`, `loadVaultEnv()`
+- Helper constructors named `create[Thing]()`: `createMockDb()`, `createTestApp()`
+- Factory/builder test helpers named `build[Thing]()`: `buildApp()`
 
 **Variables:**
-- camelCase throughout: `masterKey`, `encryptedValue`, `gatewayUrl`
-- Constants in SCREAMING_SNAKE_CASE only at module level for true constants: `ALGORITHM`, `IV_LENGTH`, `TAG_LENGTH`
+- `camelCase` for all variables and parameters
+- Destructure immediately when extracting from objects: `const { userId, name } = c.req.param();`
+- Typed `const` used for constants: `const ALGORITHM = 'aes-256-gcm';`
 
 **Types and Interfaces:**
-- PascalCase for interfaces and types: `ServerSpec`, `GatewayConfig`, `CloudProvider`, `Result`
-- Interface preferred over `type` for object shapes: `interface ServerInfo`, `interface CloudProvider`
-- `type` used for union/discriminated unions: `type Result<T> = ...`
-- Provider-local response types declared inline with `type` inside method bodies: `type HetznerCreateResponse = { ... }`
+- `PascalCase` for all interfaces and types: `AuthUser`, `GatewayConfig`, `ServerSpec`
+- Interface names describe the shape (not `I`-prefixed): `CloudProvider`, `GatewayClient`
+- Route options interfaces named `[Route]RouteOptions`: `UserRouteOptions`, `WebhookRouteOptions`
+- Hono env type named `Env` with `Variables` key for context injection
+- Exported type alias for inferred Zod schema: `export type Env = z.infer<typeof envSchema>;`
 
 **Error Codes:**
-- SCREAMING_SNAKE_CASE strings: `'CREDENTIAL_NOT_FOUND'`, `'PROVIDER_ERROR'`, `'GATEWAY_UNREACHABLE'`, `'AUTH_FAILED'`, `'DECRYPTION_FAILED'`
+- `SCREAMING_SNAKE_CASE` strings for all error codes: `'AUTH_UNAUTHENTICATED'`, `'CREDENTIAL_NOT_FOUND'`, `'GATEWAY_ERROR'`, `'PROVIDER_UNREACHABLE'`
+- Codes are namespaced by domain: `AUTH_*`, `GATEWAY_*`, `PROVIDER_*`, `WEBHOOK_*`, `CREDENTIAL_*`
 
 ## Code Style
 
-**Formatting:**
-- Tool: Biome 2.x (`biome.json`)
-- Indent: 2 spaces
-- Quotes: single quotes for JavaScript/TypeScript
-- Semicolons: always required
-- Import organizing: enabled (Biome assist)
+**Formatting (Biome 2.4.3):**
+- Config: `/Users/iavi/Projects/Shikigami/biome.json`
+- 2-space indent (`indentStyle: "space"`, `indentWidth: 2`)
+- Single quotes for strings (`quoteStyle: "single"`)
+- Semicolons always (`semicolons: "always"`)
+- Import organizing enabled (`organizeImports: "on"`)
 
 **Linting:**
-- Biome recommended ruleset, no custom overrides
+- Biome recommended rules (`"recommended": true`)
+- No ESLint — Biome is the sole linter and formatter
 - Run: `bun run lint` / `bun run lint:fix`
 
 **TypeScript:**
-- Strict mode enabled globally (`tsconfig.json`)
-- `target: ESNext`, `module: ESNext`, `moduleResolution: Bundler`
-- `isolatedModules: true` — no const enums or namespace merging
-- `declaration: true`, `declarationMap: true` — all packages emit types
-- No `any` in production code — cast through specific unknown paths: `(e as Error).message`
+- Config: `/Users/iavi/Projects/Shikigami/tsconfig.json`
+- `strict: true` enforced globally
+- `ESNext` target and module format
+- `isolatedModules: true`
+- No `any` casting except for intentional framework adapter bridging (e.g., `as never` when passing mock DB to typed Fastify plugin)
 
 ## Import Organization
 
-**Order (enforced by Biome):**
+**Order (managed by Biome `organizeImports`):**
 1. Node built-ins: `import { randomBytes } from 'node:crypto';`
-2. External packages: `import { Hono } from 'hono';`, `import pino from 'pino';`
-3. Internal workspace packages: `import { ok, err } from '@shikigami/types';`
-4. Local relative imports: `import { credentialRoutes } from './routes/credentials.js';`
+2. External packages: `import Fastify from 'fastify';`
+3. Workspace packages: `import { err, ok } from '@shikigami/types';`
+4. Local relative: `import { credentialRoutes } from '../routes/credentials.js';`
 
-**Extensions:**
-- Always include `.js` extension on relative imports (ESM-compatible): `from './env.js'`, `from '../crypto/aes-gcm.js'`
+**Path Aliases (tsconfig paths):**
+- `@shikigami/types` → `shared/types/src`
+- `@shikigami/config` → `shared/config/src`
+- `@shikigami/auth` → `shared/auth/src`
+- `@shikigami/auth/nextjs` → `shared/auth/src/nextjs`
+- `@shikigami/auth/fastify` → `shared/auth/src/fastify`
 
-**Path Aliases:**
-- `@shikigami/types` → `./shared/types/src` (root tsconfig paths)
-- `@shikigami/config` → `./shared/config/src` (root tsconfig paths)
+**File Extensions:**
+- All relative imports use `.js` extension (ESM-compatible): `import { users } from '../db/schema.js';`
+- This is required even though files are `.ts` — Bun/ESM resolution rule
 
 **Type-only imports:**
-- Use `import type` for interface/type imports that are not used at runtime:
-  ```typescript
-  import type { CloudProvider } from '../providers/interface.js';
-  import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-  ```
+- Use `import type` for type-only imports: `import type { FastifyInstance } from 'fastify';`
 
 ## Error Handling
 
-**The Result Pattern — mandatory everywhere:**
-All public functions return `Result<T>` from `@shikigami/types`. Never throw for expected errors.
+**The Result Pattern (mandatory):**
+All business logic functions return `Result<T>` from `@shikigami/types`. Never throw for expected errors.
 
 ```typescript
-// Correct — function returns Result<T>
+// Pattern in src: return Result<T>, never throw
 export function encrypt(plaintext: string, key: Buffer): Result<string> {
   try {
-    // ...
+    // ... crypto operations
     return ok(combined.toString('base64'));
   } catch (e) {
     return err('ENCRYPTION_FAILED', (e as Error).message);
   }
 }
 
-// Correct — caller checks result before using data
+// Callers check .ok before using .data
 const result = await provider.createServer(spec);
 if (!result.ok) {
   return c.json(errorResponse(result.error.code, result.error.message), 500);
@@ -95,58 +101,61 @@ if (!result.ok) {
 return c.json(successResponse(result.data), 202);
 ```
 
-**Propagating errors:**
-When a function calls another Result-returning function, propagate on failure using early return:
+**Exception handling boundary:**
+- Third-party calls (Clerk webhook verification, JSON parsing) use `try/catch` at the route handler level
+- Caught exceptions are converted to error HTTP responses with `errorResponse()`
+- Never propagate exceptions through business logic layers
+
+**HTTP error responses:**
+All HTTP error responses use `errorResponse(code, message)` from `@shikigami/types`:
 ```typescript
-if (!result.ok) {
-  return result; // propagate unchanged
-}
-// use result.data safely here
+return reply.status(401).send(errorResponse('AUTH_UNAUTHENTICATED', 'Not authenticated'));
 ```
 
-**When to throw:**
-Only for truly unexpected runtime failures — e.g., startup configuration validation in `index.ts`:
+**Success responses:**
+All HTTP success responses use `successResponse(data)` from `@shikigami/types`:
 ```typescript
-if (!/^[0-9a-fA-F]{64}$/.test(env.VAULT_MASTER_KEY)) {
-  throw new Error('VAULT_MASTER_KEY must be exactly 64 hex characters...');
-}
+return reply.send(successResponse(existing[0]));
 ```
 
-**HTTP response envelope:**
-All HTTP responses use the unified envelope. Use helpers from `@shikigami/types`:
-```typescript
-import { errorResponse, successResponse } from '@shikigami/types';
-
-return c.json(successResponse(result.data), 202);
-return c.json(errorResponse('AUTH_FAILED', 'Missing Authorization header'), 401);
-```
-
-Inline envelope objects are acceptable in auth middleware (vault/src/index.ts does this directly), but prefer helpers in route handlers.
+**Exception for config validation:**
+Environment validation (`loadEnv()`) throws on startup — fail fast is intentional for missing config.
 
 ## Logging
 
-**Framework:** pino (structured JSON)
+**Framework:** pino (`pino` package, structured JSON)
 
-**Initialization pattern** (once per service, in `index.ts`):
+**Setup pattern (each tool/service):**
 ```typescript
 const logger = pino({
   level: env.LOG_LEVEL,
-  name: 'vault', // or 'provisioner', etc.
+  name: 'vault',   // service name for log filtering
 });
 ```
 
-**Usage:**
-- `logger.info(...)` for startup, shutdown, key events
-- `logger.info({ provider: provider.name }, 'Initialized cloud provider')` — structured fields first, message second
-- `logger.error({ err: error }, 'Unhandled error')` — use `err` key for error objects
-- Never use `console.log` in any production code — none detected in codebase
+**Fastify:** Pass pino logger directly to Fastify constructor: `Fastify({ logger })`
+
+**Fastify route logging:** Use `fastify.log` not `logger` in route handlers:
+```typescript
+fastify.log.info({ clerkId }, 'User created via webhook');
+fastify.log.warn({ error: e.message }, 'Webhook verification failed');
+fastify.log.debug({ eventType }, 'Unhandled webhook event type');
+```
+
+**Hono/tool logging:** Use standalone pino logger — pass to middleware or inject via context.
+
+**Rules:**
+- Never use `console.log` in any production code
+- Log at appropriate levels: `info` for state changes, `warn` for handled failures, `debug` for verbose tracing
+- Always log structured objects as first arg: `logger.info({ clerkId }, 'message')`
+- Never log plaintext secrets or credential values
 
 ## Comments
 
-**When to comment:**
-- JSDoc on all exported functions and interfaces (public API surface)
-- Inline comments explaining non-obvious logic or security reasoning
-- Short inline comments for middleware behavior: `// Skip auth for health endpoint`
+**When to Comment:**
+- JSDoc on all exported interfaces, types, and functions
+- Inline comments for non-obvious business logic: race condition handling, security decisions
+- Avoid comments that just restate what the code does
 
 **JSDoc style:**
 ```typescript
@@ -158,64 +167,64 @@ const logger = pino({
 export function encrypt(plaintext: string, key: Buffer): Result<string>
 ```
 
-**Multi-line JSDoc with `@example`** used in shared packages like `@shikigami/config`:
+**Inline annotation pattern:**
 ```typescript
-/**
- * @example
- * ```ts
- * const schema = createEnvSchema(z.object({ PORT: z.coerce.number() }));
- * const env = loadEnv(schema); // throws if missing
- * ```
- */
+// On-demand user creation: webhook hasn't arrived yet (race condition)
+// Insert a minimal record -- the webhook will upsert with full data when it arrives
 ```
 
 ## Function Design
 
-**Size:** Small and single-purpose. Provider methods are the longest (~30-50 lines). Route handlers stay thin — validate input, call provider/service, return response.
+**Size:** Functions are kept short and focused on a single concern. Route handlers are typically 20-40 lines.
 
-**Parameters:** Prefer named objects for complex data; primitive IDs passed directly:
-- `createServer(spec: ServerSpec): Promise<Result<ProvisionJob>>`
-- `encrypt(plaintext: string, key: Buffer): Result<string>`
+**Parameters:** Use typed parameter interfaces for route options passed to Fastify plugins:
+```typescript
+interface UserRouteOptions {
+  db: PostgresJsDatabase<typeof schema>;
+}
+export async function userRoutes(fastify: FastifyInstance, opts: UserRouteOptions)
+```
 
-**Return Values:** All async functions return `Promise<Result<T>>`. Synchronous functions return `Result<T>` or throw (for config validation).
+**Async:** All I/O operations use `async/await`. No raw Promise chains.
 
-**Async patterns:**
-- `async/await` throughout — no raw Promise chains
-- `Promise.all` for parallel operations: health checks run gateway and VPS probes in parallel
-- `AbortController` with `setTimeout` for network timeouts
+**Return types:** Always explicit on exported/public functions, especially those returning `Result<T>`.
 
 ## Module Design
 
 **Exports:**
-- Named exports only, no default exports from library modules
-- Exception: `index.ts` entry points in Hono services export `default { port, fetch }` for Bun compatibility
-- Barrel pattern used only in shared packages (`shared/types/src/index.ts`)
+- Named exports only; no default exports except in Bun server entry files (`export default { port, fetch }`)
+- Route modules export their router/handler function: `export { credentialRoutes }`, `export async function userRoutes`
+- Shared packages re-export from `src/index.ts` barrel
 
-**Dependency injection via Hono context:**
-Services inject dependencies (db, masterKey, provider) into Hono `Variables` context and retrieve with `c.get('key')`:
-```typescript
-type Env = {
-  Variables: {
-    db: PostgresJsDatabase;
-    masterKey: Buffer;
-  };
-};
-const routes = new Hono<Env>();
-```
+**Barrel files:**
+- Workspace packages expose a single `src/index.ts` barrel: `shared/types/src/index.ts`, `shared/config/src/index.ts`
+- Tools do NOT use barrel re-exports — routes are imported directly
 
-**Environment configuration** (each tool has its own `env.ts`):
+**Dependency injection:**
+- Fastify: Pass dependencies (db, env) as plugin options (`opts: RouteOptions`)
+- Hono: Inject dependencies via context middleware (`c.set('db', db)`) then read in handlers (`c.get('db')`)
+
+## Configuration Pattern
+
+**Every tool/service has `src/env.ts`:**
 ```typescript
-// src/env.ts pattern
 const envSchema = createEnvSchema(z.object({
   PORT: z.coerce.number().default(4002),
   DATABASE_URL: z.string(),
+  // ...
 }));
 
+export type Env = z.infer<typeof envSchema>;
 export function loadVaultEnv(env?: Record<string, string | undefined>): Env {
   return loadEnv(envSchema, env);
 }
 ```
 
+- `z.coerce.number()` for numeric env vars (all env vars are strings)
+- `.default()` for optional vars with sensible defaults
+- `z.string()` for required vars (no default — will throw if missing)
+- Always export the inferred `Env` type for use in the service
+
 ---
 
-*Convention analysis: 2026-02-20*
+*Convention analysis: 2026-02-23*

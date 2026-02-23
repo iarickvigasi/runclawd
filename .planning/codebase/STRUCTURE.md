@@ -1,241 +1,249 @@
 # Codebase Structure
 
-**Analysis Date:** 2026-02-20
+**Analysis Date:** 2026-02-23
 
 ## Directory Layout
 
 ```
-shikigami/                          # Monorepo root
-├── shared/                         # Shared packages (no app logic)
-│   ├── types/                      # @shikigami/types — Result<T>, ApiResponse<T>
+shikigami/                          # Bun workspace root
+├── services/
+│   ├── api/                        # Fastify API hub (port 4010)
 │   │   └── src/
-│   │       ├── result.ts           # Result<T> type, ok(), err() helpers
-│   │       ├── envelope.ts         # ApiResponse<T>, successResponse(), errorResponse()
-│   │       ├── index.ts            # Public barrel export
+│   │       ├── index.ts            # Server entry, route registration, shutdown
+│   │       ├── env.ts              # Zod env schema for API service
+│   │       ├── db/
+│   │       │   ├── client.ts       # Drizzle + postgres.js setup
+│   │       │   ├── schema.ts       # users table definition
+│   │       │   └── migrate.ts      # Migration runner script
+│   │       ├── routes/
+│   │       │   ├── health.ts       # GET /health (no auth)
+│   │       │   ├── users.ts        # GET /api/users/me (Clerk-protected)
+│   │       │   └── webhooks.ts     # POST /api/webhooks (signature-verified)
 │   │       └── __tests__/
-│   └── config/                     # @shikigami/config — Zod env loader
+│   │           ├── users.test.ts
+│   │           └── webhooks.test.ts
+│   └── web/                        # Next.js frontend
 │       └── src/
-│           ├── env.ts              # createEnvSchema(), loadEnv()
-│           ├── index.ts            # Public barrel export
+│           ├── middleware.ts        # Clerk session guard, route protection
+│           └── app/                # Next.js App Router
+│               ├── layout.tsx      # Root layout, ClerkProvider wrapper
+│               ├── page.tsx        # Home page (/)
+│               ├── dashboard/
+│               │   └── page.tsx    # Dashboard (/dashboard) — Clerk-protected
+│               ├── sign-in/[[...sign-in]]/  # Clerk sign-in UI
+│               ├── sign-up/[[...sign-up]]/  # Clerk sign-up UI
+│               └── unauthorized/
+│                   └── page.tsx    # Redirect target for unauthenticated users
+├── tools/
+│   ├── provisioner/                # Hono VPS lifecycle tool (port 4001)
+│   │   └── src/
+│   │       ├── index.ts            # Hono entry, provider selection, auth middleware
+│   │       ├── env.ts              # Zod env schema
+│   │       ├── providers/
+│   │       │   ├── interface.ts    # CloudProvider contract (DO NOT change shape)
+│   │       │   ├── hetzner.ts      # Hetzner Cloud API implementation
+│   │       │   └── digitalocean.ts # DigitalOcean API implementation
+│   │       ├── routes/
+│   │       │   ├── health.ts       # GET /health
+│   │       │   └── servers.ts      # All server/snapshot/job routes
+│   │       └── __tests__/
+│   │           └── providers.test.ts
+│   ├── vault/                      # Hono credential encryption tool (port 4002)
+│   │   └── src/
+│   │       ├── index.ts            # Hono entry, master key validation, auth middleware
+│   │       ├── env.ts              # Zod env schema
+│   │       ├── crypto/
+│   │       │   └── aes-gcm.ts      # encrypt/decrypt (AES-256-GCM)
+│   │       ├── db/
+│   │       │   ├── schema.ts       # credentials table definition
+│   │       │   └── migrate.ts      # Migration runner
+│   │       ├── routes/
+│   │       │   ├── health.ts       # GET /health
+│   │       │   └── credentials.ts  # PUT/GET/DELETE /credentials/:userId/:name
+│   │       └── __tests__/
+│   └── agent-client/               # Hono OpenClaw Gateway proxy (port 4003)
+│       └── src/
+│           ├── index.ts            # Hono entry, version pin enforcement
+│           ├── env.ts              # Zod env schema
+│           ├── openclaw/
+│           │   ├── interface.ts    # GatewayClient contract (DO NOT change shape)
+│           │   ├── client.ts       # OpenClawClient HTTP implementation
+│           │   └── health.ts       # Combined VPS + Gateway health check
+│           ├── routes/
+│           │   ├── health.ts       # GET /health (includes pinned version)
+│           │   └── chat.ts         # POST /chat, POST /tools/invoke, GET /agents/:userId/health
 │           └── __tests__/
-├── tools/                          # Single-purpose backend services (Hono)
-│   ├── provisioner/                # @shikigami/provisioner — VPS lifecycle (port 4001)
-│   │   ├── src/
-│   │   │   ├── index.ts            # Hono app entry point, server startup
-│   │   │   ├── env.ts              # Zod env schema + loadConfig()
-│   │   │   ├── providers/
-│   │   │   │   ├── interface.ts    # CloudProvider contract (stable API)
-│   │   │   │   ├── hetzner.ts      # Hetzner Cloud implementation
-│   │   │   │   └── digitalocean.ts # DigitalOcean implementation
-│   │   │   ├── routes/
-│   │   │   │   ├── health.ts       # GET /health
-│   │   │   │   └── servers.ts      # POST/GET/DELETE /servers, /jobs, /snapshots
-│   │   │   └── __tests__/
-│   │   │       └── providers.test.ts
-│   │   ├── Dockerfile
-│   │   ├── openapi.yaml
-│   │   ├── package.json
-│   │   ├── tsconfig.json
-│   │   ├── README.md
-│   │   └── CLAUDE.md               # Tool-specific agent guardrails
-│   ├── vault/                      # @shikigami/vault — encrypted credential store (port 4002)
-│   │   ├── src/
-│   │   │   ├── index.ts            # Hono app entry point, DB init, server startup
-│   │   │   ├── env.ts              # Zod env schema + loadVaultEnv()
-│   │   │   ├── crypto/
-│   │   │   │   └── aes-gcm.ts      # encrypt() / decrypt() using AES-256-GCM
-│   │   │   ├── db/
-│   │   │   │   ├── schema.ts       # Drizzle credentials table definition
-│   │   │   │   └── migrate.ts      # runMigrations() — run before service start
-│   │   │   ├── routes/
-│   │   │   │   ├── health.ts       # GET /health
-│   │   │   │   └── credentials.ts  # PUT/GET/DELETE /credentials/:userId/:name
-│   │   │   └── __tests__/
-│   │   │       ├── crypto.test.ts
-│   │   │       └── credentials.test.ts
-│   │   ├── Dockerfile
-│   │   ├── openapi.yaml
-│   │   ├── package.json
-│   │   ├── tsconfig.json
-│   │   ├── README.md
-│   │   └── CLAUDE.md
-│   └── agent-client/               # @shikigami/agent-client — OpenClaw gateway proxy (port 4003)
-│       ├── src/
-│       │   ├── index.ts            # Hono app entry point, client setup, server startup
-│       │   ├── env.ts              # Zod env schema + loadConfig()
-│       │   ├── openclaw/
-│       │   │   ├── interface.ts    # GatewayClient contract + shared types
-│       │   │   ├── client.ts       # OpenClawClient implementation
-│       │   │   └── health.ts       # checkGatewayHealth(), checkVpsHealth(), checkCombinedHealth()
-│       │   ├── routes/
-│       │   │   ├── health.ts       # GET /health
-│       │   │   └── chat.ts         # POST /chat, POST /tools/invoke, GET /agents/:userId/health
-│       │   └── __tests__/
-│       │       ├── client.test.ts
-│       │       └── health.test.ts
-│       ├── Dockerfile
-│       ├── openapi.yaml
-│       ├── package.json
-│       ├── tsconfig.json
-│       ├── README.md
-│       └── CLAUDE.md
-├── services/                       # (planned) Deployable user-facing services
-│   ├── api/                        # Fastify hub — orchestrates tool calls
-│   └── web/                        # Next.js web client
+├── shared/
+│   ├── types/                      # @shikigami/types
+│   │   └── src/
+│   │       ├── index.ts            # Re-exports everything
+│   │       ├── result.ts           # Result<T>, ok(), err()
+│   │       └── envelope.ts         # ApiResponse<T>, successResponse(), errorResponse()
+│   ├── config/                     # @shikigami/config
+│   │   └── src/
+│   │       ├── index.ts
+│   │       └── env.ts              # createEnvSchema(), loadEnv()
+│   └── auth/                       # @shikigami/auth
+│       └── src/
+│           ├── index.ts
+│           ├── fastify.ts          # Clerk re-exports for Fastify
+│           ├── nextjs.ts           # Clerk re-exports for Next.js
+│           └── types.ts            # AuthUser, AuthSession interfaces
 ├── docs/
-│   └── adr/                        # Architecture Decision Records (currently empty)
-├── .planning/                      # GSD planning artifacts (not committed source)
-│   ├── codebase/                   # Codebase map documents
-│   ├── phases/                     # Phase implementation plans
-│   └── research/                   # Research notes
-├── package.json                    # Workspace root — scripts, dev dependencies
-├── tsconfig.json                   # Root TypeScript config with path aliases
-├── biome.json                      # Linting and formatting config
-├── vitest.config.ts                # Test runner config
-├── bun.lock                        # Lockfile (committed)
-├── CLAUDE.md                       # Global agent conventions
-└── README.md                       # Project overview and architecture diagram
+│   └── adr/                        # Architecture Decision Records (empty placeholder)
+├── package.json                    # Bun workspace root, dev tooling scripts
+├── tsconfig.json                   # Root TypeScript config with @shikigami/* path aliases
+├── biome.json                      # Biome linting/formatting config
+├── vitest.config.ts                # Vitest root config
+├── bun.lock                        # Bun lockfile
+└── CLAUDE.md                       # Global conventions for Claude agents
 ```
 
 ## Directory Purposes
 
-**`shared/types/` (`@shikigami/types`):**
-- Purpose: Cross-cutting type primitives and helper functions used by every package
-- Contains: `Result<T>`, `ok()`, `err()`, `ApiResponse<T>`, `successResponse()`, `errorResponse()`
-- Key files: `shared/types/src/result.ts`, `shared/types/src/envelope.ts`, `shared/types/src/index.ts`
+**`services/api/src/`:**
+- Purpose: The API hub — the only service that calls tools, handles Clerk JWT auth, owns the users table
+- Contains: Fastify route handlers, Drizzle DB client + schema, Zod env config
+- Key files: `services/api/src/index.ts`, `services/api/src/routes/`, `services/api/src/db/`
 
-**`shared/config/` (`@shikigami/config`):**
-- Purpose: Typed environment variable loading with Zod validation
-- Contains: `createEnvSchema()`, `loadEnv()` — fails fast if required vars are missing
-- Key files: `shared/config/src/env.ts`, `shared/config/src/index.ts`
+**`services/web/src/`:**
+- Purpose: Next.js App Router frontend with Clerk session auth
+- Contains: App Router pages, global layout, Next.js middleware for route protection
+- Key files: `services/web/src/middleware.ts`, `services/web/src/app/layout.tsx`
 
-**`tools/provisioner/` (`@shikigami/provisioner`):**
-- Purpose: VPS lifecycle management — create, delete, rebuild, snapshot servers on Hetzner/DigitalOcean
-- Contains: CloudProvider abstraction, Hetzner and DigitalOcean implementations, REST routes
-- Key files: `tools/provisioner/src/providers/interface.ts`, `tools/provisioner/src/routes/servers.ts`
+**`tools/provisioner/src/`:**
+- Purpose: Stateless VPS lifecycle management — create, delete, rebuild, snapshot, poll jobs
+- Contains: Hono routes, abstract CloudProvider interface, Hetzner + DigitalOcean implementations
+- Key files: `tools/provisioner/src/providers/interface.ts` (contract), `tools/provisioner/src/routes/servers.ts`
 
-**`tools/vault/` (`@shikigami/vault`):**
-- Purpose: AES-256-GCM encrypted credential storage in PostgreSQL
-- Contains: Crypto primitives, Drizzle ORM schema, credential CRUD routes
-- Key files: `tools/vault/src/crypto/aes-gcm.ts`, `tools/vault/src/db/schema.ts`, `tools/vault/src/routes/credentials.ts`
+**`tools/vault/src/`:**
+- Purpose: AES-256-GCM credential encryption with PostgreSQL persistence
+- Contains: Hono routes, AES-GCM crypto module, Drizzle schema for credentials
+- Key files: `tools/vault/src/crypto/aes-gcm.ts`, `tools/vault/src/routes/credentials.ts`
 
-**`tools/agent-client/` (`@shikigami/agent-client`):**
-- Purpose: Proxy and abstraction layer for OpenClaw Gateway HTTP API on user VPS instances
-- Contains: GatewayClient interface, OpenClawClient implementation, combined health checks
-- Key files: `tools/agent-client/src/openclaw/interface.ts`, `tools/agent-client/src/openclaw/client.ts`, `tools/agent-client/src/openclaw/health.ts`
+**`tools/agent-client/src/`:**
+- Purpose: Stateless proxy to per-user OpenClaw Gateways; enforces pinned image version
+- Contains: Hono routes, GatewayClient interface + OpenClawClient implementation, health checker
+- Key files: `tools/agent-client/src/openclaw/interface.ts` (contract), `tools/agent-client/src/openclaw/client.ts`
 
-**`services/` (planned):**
-- Purpose: Will contain the Fastify API hub (`services/api/`) and Next.js web client (`services/web/`)
-- Currently: Directory referenced in workspace config but not yet on disk
+**`shared/types/src/`:**
+- Purpose: Core type primitives shared across all services and tools
+- Key exports: `Result<T>`, `ok()`, `err()`, `ApiResponse<T>`, `successResponse()`, `errorResponse()`
+
+**`shared/config/src/`:**
+- Purpose: Typed, fail-fast environment variable loading
+- Key exports: `createEnvSchema()`, `loadEnv()`
+
+**`shared/auth/src/`:**
+- Purpose: Thin re-export wrappers for Clerk SDKs, enabling consistent import paths
+- Import paths: `@shikigami/auth/fastify` for Fastify, `@shikigami/auth/nextjs` for Next.js
 
 ## Key File Locations
 
-**Entry Points:**
-- `tools/provisioner/src/index.ts`: Provisioner HTTP server startup
-- `tools/vault/src/index.ts`: Vault HTTP server startup
-- `tools/agent-client/src/index.ts`: Agent-client HTTP server startup
+**Entry Points (per service/tool):**
+- `services/api/src/index.ts` — Fastify server startup
+- `services/web/src/app/layout.tsx` — Next.js root layout
+- `services/web/src/middleware.ts` — Next.js request middleware
+- `tools/provisioner/src/index.ts` — Provisioner Hono server startup
+- `tools/vault/src/index.ts` — Vault Hono server startup
+- `tools/agent-client/src/index.ts` — Agent-client Hono server startup
 
-**Stable Contracts (do not change signatures):**
-- `tools/provisioner/src/providers/interface.ts`: `CloudProvider` interface — breaking change if modified
-- `tools/agent-client/src/openclaw/interface.ts`: `GatewayClient` interface + `ChatMessage`, `GatewayHealth`, `VpsHealth` types
+**Configuration (per service/tool):**
+- `services/api/src/env.ts` — API service env schema (PORT 4010, DATABASE_URL, CLERK_*, INTERNAL_AUTH_SECRET)
+- `tools/provisioner/src/env.ts` — Provisioner env schema (PORT 4001, HETZNER_API_TOKEN, AUTH_SECRET)
+- `tools/vault/src/env.ts` — Vault env schema (PORT 4002, DATABASE_URL, VAULT_MASTER_KEY, INTERNAL_AUTH_SECRET)
+- `tools/agent-client/src/env.ts` — Agent-client env schema (PORT 4003, OPENCLAW_IMAGE_TAG, INTERNAL_AUTH_SECRET)
 
-**Configuration:**
-- `package.json`: Workspace definition, dev scripts
-- `tsconfig.json`: Root TS config with `@shikigami/types` and `@shikigami/config` path aliases
-- `biome.json`: Linting/formatting rules
+**Shared Type Contracts (do not change shapes):**
+- `shared/types/src/result.ts` — Result<T> pattern
+- `shared/types/src/envelope.ts` — HTTP response envelope
+- `tools/provisioner/src/providers/interface.ts` — CloudProvider contract
+- `tools/agent-client/src/openclaw/interface.ts` — GatewayClient contract
 
-**Database:**
-- `tools/vault/src/db/schema.ts`: Drizzle ORM table definitions
-- `tools/vault/src/db/migrate.ts`: Migration runner (run separately before vault starts)
+**Database Schemas:**
+- `services/api/src/db/schema.ts` — `users` table (id, clerkId, email, name, createdAt, updatedAt)
+- `tools/vault/src/db/schema.ts` — `credentials` table (id, userId, name, encryptedValue, createdAt, updatedAt)
 
-**Testing:**
-- `tools/provisioner/src/__tests__/providers.test.ts`: Provider unit tests (mocked fetch)
-- `tools/vault/src/__tests__/crypto.test.ts`: AES-256-GCM round-trip tests
-- `tools/vault/src/__tests__/credentials.test.ts`: Credential route tests (mocked Drizzle)
-- `tools/agent-client/src/__tests__/client.test.ts`: OpenClawClient tests (mocked fetch)
-- `tools/agent-client/src/__tests__/health.test.ts`: Health check tests (mocked fetch)
-
-**OpenAPI Specs:**
-- `tools/provisioner/openapi.yaml`: REST API contract for provisioner
-- `tools/vault/openapi.yaml`: REST API contract for vault
-- `tools/agent-client/openapi.yaml`: REST API contract for agent-client
+**Tests:**
+- `services/api/src/__tests__/users.test.ts`
+- `services/api/src/__tests__/webhooks.test.ts`
+- `tools/provisioner/src/__tests__/providers.test.ts`
+- `tools/vault/src/__tests__/` (directory present)
+- `tools/agent-client/src/__tests__/` (directory present)
 
 ## Naming Conventions
 
 **Files:**
-- `index.ts`: Entry point / barrel export for every package
-- `env.ts`: Zod env schema and loader — one per tool/service
-- `interface.ts`: TypeScript interface contract — used for provider/client abstractions
-- `*.test.ts`: Test files — co-located in `src/__tests__/`
-- `schema.ts`: Database schema (Drizzle) — one per tool with a DB
-- `migrate.ts`: Migration runner — separate from main entry
+- TypeScript source: `camelCase.ts` (e.g., `aes-gcm.ts`, `client.ts`, `schema.ts`)
+- Test files: `*.test.ts` co-located under `src/__tests__/`
+- Entry point: always `index.ts`
+- Config: always `env.ts` within each package's `src/`
 
 **Directories:**
-- `providers/`: Cloud provider implementations behind a shared interface
-- `routes/`: Hono route handlers — one file per domain area
-- `openclaw/`: OpenClaw-specific client code (in agent-client)
-- `crypto/`: Cryptographic primitives (in vault)
-- `db/`: Database schema and migration tooling (in vault)
-- `__tests__/`: Test files, always inside `src/`
+- Route handlers go in `src/routes/`
+- Provider/client abstractions go in a named subdirectory: `src/providers/` or `src/openclaw/`
+- Database code (schema, migrations) goes in `src/db/`
+- Crypto utilities go in `src/crypto/`
+- Tests go in `src/__tests__/`
 
 **Packages:**
-- Workspace packages use scoped names: `@shikigami/types`, `@shikigami/config`, `@shikigami/provisioner`, `@shikigami/vault`, `@shikigami/agent-client`
+- Workspace packages named `@shikigami/<name>` (e.g., `@shikigami/types`, `@shikigami/api`)
+- Tool packages: lowercase, hyphenated (e.g., `agent-client`, `provisioner`)
 
 ## Where to Add New Code
 
-**New Tool (e.g., `tools/dns-manager/`):**
-- Create `tools/dns-manager/src/index.ts` — Hono server entry, follows same pattern as `tools/provisioner/src/index.ts`
-- Create `tools/dns-manager/src/env.ts` — Zod env schema using `createEnvSchema()`/`loadEnv()`
-- Create `tools/dns-manager/src/routes/health.ts` — unauthenticated `/health` endpoint
-- Create `tools/dns-manager/src/routes/<domain>.ts` — route handlers
-- Create `tools/dns-manager/Dockerfile` — using `oven/bun:1.3.9` (never `:latest`), expose new port
-- Create `tools/dns-manager/openapi.yaml` — API contract
-- Create `tools/dns-manager/package.json` — with `@shikigami/types` and `@shikigami/config` as dependencies
-- Tests: `tools/dns-manager/src/__tests__/*.test.ts`
+**New API Route (in API service):**
+- Route handler: `services/api/src/routes/<domain>.ts`
+- Register in: `services/api/src/index.ts` — add to either the public scope, webhook scope, or `protectedScope`
+- Tests: `services/api/src/__tests__/<domain>.test.ts`
 
-**New Route in Existing Tool:**
-- Add handler to the relevant `routes/` file, or create a new `routes/<domain>.ts`
-- Mount it in `src/index.ts` with `app.route('/', newRoute)`
-- Route handlers get dependencies from Hono context (`c.get('provider')`) or closure injection
-- Always return `successResponse(data)` or `errorResponse(code, message)`
+**New Tool (new microservice):**
+- Create directory: `tools/<tool-name>/`
+- Required files: `src/index.ts`, `src/env.ts`, `package.json`
+- Entry pattern: Hono app with bearer auth middleware, `/health` route with no auth
+- Must have its own Dockerfile
+- Should expose an OpenAPI spec
 
-**New Provider Implementation (provisioner):**
-- Implement `CloudProvider` interface from `tools/provisioner/src/providers/interface.ts`
-- Add a new `tools/provisioner/src/providers/<name>.ts`
-- Add a case to `createProvider()` in `tools/provisioner/src/index.ts`
-- Add the new `DEFAULT_PROVIDER` enum value to `tools/provisioner/src/env.ts`
+**New Provider (cloud provider in provisioner):**
+- Implement: `tools/provisioner/src/providers/<provider-name>.ts` implementing `CloudProvider` from `interface.ts`
+- Register in: `tools/provisioner/src/index.ts` `createProvider()` switch statement
+- All methods must return `Result<T>` — never throw
+
+**New Next.js Page:**
+- File: `services/web/src/app/<route>/page.tsx`
+- If protected: middleware auto-guards based on `isPublicRoute` matcher in `services/web/src/middleware.ts`
+- Public routes must be added to the `isPublicRoute` matcher
 
 **New Shared Type:**
-- Add to `shared/types/src/` — create a new file or add to `envelope.ts`/`result.ts`
-- Export from `shared/types/src/index.ts`
+- Add to: `shared/types/src/` (new file or extend existing)
+- Export from: `shared/types/src/index.ts`
 
-**New Shared Config Helper:**
-- Add to `shared/config/src/env.ts`
-- Export from `shared/config/src/index.ts`
-
-**API Service (when building `services/api/`):**
-- Use Fastify (not Hono — see CLAUDE.md)
-- This is the hub: it calls tools via HTTP with `Authorization: Bearer <INTERNAL_AUTH_SECRET>`
-- Never have tools call the API service or each other
-- Env vars for tool URLs follow pattern: `PROVISIONER_URL`, `VAULT_URL`, `AGENT_CLIENT_URL`
+**New Environment Variable:**
+- Add to the relevant `src/env.ts` Zod schema in the service/tool that needs it
+- Use `z.string()` for secrets, `z.coerce.number()` for ports, `.default(value)` for optional vars
 
 ## Special Directories
 
 **`.planning/`:**
-- Purpose: GSD planning artifacts — codebase maps, phase plans, research notes
-- Generated: No (hand-written and AI-generated planning docs)
-- Committed: Check `.gitignore` — typically not committed
-
-**`node_modules/`:**
-- Purpose: Bun workspace dependencies (root and per-package)
-- Generated: Yes — via `bun install`
-- Committed: No
+- Purpose: Project planning documents, codebase maps, phase plans
+- Generated: No (human/agent authored)
+- Committed: Yes (except bak files)
 
 **`docs/adr/`:**
-- Purpose: Architecture Decision Records — documents key technical choices
+- Purpose: Architecture Decision Records — currently empty placeholder
 - Generated: No
-- Committed: Yes (currently empty, `.gitkeep` placeholder)
+- Committed: Yes
+
+**`node_modules/`:**
+- Purpose: Bun workspace dependencies (root + per-package)
+- Generated: Yes (`bun install`)
+- Committed: No
+
+**`shared/*/tsconfig.tsbuildinfo`:**
+- Purpose: TypeScript incremental build cache
+- Generated: Yes
+- Committed: No (listed in git status as untracked)
 
 ---
 
-*Structure analysis: 2026-02-20*
+*Structure analysis: 2026-02-23*
