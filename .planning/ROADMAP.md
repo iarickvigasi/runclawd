@@ -33,12 +33,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Each VPS in the pool boots from the golden snapshot with strict firewall rules (only HTTPS and authenticated management channels open), single-tenant isolation, and no platform secrets present on the VPS
   4. The central platform can reach any VPS in the pool for health checks, configuration pushes, and lifecycle management through an encrypted channel
   5. Pool management supports at least two VPS providers (Hetzner primary + one fallback) for capacity and resilience
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [ ] 01-01-PLAN.md — Phone-home daemon and shared WebSocket protocol types
+- [ ] 01-02-PLAN.md — API WebSocket handler, VPS pool DB schema, and pool manager
+- [ ] 01-03-PLAN.md — Packer golden snapshot templates and provisioning scripts
 
 ### Phase 2: Naming Ceremony and VPS Assignment
 **Goal**: A user can name their Shikigami, create an account, and be routed to a live subdomain backed by their own VPS -- the "magical moment" from signup to sovereign agent
@@ -154,7 +154,7 @@ Note: Phase 7 (Landing Page) can be developed in parallel with Phases 4-6.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Golden Snapshot and VPS Pool | 0/3 | Not started | - |
+| 1. Golden Snapshot and VPS Pool | 0/3 | Planned | - |
 | 2. Naming Ceremony and VPS Assignment | 0/2 | Not started | - |
 | 3. Starter Web App and Agent Core | 0/3 | Not started | - |
 | 4. Conversational Onboarding | 0/1 | Not started | - |
