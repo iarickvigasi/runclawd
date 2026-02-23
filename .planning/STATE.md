@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 1 of 8 (Golden Snapshot and VPS Pool)
-Plan: 0 of 3 in current phase
-Status: Ready to plan
-Last activity: 2026-02-23 -- Roadmap created (8 phases, 35 requirements mapped)
+Plan: 1 of 3 in current phase
+Status: Executing
+Last activity: 2026-02-23 -- Completed 01-01 (phone-home daemon)
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██░░░░░░░░] 4%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0
-- Average duration: -
-- Total execution time: 0 hours
+- Total plans completed: 1
+- Average duration: 5 min
+- Total execution time: 0.08 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 1 | 1/3 | 5 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: -
-- Trend: -
+- Last 5 plans: 01-01 (5 min)
+- Trend: Starting
 
 *Updated after each plan completion*
 
@@ -46,6 +46,10 @@ Recent decisions affecting current work:
 - [Roadmap]: ONBD-07/ONBD-08 placed in Composio/Telegram phases (not onboarding phase) so the offer coincides with the capability
 - [Roadmap]: Landing page (Phase 7) can be parallelized with Phases 4-6 since it has no VPS dependency
 - [Roadmap]: Phase 1 is the heaviest phase (8 requirements) -- golden snapshot integrates 6+ technologies
+- [01-01]: Used ws library over native WebSocket for ping/pong control on VPS daemon
+- [01-01]: Daemon uses dotenv+zod directly instead of @shikigami/config (NodeNext module resolution)
+- [01-01]: Ask endpoint binds to 127.0.0.1 only for security
+- [01-01]: Daemon tsconfig targets ES2022/NodeNext (Node.js on VPS, not Bun)
 
 ### Pending Todos
 
@@ -60,5 +64,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Phase 1 context gathered, ready to plan
-Resume file: .planning/phases/01-golden-snapshot-and-vps-pool/01-CONTEXT.md
+Stopped at: Completed 01-01-PLAN.md (phone-home daemon)
+Resume file: .planning/phases/01-golden-snapshot-and-vps-pool/01-01-SUMMARY.md

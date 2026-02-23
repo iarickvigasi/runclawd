@@ -13,8 +13,8 @@ Requirements for beta launch. Each maps to roadmap phases.
 - [ ] **INFRA-02**: VPS pool supports multiple providers (Hetzner primary + at least one fallback) for capacity and resilience
 - [ ] **INFRA-03**: Each pre-warmed VPS boots from a golden snapshot with OpenClaw (Node.js 22+), Caddy, starter web app, and security hardening pre-installed
 - [ ] **INFRA-04**: User's named subdomain (`name.domain.tld`) routes to their assigned VPS via automated DNS record creation (Cloudflare API)
-- [ ] **INFRA-05**: Central platform can reach user VPSes for health checks, updates, and management (networking approach TBD — Tailscale, agent-phones-home, or direct API)
-- [ ] **INFRA-06**: Golden snapshot includes systemd services for OpenClaw and web app with auto-restart, cgroup memory limits, and LLM cost safeguards in OpenClaw config
+- [x] **INFRA-05**: Central platform can reach user VPSes for health checks, updates, and management (networking approach TBD — Tailscale, agent-phones-home, or direct API)
+- [x] **INFRA-06**: Golden snapshot includes systemd services for OpenClaw and web app with auto-restart, cgroup memory limits, and LLM cost safeguards in OpenClaw config
 
 ### Landing & Content
 
@@ -60,7 +60,7 @@ Requirements for beta launch. Each maps to roadmap phases.
 
 ### Security
 
-- [ ] **SECR-01**: Each VPS is single-tenant — only the user who created the agent has access
+- [x] **SECR-01**: Each VPS is single-tenant — only the user who created the agent has access
 - [ ] **SECR-02**: Platform secrets (Hetzner API keys, Clerk keys) are never exposed to user VPS environments
 - [ ] **SECR-03**: User API keys and OAuth tokens are encrypted at rest on the VPS (AES-256-GCM)
 - [ ] **SECR-04**: VPS runs with strict firewall rules — inbound access limited to authenticated channels only
@@ -113,8 +113,8 @@ Deferred to future release. Tracked but not in current roadmap.
 | INFRA-02 | Phase 1 | Pending |
 | INFRA-03 | Phase 1 | Pending |
 | INFRA-04 | Phase 2 | Pending |
-| INFRA-05 | Phase 1 | Pending |
-| INFRA-06 | Phase 1 | Pending |
+| INFRA-05 | Phase 1 | Complete |
+| INFRA-06 | Phase 1 | Complete |
 | LAND-01 | Phase 7 | Pending |
 | LAND-02 | Phase 7 | Pending |
 | LAND-03 | Phase 7 | Pending |
@@ -142,7 +142,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | EVUI-04 | Phase 8 | Pending |
 | EVUI-05 | Phase 8 | Pending |
 | EVUI-06 | Phase 8 | Pending |
-| SECR-01 | Phase 1 | Pending |
+| SECR-01 | Phase 1 | Complete |
 | SECR-02 | Phase 1 | Pending |
 | SECR-03 | Phase 5 | Pending |
 | SECR-04 | Phase 1 | Pending |
