@@ -1,12 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 
-# Install OpenClaw
-curl -fsSL https://openclaw.ai/install.sh | bash
+# Install OpenClaw via npm directly (skip install.sh which runs interactive onboard)
+npm install -g openclaw
 
-# Run initial setup (creates ~/.openclaw directory structure)
-# Use --install-daemon to set up the OpenClaw daemon
-su - shikigami -c "openclaw onboard --install-daemon" || true
+# Create OpenClaw directory structure (config pushed at assignment via WebSocket)
+mkdir -p /home/shikigami/.openclaw
+chown -R shikigami:shikigami /home/shikigami/.openclaw
 
 # Verify installation
 openclaw --version || echo "OpenClaw installed (version check may require config)"

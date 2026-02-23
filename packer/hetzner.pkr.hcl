@@ -47,28 +47,40 @@ build {
   }
 
   provisioner "file" {
-    source      = "../tools/phone-home-daemon/dist/"
-    destination = "/opt/shikigami-daemon/"
+    source      = "../tools/phone-home-daemon/daemon.tar.gz"
+    destination = "/tmp/shikigami-daemon.tar.gz"
   }
 
   provisioner "file" {
     source      = "files/shikigami-daemon.service"
-    destination = "/etc/systemd/system/shikigami-daemon.service"
+    destination = "/tmp/shikigami-daemon.service"
   }
 
   provisioner "file" {
     source      = "files/openclaw.service"
-    destination = "/etc/systemd/system/openclaw.service"
+    destination = "/tmp/openclaw.service"
   }
 
   provisioner "file" {
     source      = "files/shikigami-webapp.service"
-    destination = "/etc/systemd/system/shikigami-webapp.service"
+    destination = "/tmp/shikigami-webapp.service"
   }
 
   provisioner "file" {
     source      = "files/Caddyfile"
-    destination = "/etc/caddy/Caddyfile"
+    destination = "/tmp/Caddyfile"
+  }
+
+  provisioner "shell" {
+    inline = [
+      "mkdir -p /opt/shikigami-daemon",
+      "tar xzf /tmp/shikigami-daemon.tar.gz -C /opt/shikigami-daemon",
+      "mv /tmp/shikigami-daemon.service /etc/systemd/system/",
+      "mv /tmp/openclaw.service /etc/systemd/system/",
+      "mv /tmp/shikigami-webapp.service /etc/systemd/system/",
+      "mv /tmp/Caddyfile /etc/caddy/Caddyfile",
+      "rm -f /tmp/shikigami-daemon.tar.gz"
+    ]
   }
 
   provisioner "shell" {

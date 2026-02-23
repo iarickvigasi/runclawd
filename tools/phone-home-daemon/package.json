@@ -7,6 +7,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc",
+    "bundle": "bun build src/index.ts --target=node --outfile=bundle/daemon.js --minify",
     "test": "vitest run"
   },
   "dependencies": {

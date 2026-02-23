@@ -1,9 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-# Install phone-home daemon dependencies
-cd /opt/shikigami-daemon
-npm install --omit=dev
+# Daemon is bundled into a single JS file -- no npm install needed
+chmod +x /opt/shikigami-daemon/daemon.js
 
 # Enable systemd services (they won't start until first boot with config)
 systemctl daemon-reload
