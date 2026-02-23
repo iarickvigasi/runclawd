@@ -9,8 +9,8 @@ Requirements for beta launch. Each maps to roadmap phases.
 
 ### Infrastructure
 
-- [ ] **INFRA-01**: Platform maintains a pool of pre-warmed VPSes ready for instant assignment on user signup
-- [ ] **INFRA-02**: VPS pool supports multiple providers (Hetzner primary + at least one fallback) for capacity and resilience
+- [x] **INFRA-01**: Platform maintains a pool of pre-warmed VPSes ready for instant assignment on user signup
+- [x] **INFRA-02**: VPS pool supports multiple providers (Hetzner primary + at least one fallback) for capacity and resilience
 - [ ] **INFRA-03**: Each pre-warmed VPS boots from a golden snapshot with OpenClaw (Node.js 22+), Caddy, starter web app, and security hardening pre-installed
 - [ ] **INFRA-04**: User's named subdomain (`name.domain.tld`) routes to their assigned VPS via automated DNS record creation (Cloudflare API)
 - [x] **INFRA-05**: Central platform can reach user VPSes for health checks, updates, and management (networking approach TBD — Tailscale, agent-phones-home, or direct API)
@@ -109,8 +109,8 @@ Deferred to future release. Tracked but not in current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 | Phase 1 | Pending |
-| INFRA-02 | Phase 1 | Pending |
+| INFRA-01 | Phase 1 | Complete |
+| INFRA-02 | Phase 1 | Complete |
 | INFRA-03 | Phase 1 | Pending |
 | INFRA-04 | Phase 2 | Pending |
 | INFRA-05 | Phase 1 | Complete |
