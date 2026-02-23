@@ -10,6 +10,13 @@ const envSchema = createEnvSchema(
     CLERK_WEBHOOK_SIGNING_SECRET: z.string(),
     INTERNAL_AUTH_SECRET: z.string(),
     LOG_LEVEL: z.string().default('info'),
+    PROVISIONER_URL: z.string(),
+    PROVISIONER_AUTH_SECRET: z.string(),
+    POOL_TARGET_SIZE: z.coerce.number().default(3),
+    POOL_SNAPSHOT_ID: z.string().optional(),
+    POOL_REGION: z.string().default('hel1'),
+    POOL_SSH_KEY_IDS: z.string().default(''),
+    ALERT_WEBHOOK_URL: z.string().optional(),
   }),
 );
 

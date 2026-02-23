@@ -6,6 +6,8 @@ import { loadApiEnv } from './env.js';
 import { healthRoutes } from './routes/health.js';
 import { userRoutes } from './routes/users.js';
 import { webhookRoutes } from './routes/webhooks.js';
+import { ConnectionRegistry } from './ws/connections.js';
+import { wsRoutes } from './ws/handler.js';
 
 const env = loadApiEnv();
 
@@ -17,6 +19,9 @@ const logger = pino({
 // Initialize PostgreSQL connection and Drizzle
 const { sql, db } = createDb(env.DATABASE_URL);
 
+// Connection registry for WebSocket daemon connections
+const registry = new ConnectionRegistry();
+
 logger.info('API service starting');
 
 const app = Fastify({ logger });
@@ -27,6 +32,10 @@ app.register(healthRoutes);
 // Webhook route: NO Clerk auth (Clerk sends webhooks without session tokens)
 // Uses verifyWebhook() for signature verification instead
 app.register(webhookRoutes, { db });
+
+// WebSocket route: token-based auth (NOT Clerk-protected)
+// Daemon authentication is done via vpsPool.daemonToken, not Clerk JWT
+app.register(wsRoutes, { db, registry });
 
 // Protected routes: scoped under Clerk plugin for JWT validation
 app.register(async (protectedScope) => {
