@@ -1,0 +1,22 @@
+[Unit]
+Description=OpenClaw AI Agent Gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=shikigami
+ExecStart=/usr/bin/openclaw gateway
+Restart=always
+RestartSec=10
+MemoryMax=2048M
+CPUQuota=80%
+Environment=NODE_ENV=production
+Environment=OPENCLAW_HOME=/home/shikigami/.openclaw
+WorkingDirectory=/home/shikigami
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=openclaw
+
+[Install]
+WantedBy=multi-user.target

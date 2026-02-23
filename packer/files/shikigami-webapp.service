@@ -1,0 +1,22 @@
+[Unit]
+Description=Shikigami Web Application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=shikigami
+ExecStart=/usr/bin/node /home/shikigami/webapp/server.js
+Restart=always
+RestartSec=10
+MemoryMax=512M
+CPUQuota=30%
+Environment=NODE_ENV=production
+Environment=PORT=3000
+WorkingDirectory=/home/shikigami/webapp
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=shikigami-webapp
+
+[Install]
+WantedBy=multi-user.target
