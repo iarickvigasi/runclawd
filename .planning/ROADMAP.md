@@ -49,11 +49,11 @@ Plans:
   2. User can create an account via Clerk (Google or email) as part of the naming flow
   3. After signup, a pre-warmed VPS is claimed from the pool, personalized with the user's agent name, and a DNS A record is created at `name.domain.tld` pointing to the VPS IP -- all within seconds
   4. User is automatically redirected to their live subdomain where the agent is already running and ready to chat
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md — Backend: DB schema (shikigami/queue tables), service modules (DNS, email, slug, analytics), onboarding orchestrator, SSE route, CORS
+- [ ] 02-02-PLAN.md — Frontend: Naming ceremony /summon page (progressive reveal), shared API/SSE clients, PostHog provider, returning-user dashboard
 
 ### Phase 3: Starter Web App and Agent Core
 **Goal**: Users land on their subdomain and can immediately chat with a responsive, memory-equipped agent through a polished web interface
@@ -155,7 +155,7 @@ Note: Phase 7 (Landing Page) can be developed in parallel with Phases 4-6.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Golden Snapshot and VPS Pool | 3/3 | Complete | 2026-02-23 |
-| 2. Naming Ceremony and VPS Assignment | 0/2 | Not started | - |
+| 2. Naming Ceremony and VPS Assignment | 0/2 | Planned | - |
 | 3. Starter Web App and Agent Core | 0/3 | Not started | - |
 | 4. Conversational Onboarding | 0/1 | Not started | - |
 | 5. Composio Integrations and Credentials | 0/2 | Not started | - |
