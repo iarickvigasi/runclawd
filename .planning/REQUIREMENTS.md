@@ -38,8 +38,8 @@ Requirements for beta launch. Each maps to roadmap phases.
 
 - [ ] **CHAT-01**: User can send messages and receive streaming responses from their agent through a web chat interface on their subdomain
 - [ ] **CHAT-02**: Chat interface renders markdown, code blocks, and rich formatting in agent responses
-- [ ] **CHAT-03**: OpenClaw configured with persistent memory (MEMORY.md + daily logs + vector search) and session history — all sovereign on VPS
-- [ ] **CHAT-04**: OpenClaw configured with Shikigami spirit persona via SOUL.md (user-reshapable through conversation)
+- [x] **CHAT-03**: OpenClaw configured with persistent memory (MEMORY.md + daily logs + vector search) and session history — all sovereign on VPS
+- [x] **CHAT-04**: OpenClaw configured with Shikigami spirit persona via SOUL.md (user-reshapable through conversation)
 - [ ] **CHAT-05**: OpenClaw configured with Telegram channel support — user connects via bot token during onboarding
 - [ ] **CHAT-06**: Starter web app template ships as a polished default (chat + sidebar + settings) designed for agent modification
 
@@ -64,7 +64,7 @@ Requirements for beta launch. Each maps to roadmap phases.
 - [x] **SECR-02**: Platform secrets (Hetzner API keys, Clerk keys) are never exposed to user VPS environments
 - [ ] **SECR-03**: User API keys and OAuth tokens are encrypted at rest on the VPS (AES-256-GCM)
 - [x] **SECR-04**: VPS runs with strict firewall rules — inbound access limited to authenticated channels only
-- [ ] **SECR-05**: LLM API keys are isolated — never sent to LLM context, only used by the OpenClaw runtime
+- [x] **SECR-05**: LLM API keys are isolated — never sent to LLM context, only used by the OpenClaw runtime
 
 ## v2 Requirements
 
@@ -129,8 +129,8 @@ Deferred to future release. Tracked but not in current roadmap.
 | ONBD-08 | Phase 6 | Pending |
 | CHAT-01 | Phase 3 | Pending |
 | CHAT-02 | Phase 3 | Pending |
-| CHAT-03 | Phase 3 | Pending |
-| CHAT-04 | Phase 3 | Pending |
+| CHAT-03 | Phase 3 | Complete |
+| CHAT-04 | Phase 3 | Complete |
 | CHAT-05 | Phase 6 | Pending |
 | CHAT-06 | Phase 3 | Pending |
 | INTG-01 | Phase 5 | Pending |
@@ -146,7 +146,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | SECR-02 | Phase 1 | Complete |
 | SECR-03 | Phase 5 | Pending |
 | SECR-04 | Phase 1 | Complete |
-| SECR-05 | Phase 3 | Pending |
+| SECR-05 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 35 total

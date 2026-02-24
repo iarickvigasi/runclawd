@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** A user signs up, names their agent, and within seconds is talking to a sovereign AI that lives on its own server -- one that learns them, connects their tools, and reshapes its own interface to serve them.
-**Current focus:** Phase 2 - Naming Ceremony and VPS Assignment
+**Current focus:** Phase 3 - Starter Web App and Agent Core
 
 ## Current Position
 
-Phase: 2 of 8 (Naming Ceremony and VPS Assignment)
-Plan: 2 of 2 in current phase (checkpoint: awaiting human verification)
+Phase: 3 of 8 (Starter Web App and Agent Core)
+Plan: 2 of 4 in current phase (03-01, 03-02 complete)
 Status: In Progress
-Last activity: 2026-02-24 -- Completed 02-02 Tasks 1-2 (Naming ceremony frontend)
+Last activity: 2026-02-24 -- Completed 03-01 (Shrine app shell scaffold)
 
-Progress: [███░░░░░░░] 29%
+Progress: [████░░░░░░] 41%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
-- Average duration: 9 min
-- Total execution time: 0.7 hours
+- Total plans completed: 7
+- Average duration: 8 min
+- Total execution time: 0.9 hours
 
 **By Phase:**
 
@@ -29,10 +29,11 @@ Progress: [███░░░░░░░] 29%
 |-------|-------|-------|----------|
 | 1 | 3/3 | 27 min | 9 min |
 | 2 | 2/2 | 15 min | 8 min |
+| 3 | 2/4 | 13 min | 7 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (5 min), 01-02 (7 min), 01-03 (15 min), 02-01 (8 min), 02-02 (7 min)
-- Trend: Consistent fast cadence for frontend code plans
+- Last 5 plans: 01-02 (7 min), 01-03 (15 min), 02-01 (8 min), 02-02 (7 min), 03-02 (6 min)
+- Trend: Consistent fast cadence, config/infra plans execute faster
 
 *Updated after each plan completion*
 
@@ -68,6 +69,9 @@ Recent decisions affecting current work:
 - [02-02]: Local ApiResponse type in api-client.ts instead of @shikigami/types workspace dependency
 - [02-02]: useRef+useEffect focus pattern over autoFocus attribute (biome a11y compliance)
 - [02-02]: Intentional exhaustive-deps skips with biome-ignore for effect stability
+- [03-02]: gatewayToken stored in shikigami DB table (not vpsPool) for per-user Shrine auth
+- [03-02]: chmodSync called explicitly after writeFileSync for belt-and-suspenders 0600 enforcement on openclaw.env
+- [03-02]: resetAllMocks (not clearAllMocks) in tests to properly clear mock implementations
 
 ### Pending Todos
 
@@ -81,5 +85,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: 02-02 Task 3 checkpoint (human-verify: naming ceremony flow)
-Resume file: .planning/phases/02-naming-ceremony-and-vps-assignment/02-02-SUMMARY.md
+Stopped at: Completed 03-02-PLAN.md
+Resume file: .planning/phases/03-starter-web-app-and-agent-core/03-02-SUMMARY.md
