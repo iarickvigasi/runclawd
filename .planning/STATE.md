@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** A user signs up, names their agent, and within seconds is talking to a sovereign AI that lives on its own server -- one that learns them, connects their tools, and reshapes its own interface to serve them.
-**Current focus:** Phase 4 - Conversational Onboarding
+**Current focus:** Phase 5 - Composio Tool Integration
 
 ## Current Position
 
-Phase: 4 of 8 (Conversational Onboarding)
-Plan: 1 of 2 in current phase
-Status: In Progress
-Last activity: 2026-02-24 -- Completed 04-01 (Onboarding template generators)
+Phase: 5 of 8 (Composio Tool Integration)
+Plan: 0 of ? in current phase
+Status: Phase 4 Complete
+Last activity: 2026-02-24 -- Completed 04-02 (Wire BOOTSTRAP.md and USER.md)
 
-Progress: [██████░░░░] 56%
+Progress: [██████░░░░] 60%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
-- Average duration: 7 min
-- Total execution time: 1.15 hours
+- Total plans completed: 11
+- Average duration: 6 min
+- Total execution time: 1.18 hours
 
 **By Phase:**
 
@@ -30,11 +30,11 @@ Progress: [██████░░░░] 56%
 | 1 | 3/3 | 27 min | 9 min |
 | 2 | 2/2 | 15 min | 8 min |
 | 3 | 4/4 | 25 min | 6 min |
-| 4 | 1/2 | 3 min | 3 min |
+| 4 | 2/2 | 5 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 03-02 (6 min), 03-01 (7 min), 03-03 (7 min), 03-04 (5 min), 04-01 (3 min)
-- Trend: Accelerating; template/type-extension plans execute fastest
+- Last 5 plans: 03-01 (7 min), 03-03 (7 min), 03-04 (5 min), 04-01 (3 min), 04-02 (2 min)
+- Trend: Accelerating; wiring/template plans execute fastest
 
 *Updated after each plan completion*
 
@@ -89,6 +89,8 @@ Recent decisions affecting current work:
 - [04-01]: BOOTSTRAP.md kept to 358 words (~2074 chars) to minimize per-turn token cost during onboarding
 - [04-01]: Resumability check placed at top of BOOTSTRAP.md so agent checks USER.md before re-introducing
 - [04-01]: First Meeting section in SOUL.md is a pointer to BOOTSTRAP.md, not a duplicate of onboarding logic
+- [04-02]: BOOTSTRAP.md and USER.md writing blocks placed after SOUL.md and before LLM keys in handleConfigure, following exact same pattern
+- [04-02]: Both new files set openclawChanged = true to trigger OpenClaw restart, ensuring bootstrap prompt is injected on first user message
 
 ### Pending Todos
 
@@ -102,5 +104,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed 04-01-PLAN.md
-Resume file: .planning/phases/04-conversational-onboarding/04-01-SUMMARY.md
+Stopped at: Completed 04-02-PLAN.md (Phase 4 complete)
+Resume file: .planning/phases/04-conversational-onboarding/04-02-SUMMARY.md
