@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  generateBootstrapMd,
   type BootstrapTemplateParams,
+  generateBootstrapMd,
 } from '../services/bootstrap-template.js';
 import { generateUserMd } from '../services/user-template.js';
 

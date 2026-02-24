@@ -57,6 +57,12 @@ export interface ConfigurePayload {
   /** SOUL.md persona content (plaintext markdown) */
   soulMd?: string;
 
+  /** BOOTSTRAP.md onboarding script content (plaintext markdown) */
+  bootstrapMd?: string;
+
+  /** USER.md empty scaffold for agent to populate during onboarding */
+  userMd?: string;
+
   /** LLM API keys to write to /etc/shikigami/openclaw.env */
   llmKeys?: Record<string, string>;
 
@@ -137,6 +143,8 @@ export const configurePayloadSchema = z
     userId: z.string().optional(),
     openclawConfig: z.record(z.unknown()).optional(),
     soulMd: z.string().optional(),
+    bootstrapMd: z.string().optional(),
+    userMd: z.string().optional(),
     llmKeys: z.record(z.string()).optional(),
   })
   .passthrough();
