@@ -298,6 +298,31 @@ describe('OnboardingOrchestrator', () => {
         }),
       );
     });
+
+    it('includes bootstrapMd and userMd in configure payload', async () => {
+      await orchestrator.startOnboarding(
+        TEST_USER_ID,
+        TEST_NAME,
+        TEST_EMAIL,
+      );
+
+      // Wait for orchestration
+      await new Promise((resolve) => setTimeout(resolve, 200));
+
+      const sendCommandMock = mockRegistry.sendCommand as ReturnType<typeof vi.fn>;
+      expect(sendCommandMock).toHaveBeenCalled();
+
+      const call = sendCommandMock.mock.calls[0];
+      const configPayload = call[1].config;
+
+      // bootstrapMd should be a string containing the Shikigami name
+      expect(typeof configPayload.bootstrapMd).toBe('string');
+      expect(configPayload.bootstrapMd).toContain(TEST_NAME);
+
+      // userMd should be a string containing the scaffold structure
+      expect(typeof configPayload.userMd).toBe('string');
+      expect(configPayload.userMd).toContain('Name:');
+    });
   });
 
   describe('queue fallback', () => {

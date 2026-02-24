@@ -12,7 +12,9 @@ import { createDnsARecord } from './dns.js';
 import { sendQueueNotificationEmail, sendWelcomeEmail } from './email.js';
 import { generateOpenclawConfig } from './openclaw-config.js';
 import { generateUniqueSlug } from './slug-generator.js';
+import { generateBootstrapMd } from './bootstrap-template.js';
 import { generateSoulMd } from './soul-template.js';
+import { generateUserMd } from './user-template.js';
 
 /**
  * Tracks the state of an active onboarding session.
@@ -246,6 +248,8 @@ export class OnboardingOrchestrator {
           gatewayToken,
         }),
         soulMd: generateSoulMd({ shikigamiName: session.shikigamiName }),
+        bootstrapMd: generateBootstrapMd({ shikigamiName: session.shikigamiName }),
+        userMd: generateUserMd(),
         llmKeys: {
           ANTHROPIC_API_KEY: this.env.ANTHROPIC_API_KEY ?? '',
           OPENAI_API_KEY: this.env.OPENAI_API_KEY ?? '',
