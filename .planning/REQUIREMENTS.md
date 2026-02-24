@@ -36,8 +36,8 @@ Requirements for beta launch. Each maps to roadmap phases.
 
 ### Chat & Agent
 
-- [ ] **CHAT-01**: User can send messages and receive streaming responses from their agent through a web chat interface on their subdomain
-- [ ] **CHAT-02**: Chat interface renders markdown, code blocks, and rich formatting in agent responses
+- [x] **CHAT-01**: User can send messages and receive streaming responses from their agent through a web chat interface on their subdomain
+- [x] **CHAT-02**: Chat interface renders markdown, code blocks, and rich formatting in agent responses
 - [x] **CHAT-03**: OpenClaw configured with persistent memory (MEMORY.md + daily logs + vector search) and session history — all sovereign on VPS
 - [x] **CHAT-04**: OpenClaw configured with Shikigami spirit persona via SOUL.md (user-reshapable through conversation)
 - [ ] **CHAT-05**: OpenClaw configured with Telegram channel support — user connects via bot token during onboarding
@@ -127,8 +127,8 @@ Deferred to future release. Tracked but not in current roadmap.
 | ONBD-06 | Phase 4 | Pending |
 | ONBD-07 | Phase 5 | Pending |
 | ONBD-08 | Phase 6 | Pending |
-| CHAT-01 | Phase 3 | Pending |
-| CHAT-02 | Phase 3 | Pending |
+| CHAT-01 | Phase 3 | Complete |
+| CHAT-02 | Phase 3 | Complete |
 | CHAT-03 | Phase 3 | Complete |
 | CHAT-04 | Phase 3 | Complete |
 | CHAT-05 | Phase 6 | Pending |

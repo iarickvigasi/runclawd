@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 3 of 8 (Starter Web App and Agent Core)
-Plan: 2 of 4 in current phase (03-01, 03-02 complete)
+Plan: 3 of 4 in current phase (03-01, 03-02, 03-03 complete)
 Status: In Progress
-Last activity: 2026-02-24 -- Completed 03-01 (Shrine app shell scaffold)
+Last activity: 2026-02-24 -- Completed 03-03 (Chat experience with streaming and markdown)
 
-Progress: [████░░░░░░] 41%
+Progress: [█████░░░░░] 47%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 8 min
-- Total execution time: 0.9 hours
+- Total execution time: 1.0 hours
 
 **By Phase:**
 
@@ -29,11 +29,11 @@ Progress: [████░░░░░░] 41%
 |-------|-------|-------|----------|
 | 1 | 3/3 | 27 min | 9 min |
 | 2 | 2/2 | 15 min | 8 min |
-| 3 | 2/4 | 13 min | 7 min |
+| 3 | 3/4 | 20 min | 7 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-03 (15 min), 02-01 (8 min), 02-02 (7 min), 03-02 (6 min), 03-01 (7 min)
-- Trend: Consistent fast cadence, UI scaffold plans execute in ~7 min
+- Last 5 plans: 02-01 (8 min), 02-02 (7 min), 03-02 (6 min), 03-01 (7 min), 03-03 (7 min)
+- Trend: Consistent fast cadence, UI/chat plans execute in ~7 min
 
 *Updated after each plan completion*
 
@@ -77,6 +77,11 @@ Recent decisions affecting current work:
 - [03-02]: gatewayToken stored in shikigami DB table (not vpsPool) for per-user Shrine auth
 - [03-02]: chmodSync called explicitly after writeFileSync for belt-and-suspenders 0600 enforcement on openclaw.env
 - [03-02]: resetAllMocks (not clearAllMocks) in tests to properly clear mock implementations
+- [03-03]: Custom server.ts for WebSocket proxy (Next.js App Router does not support WebSocket natively)
+- [03-03]: GatewayClient reconnects on visibilitychange for tab-switch resilience
+- [03-03]: React.memo on Message with custom comparator to prevent re-rendering completed messages during streaming
+- [03-03]: Event handler cleanup via refs to prevent stale closures with streaming subscriptions
+- [03-03]: Streaming text stored separately from messages array for single-concat append performance
 
 ### Pending Todos
 
@@ -90,5 +95,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed 03-01-PLAN.md
-Resume file: .planning/phases/03-starter-web-app-and-agent-core/03-01-SUMMARY.md
+Stopped at: Completed 03-03-PLAN.md
+Resume file: .planning/phases/03-starter-web-app-and-agent-core/03-03-SUMMARY.md
