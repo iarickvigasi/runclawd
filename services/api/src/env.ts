@@ -17,6 +17,22 @@ const envSchema = createEnvSchema(
     POOL_REGION: z.string().default('hel1'),
     POOL_SSH_KEY_IDS: z.string().default(''),
     ALERT_WEBHOOK_URL: z.string().optional(),
+
+    // Onboarding: Cloudflare DNS record creation
+    CLOUDFLARE_API_TOKEN: z.string().optional(),
+    CLOUDFLARE_ZONE_ID: z.string().optional(),
+    BASE_DOMAIN: z.string().optional(),
+
+    // Onboarding: Resend transactional email
+    RESEND_API_KEY: z.string().optional(),
+    RESEND_FROM_EMAIL: z.string().default('Shikigami <noreply@shikigami.dev>'),
+
+    // Onboarding: PostHog server-side analytics
+    POSTHOG_API_KEY: z.string().optional(),
+    POSTHOG_HOST: z.string().default('https://us.i.posthog.com'),
+
+    // Onboarding: Web service URL for CORS
+    WEB_URL: z.string().optional(),
   }),
 );
 

@@ -41,3 +41,37 @@ export const vpsPool = pgTable('vps_pool', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
   assignedAt: timestamp('assigned_at'),
 });
+
+/**
+ * Shikigami table -- one per user (enforced at app level, not DB constraint).
+ * Links a user to their named agent, subdomain, and VPS.
+ */
+export const shikigami = pgTable('shikigami', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .references(() => users.id)
+    .notNull(),
+  name: text('name').notNull(), // Display name, freeform, max 30 chars enforced at app level
+  subdomain: text('subdomain').notNull().unique(), // Auto-generated slug (e.g., "amber-fox")
+  vpsId: uuid('vps_id').references(() => vpsPool.id), // Nullable -- null when queued
+  status: text('status').notNull().default('provisioning'), // provisioning | ready | queued | failed
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+/**
+ * Onboarding queue -- for users whose VPS wasn't immediately available.
+ * Tracks queued onboarding requests until a VPS becomes available.
+ */
+export const onboardingQueue = pgTable('onboarding_queue', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .references(() => users.id)
+    .notNull(),
+  shikigamiId: uuid('shikigami_id')
+    .references(() => shikigami.id)
+    .notNull(),
+  status: text('status').notNull().default('pending'), // pending | processing | completed | failed
+  notifiedAt: timestamp('notified_at'), // Set when queue notification email sent
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
