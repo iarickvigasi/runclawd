@@ -1,6 +1,6 @@
 import { ClerkProvider } from '@shikigami/auth/nextjs';
-import { Inter, Libre_Baskerville } from 'next/font/google';
 import type { Metadata } from 'next';
+import { Inter, Libre_Baskerville } from 'next/font/google';
 import { PostHogProvider } from '../lib/posthog-provider';
 import './globals.css';
 

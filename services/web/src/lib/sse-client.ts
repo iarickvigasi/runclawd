@@ -5,7 +5,10 @@
  * Native EventSource cannot set Authorization headers,
  * so we use fetch with a stream reader instead.
  */
-export async function* streamSSE<T>(url: string, token: string): AsyncGenerator<T> {
+export async function* streamSSE<T>(
+  url: string,
+  token: string,
+): AsyncGenerator<T> {
   const response = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,

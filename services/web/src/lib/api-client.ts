@@ -15,7 +15,7 @@ export interface ApiResponse<T> {
   };
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL!;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 /**
  * Typed API client hook that injects Clerk Bearer tokens.
@@ -27,7 +27,10 @@ export function useApiClient(): {
 } {
   const { getToken } = useAuth();
 
-  async function apiFetch<T>(path: string, options?: RequestInit): Promise<ApiResponse<T>> {
+  async function apiFetch<T>(
+    path: string,
+    options?: RequestInit,
+  ): Promise<ApiResponse<T>> {
     const token = await getToken();
     const res = await fetch(`${API_BASE}${path}`, {
       ...options,
