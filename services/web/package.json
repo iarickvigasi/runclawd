@@ -9,6 +9,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@clerk/nextjs": "^6.38.2",
     "@shikigami/auth": "workspace:*",
     "next": "^15.0.0",
     "posthog-js": "^1.353.0",
