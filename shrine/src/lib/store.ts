@@ -1,18 +1,7 @@
 import { create } from 'zustand';
+import type { Message, Conversation, ConnectionStatus } from '@/lib/gateway-types';
 
-export interface Message {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: number;
-}
-
-export interface Conversation {
-  id: string;
-  title: string;
-  lastMessage: number;
-  sessionKey: string;
-}
+export type { Message, Conversation };
 
 export interface ChatStore {
   // Messages for current conversation
@@ -22,17 +11,27 @@ export interface ChatStore {
   // Conversation list
   conversations: Conversation[];
   activeConversationId: string | null;
+  // Connection state
+  connectionStatus: ConnectionStatus;
+  error: string | null;
   // UI state
   sidebarOpen: boolean;
-  // Actions
+  // Actions -- messages
   addMessage: (msg: Message) => void;
+  setMessages: (messages: Message[]) => void;
   setStreamingText: (text: string) => void;
   appendStreamingText: (delta: string) => void;
   finalizeStreaming: (finalText: string) => void;
+  clearMessages: () => void;
+  // Actions -- conversations
   setActiveConversation: (id: string) => void;
   setConversations: (conversations: Conversation[]) => void;
+  // Actions -- connection
+  setConnectionStatus: (status: ConnectionStatus) => void;
+  setError: (error: string | null) => void;
+  clearError: () => void;
+  // Actions -- UI
   toggleSidebar: () => void;
-  clearMessages: () => void;
 }
 
 export const useChatStore = create<ChatStore>((set) => ({
@@ -41,10 +40,15 @@ export const useChatStore = create<ChatStore>((set) => ({
   isStreaming: false,
   conversations: [],
   activeConversationId: null,
+  connectionStatus: 'disconnected',
+  error: null,
   sidebarOpen: true,
 
   addMessage: (msg) =>
     set((state) => ({ messages: [...state.messages, msg] })),
+
+  setMessages: (messages) =>
+    set({ messages }),
 
   setStreamingText: (text) =>
     set({ streamingText: text, isStreaming: true }),
@@ -54,18 +58,23 @@ export const useChatStore = create<ChatStore>((set) => ({
 
   finalizeStreaming: (finalText) =>
     set((state) => ({
-      messages: [
-        ...state.messages,
-        {
-          id: crypto.randomUUID(),
-          role: 'assistant' as const,
-          content: finalText,
-          timestamp: Date.now(),
-        },
-      ],
+      messages: finalText
+        ? [
+            ...state.messages,
+            {
+              id: crypto.randomUUID(),
+              role: 'assistant' as const,
+              content: finalText,
+              timestamp: Date.now(),
+            },
+          ]
+        : state.messages,
       streamingText: '',
       isStreaming: false,
     })),
+
+  clearMessages: () =>
+    set({ messages: [], streamingText: '', isStreaming: false }),
 
   setActiveConversation: (id) =>
     set({ activeConversationId: id, messages: [] }),
@@ -73,9 +82,15 @@ export const useChatStore = create<ChatStore>((set) => ({
   setConversations: (conversations) =>
     set({ conversations }),
 
+  setConnectionStatus: (connectionStatus) =>
+    set({ connectionStatus }),
+
+  setError: (error) =>
+    set({ error }),
+
+  clearError: () =>
+    set({ error: null }),
+
   toggleSidebar: () =>
     set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-
-  clearMessages: () =>
-    set({ messages: [], streamingText: '', isStreaming: false }),
 }));
