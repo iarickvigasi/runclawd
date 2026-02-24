@@ -1,10 +1,16 @@
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { chmodSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { execSync } from 'node:child_process';
 import type pino from 'pino';
 import { collectMetrics, collectFullStatus } from './telemetry.js';
 
 const DOMAIN_FILE = '/etc/shikigami/domain';
+const OPENCLAW_CONFIG_DIR = '/home/shikigami/.openclaw';
+const OPENCLAW_CONFIG_FILE = `${OPENCLAW_CONFIG_DIR}/openclaw.json`;
+const WORKSPACE_DIR = '/home/shikigami/workspace';
+const SOUL_MD_FILE = `${WORKSPACE_DIR}/SOUL.md`;
+const OPENCLAW_ENV_DIR = '/etc/shikigami';
+const OPENCLAW_ENV_FILE = `${OPENCLAW_ENV_DIR}/openclaw.env`;
 
 /**
  * Handles commands received from the central API over WebSocket.
@@ -19,8 +25,8 @@ export class CommandHandler {
 
   /**
    * Handle a configure command.
-   * Writes domain to /etc/shikigami/domain and logs other config values.
-   * More sophisticated handling will be added in Phase 2.
+   * Writes domain, OpenClaw config, SOUL.md, and LLM API keys as needed.
+   * Restarts the OpenClaw systemd service when any OpenClaw-related files are written.
    */
   async handleConfigure(
     commandId: string,
@@ -29,6 +35,7 @@ export class CommandHandler {
     this.logger.info({ commandId, config }, 'Handling configure command');
 
     try {
+      // Existing: write domain file
       if (typeof config.domain === 'string') {
         mkdirSync(dirname(DOMAIN_FILE), { recursive: true });
         writeFileSync(DOMAIN_FILE, config.domain, 'utf-8');
@@ -37,6 +44,69 @@ export class CommandHandler {
           'Domain written to %s',
           DOMAIN_FILE,
         );
+      }
+
+      let openclawChanged = false;
+
+      // Write openclaw.json if provided
+      if (
+        config.openclawConfig != null &&
+        typeof config.openclawConfig === 'object'
+      ) {
+        mkdirSync(OPENCLAW_CONFIG_DIR, { recursive: true });
+        writeFileSync(
+          OPENCLAW_CONFIG_FILE,
+          JSON.stringify(config.openclawConfig, null, 2),
+          'utf-8',
+        );
+        this.logger.info('OpenClaw config written to %s', OPENCLAW_CONFIG_FILE);
+        openclawChanged = true;
+      }
+
+      // Write SOUL.md if provided
+      if (typeof config.soulMd === 'string') {
+        mkdirSync(WORKSPACE_DIR, { recursive: true });
+        writeFileSync(SOUL_MD_FILE, config.soulMd, 'utf-8');
+        this.logger.info('SOUL.md written to %s', SOUL_MD_FILE);
+        openclawChanged = true;
+      }
+
+      // Write LLM API keys to openclaw.env if provided (SECR-05: isolated from LLM context)
+      if (
+        config.llmKeys != null &&
+        typeof config.llmKeys === 'object'
+      ) {
+        const keys = config.llmKeys as Record<string, string>;
+        const envContent = Object.entries(keys)
+          .map(([key, value]) => `${key}=${value}`)
+          .join('\n') + '\n';
+
+        mkdirSync(OPENCLAW_ENV_DIR, { recursive: true });
+        writeFileSync(OPENCLAW_ENV_FILE, envContent, { mode: 0o600 });
+        chmodSync(OPENCLAW_ENV_FILE, 0o600);
+        this.logger.info(
+          { keyCount: Object.keys(keys).length },
+          'LLM keys written to %s (mode 0600)',
+          OPENCLAW_ENV_FILE,
+        );
+        openclawChanged = true;
+      }
+
+      // Restart OpenClaw if any config files were written
+      if (openclawChanged) {
+        try {
+          execSync('systemctl restart openclaw');
+          this.logger.info('OpenClaw service restarted');
+        } catch (restartError) {
+          const restartMsg =
+            restartError instanceof Error
+              ? restartError.message
+              : 'Unknown restart error';
+          this.logger.warn(
+            { error: restartMsg },
+            'OpenClaw restart failed -- service may not be fully ready',
+          );
+        }
       }
 
       return { ok: true };

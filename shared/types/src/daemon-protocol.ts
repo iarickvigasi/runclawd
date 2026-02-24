@@ -40,11 +40,36 @@ export type DaemonMessage =
     };
 
 /**
+ * Configuration payload for the configure command.
+ * Original fields (domain, shikigamiName, subdomain, userId) are preserved.
+ * New optional fields support OpenClaw configuration at VPS assignment time.
+ */
+export interface ConfigurePayload {
+  /** Existing fields -- backward compatible */
+  domain?: string;
+  shikigamiName?: string;
+  subdomain?: string;
+  userId?: string;
+
+  /** Full openclaw.json configuration object */
+  openclawConfig?: Record<string, unknown>;
+
+  /** SOUL.md persona content (plaintext markdown) */
+  soulMd?: string;
+
+  /** LLM API keys to write to /etc/shikigami/openclaw.env */
+  llmKeys?: Record<string, string>;
+
+  /** Allow additional fields for forward compatibility */
+  [key: string]: unknown;
+}
+
+/**
  * Messages sent FROM the central API TO the VPS daemon.
  * Discriminated union on the `type` field.
  */
 export type CentralMessage =
-  | { type: 'configure'; commandId: string; config: Record<string, unknown> }
+  | { type: 'configure'; commandId: string; config: ConfigurePayload }
   | { type: 'update'; commandId: string; packages: string[] }
   | { type: 'health_check'; commandId: string }
   | { type: 'update_ssh_keys'; commandId: string; keys: string[] }
@@ -100,11 +125,27 @@ export const daemonMessageSchema = z.discriminatedUnion('type', [
  * Zod schema for CentralMessage (messages from central to daemon).
  * Validates the discriminated union on `type`.
  */
+/**
+ * Zod schema for ConfigurePayload.
+ * Validates known fields explicitly while allowing additional unknown fields via passthrough.
+ */
+export const configurePayloadSchema = z
+  .object({
+    domain: z.string().optional(),
+    shikigamiName: z.string().optional(),
+    subdomain: z.string().optional(),
+    userId: z.string().optional(),
+    openclawConfig: z.record(z.unknown()).optional(),
+    soulMd: z.string().optional(),
+    llmKeys: z.record(z.string()).optional(),
+  })
+  .passthrough();
+
 export const centralMessageSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('configure'),
     commandId: z.string(),
-    config: z.record(z.unknown()),
+    config: configurePayloadSchema,
   }),
   z.object({
     type: z.literal('update'),

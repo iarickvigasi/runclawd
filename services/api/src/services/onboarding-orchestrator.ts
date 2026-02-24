@@ -10,7 +10,9 @@ import type { PoolManager } from '../pool/manager.js';
 import type { ConnectionRegistry } from '../ws/connections.js';
 import { createDnsARecord } from './dns.js';
 import { sendQueueNotificationEmail, sendWelcomeEmail } from './email.js';
+import { generateOpenclawConfig } from './openclaw-config.js';
 import { generateUniqueSlug } from './slug-generator.js';
+import { generateSoulMd } from './soul-template.js';
 
 /**
  * Tracks the state of an active onboarding session.
@@ -212,11 +214,15 @@ export class OnboardingOrchestrator {
 
     const vpsPoolId = vpsRows.length > 0 ? vpsRows[0].id : null;
 
+    // Generate per-VPS gateway token for Shrine -> OpenClaw auth
+    const gatewayToken = crypto.randomUUID();
+
     await this.db.insert(shikigami).values({
       userId: session.userId,
       name: session.shikigamiName,
       subdomain: slug,
       vpsId: vpsPoolId,
+      gatewayToken,
       status: 'provisioning',
     });
 
@@ -235,6 +241,15 @@ export class OnboardingOrchestrator {
         shikigamiName: session.shikigamiName,
         subdomain: session.subdomain,
         userId: session.userId,
+        openclawConfig: generateOpenclawConfig({
+          shikigamiName: session.shikigamiName,
+          gatewayToken,
+        }),
+        soulMd: generateSoulMd({ shikigamiName: session.shikigamiName }),
+        llmKeys: {
+          ANTHROPIC_API_KEY: this.env.ANTHROPIC_API_KEY ?? '',
+          OPENAI_API_KEY: this.env.OPENAI_API_KEY ?? '',
+        },
       },
     };
 

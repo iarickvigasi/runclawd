@@ -5,8 +5,10 @@ export {
 } from './envelope.js';
 export {
   centralMessageSchema,
+  configurePayloadSchema,
   daemonMessageSchema,
   type CentralMessage,
+  type ConfigurePayload,
   type DaemonMessage,
   type ServiceStatus,
   type SystemMetrics,

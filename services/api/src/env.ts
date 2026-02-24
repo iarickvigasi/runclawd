@@ -33,6 +33,10 @@ const envSchema = createEnvSchema(
 
     // Onboarding: Web service URL for CORS
     WEB_URL: z.string().optional(),
+
+    // Onboarding: LLM API keys pushed to VPS /etc/shikigami/openclaw.env
+    ANTHROPIC_API_KEY: z.string().optional(),
+    OPENAI_API_KEY: z.string().optional(),
   }),
 );
 

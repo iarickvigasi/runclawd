@@ -1,10 +1,12 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import pino from 'pino';
 import { CommandHandler } from '../commands.js';
 
 vi.mock('node:fs', () => ({
+  chmodSync: vi.fn(),
+  existsSync: vi.fn(),
   mkdirSync: vi.fn(),
   writeFileSync: vi.fn(),
   readFileSync: vi.fn(),
@@ -14,6 +16,7 @@ vi.mock('node:child_process', () => ({
   execSync: vi.fn(),
 }));
 
+const mockChmodSync = vi.mocked(chmodSync);
 const mockWriteFileSync = vi.mocked(writeFileSync);
 const mockMkdirSync = vi.mocked(mkdirSync);
 const mockExecSync = vi.mocked(execSync);
@@ -24,7 +27,7 @@ describe('CommandHandler', () => {
   let handler: CommandHandler;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     handler = new CommandHandler(logger);
   });
 
@@ -91,6 +94,145 @@ describe('CommandHandler', () => {
 
       expect(result.ok).toBe(false);
       expect(result.error).toContain('Permission denied');
+    });
+
+    it('writes openclaw.json when openclawConfig is provided', async () => {
+      const openclawConfig = {
+        gateway: { mode: 'local', port: 18789 },
+        agents: { defaults: { workspace: '/home/shikigami/workspace' } },
+      };
+
+      const result = await handler.handleConfigure('cmd-010', {
+        openclawConfig,
+      });
+
+      expect(result.ok).toBe(true);
+      expect(mockMkdirSync).toHaveBeenCalledWith(
+        '/home/shikigami/.openclaw',
+        { recursive: true },
+      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/home/shikigami/.openclaw/openclaw.json',
+        JSON.stringify(openclawConfig, null, 2),
+        'utf-8',
+      );
+    });
+
+    it('writes SOUL.md when soulMd is provided', async () => {
+      const soulMd = '# Aether\nYou are Aether, a Shikigami spirit.';
+
+      const result = await handler.handleConfigure('cmd-011', {
+        soulMd,
+      });
+
+      expect(result.ok).toBe(true);
+      expect(mockMkdirSync).toHaveBeenCalledWith(
+        '/home/shikigami/workspace',
+        { recursive: true },
+      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/home/shikigami/workspace/SOUL.md',
+        soulMd,
+        'utf-8',
+      );
+    });
+
+    it('writes openclaw.env with correct format and permissions when llmKeys provided', async () => {
+      const llmKeys = {
+        ANTHROPIC_API_KEY: 'sk-ant-test123',
+        OPENAI_API_KEY: 'sk-test456',
+      };
+
+      const result = await handler.handleConfigure('cmd-012', {
+        llmKeys,
+      });
+
+      expect(result.ok).toBe(true);
+      expect(mockMkdirSync).toHaveBeenCalledWith('/etc/shikigami', {
+        recursive: true,
+      });
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/etc/shikigami/openclaw.env',
+        'ANTHROPIC_API_KEY=sk-ant-test123\nOPENAI_API_KEY=sk-test456\n',
+        { mode: 0o600 },
+      );
+      expect(mockChmodSync).toHaveBeenCalledWith(
+        '/etc/shikigami/openclaw.env',
+        0o600,
+      );
+    });
+
+    it('writes all files and restarts OpenClaw when all fields provided', async () => {
+      const openclawConfig = { gateway: { mode: 'local' } };
+      const soulMd = '# TestAgent\nSoul content.';
+      const llmKeys = { ANTHROPIC_API_KEY: 'sk-ant-xyz' };
+
+      const result = await handler.handleConfigure('cmd-013', {
+        domain: 'test.shikigami.dev',
+        openclawConfig,
+        soulMd,
+        llmKeys,
+      });
+
+      expect(result.ok).toBe(true);
+
+      // Domain file
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/etc/shikigami/domain',
+        'test.shikigami.dev',
+        'utf-8',
+      );
+
+      // openclaw.json
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/home/shikigami/.openclaw/openclaw.json',
+        JSON.stringify(openclawConfig, null, 2),
+        'utf-8',
+      );
+
+      // SOUL.md
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/home/shikigami/workspace/SOUL.md',
+        soulMd,
+        'utf-8',
+      );
+
+      // openclaw.env
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/etc/shikigami/openclaw.env',
+        'ANTHROPIC_API_KEY=sk-ant-xyz\n',
+        { mode: 0o600 },
+      );
+
+      // OpenClaw restart
+      expect(mockExecSync).toHaveBeenCalledWith('systemctl restart openclaw');
+    });
+
+    it('does not restart OpenClaw when only domain is configured', async () => {
+      const result = await handler.handleConfigure('cmd-014', {
+        domain: 'test.shikigami.dev',
+      });
+
+      expect(result.ok).toBe(true);
+      expect(mockExecSync).not.toHaveBeenCalledWith(
+        'systemctl restart openclaw',
+      );
+    });
+
+    it('succeeds even if OpenClaw restart fails', async () => {
+      mockExecSync.mockImplementation((cmd: unknown) => {
+        const command = String(cmd);
+        if (command.includes('systemctl restart openclaw')) {
+          throw new Error('Service not found');
+        }
+        return '';
+      });
+
+      const result = await handler.handleConfigure('cmd-015', {
+        openclawConfig: { gateway: { mode: 'local' } },
+      });
+
+      expect(result.ok).toBe(true);
     });
   });
 

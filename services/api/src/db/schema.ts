@@ -54,6 +54,7 @@ export const shikigami = pgTable('shikigami', {
   name: text('name').notNull(), // Display name, freeform, max 30 chars enforced at app level
   subdomain: text('subdomain').notNull().unique(), // Auto-generated slug (e.g., "amber-fox")
   vpsId: uuid('vps_id').references(() => vpsPool.id), // Nullable -- null when queued
+  gatewayToken: text('gateway_token'), // Per-VPS token for Shrine -> OpenClaw gateway auth
   status: text('status').notNull().default('provisioning'), // provisioning | ready | queued | failed
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
