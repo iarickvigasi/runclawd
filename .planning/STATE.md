@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 4 of 8 (Conversational Onboarding)
-Plan: 0 of 1 in current phase
-Status: Ready
-Last activity: 2026-02-24 -- Completed 03-04 (Packer integration and end-to-end verification)
+Plan: 1 of 2 in current phase
+Status: In Progress
+Last activity: 2026-02-24 -- Completed 04-01 (Onboarding template generators)
 
-Progress: [██████░░░░] 53%
+Progress: [██████░░░░] 56%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
+- Total plans completed: 10
 - Average duration: 7 min
-- Total execution time: 1.1 hours
+- Total execution time: 1.15 hours
 
 **By Phase:**
 
@@ -30,10 +30,11 @@ Progress: [██████░░░░] 53%
 | 1 | 3/3 | 27 min | 9 min |
 | 2 | 2/2 | 15 min | 8 min |
 | 3 | 4/4 | 25 min | 6 min |
+| 4 | 1/2 | 3 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-02 (7 min), 03-02 (6 min), 03-01 (7 min), 03-03 (7 min), 03-04 (5 min)
-- Trend: Consistent fast cadence, Phase 3 averaged 6 min/plan
+- Last 5 plans: 03-02 (6 min), 03-01 (7 min), 03-03 (7 min), 03-04 (5 min), 04-01 (3 min)
+- Trend: Accelerating; template/type-extension plans execute fastest
 
 *Updated after each plan completion*
 
@@ -85,6 +86,9 @@ Recent decisions affecting current work:
 - [03-04]: Tarball pre-build pattern (like daemon) instead of building Shrine on Packer VM
 - [03-04]: EnvironmentFile for GATEWAY_TOKEN injection from /etc/shikigami/openclaw.env into systemd service
 - [03-04]: After=openclaw.service dependency so OpenClaw gateway is ready before Shrine starts
+- [04-01]: BOOTSTRAP.md kept to 358 words (~2074 chars) to minimize per-turn token cost during onboarding
+- [04-01]: Resumability check placed at top of BOOTSTRAP.md so agent checks USER.md before re-introducing
+- [04-01]: First Meeting section in SOUL.md is a pointer to BOOTSTRAP.md, not a duplicate of onboarding logic
 
 ### Pending Todos
 
@@ -98,5 +102,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed 03-04-PLAN.md (Phase 3 complete)
-Resume file: .planning/phases/03-starter-web-app-and-agent-core/03-04-SUMMARY.md
+Stopped at: Completed 04-01-PLAN.md
+Resume file: .planning/phases/04-conversational-onboarding/04-01-SUMMARY.md
