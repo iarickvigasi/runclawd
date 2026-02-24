@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Golden Snapshot and VPS Pool** - Pre-warmed VPS pool with OpenClaw, Caddy, security hardening, and central-to-VPS management channel
 - [ ] **Phase 2: Naming Ceremony and VPS Assignment** - Signup flow from naming to live subdomain with assigned VPS
 - [x] **Phase 3: Starter Web App and Agent Core** - Chat interface on subdomain connecting to OpenClaw with memory, persona, and starter template
-- [ ] **Phase 4: Conversational Onboarding** - Agent introduces itself as a Shikigami spirit and learns the user through conversation
+- [x] **Phase 4: Conversational Onboarding** - Agent introduces itself as a Shikigami spirit and learns the user through conversation (completed 2026-02-24)
 - [ ] **Phase 5: Composio Integrations and Credentials** - Agent connects external services via OAuth and stores credentials encrypted on VPS
 - [ ] **Phase 6: Telegram Channel** - Agent reachable via Telegram with setup offered during onboarding
 - [ ] **Phase 7: Landing Page and Blog** - Marketing site with paper/ink aesthetic, value proposition, and MDX blog (parallelizable with Phases 4-6)
@@ -159,7 +159,7 @@ Note: Phase 7 (Landing Page) can be developed in parallel with Phases 4-6.
 | 1. Golden Snapshot and VPS Pool | 3/3 | Complete | 2026-02-23 |
 | 2. Naming Ceremony and VPS Assignment | 0/2 | Planned | - |
 | 3. Starter Web App and Agent Core | 4/4 | Complete | 2026-02-24 |
-| 4. Conversational Onboarding | 0/2 | Not started | - |
+| 4. Conversational Onboarding | 0/2 | Complete    | 2026-02-24 |
 | 5. Composio Integrations and Credentials | 0/2 | Not started | - |
 | 6. Telegram Channel | 0/1 | Not started | - |
 | 7. Landing Page and Blog | 0/2 | Not started | - |
