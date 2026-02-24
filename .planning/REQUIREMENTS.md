@@ -12,7 +12,7 @@ Requirements for beta launch. Each maps to roadmap phases.
 - [x] **INFRA-01**: Platform maintains a pool of pre-warmed VPSes ready for instant assignment on user signup
 - [x] **INFRA-02**: VPS pool supports multiple providers (Hetzner primary + at least one fallback) for capacity and resilience
 - [x] **INFRA-03**: Each pre-warmed VPS boots from a golden snapshot with OpenClaw (Node.js 22+), Caddy, starter web app, and security hardening pre-installed
-- [ ] **INFRA-04**: User's named subdomain (`name.domain.tld`) routes to their assigned VPS via automated DNS record creation (Cloudflare API)
+- [x] **INFRA-04**: User's named subdomain (`name.domain.tld`) routes to their assigned VPS via automated DNS record creation (Cloudflare API)
 - [x] **INFRA-05**: Central platform can reach user VPSes for health checks, updates, and management (networking approach TBD — Tailscale, agent-phones-home, or direct API)
 - [x] **INFRA-06**: Golden snapshot includes systemd services for OpenClaw and web app with auto-restart, cgroup memory limits, and LLM cost safeguards in OpenClaw config
 
@@ -27,7 +27,7 @@ Requirements for beta launch. Each maps to roadmap phases.
 
 - [ ] **ONBD-01**: User names their Shikigami through a naming ceremony flow (name validation, availability check)
 - [ ] **ONBD-02**: User creates account via Clerk (Google or email) during the onboarding flow
-- [ ] **ONBD-03**: Named Shikigami is assigned a pre-warmed VPS from the pool within seconds of completing signup
+- [x] **ONBD-03**: Named Shikigami is assigned a pre-warmed VPS from the pool within seconds of completing signup
 - [ ] **ONBD-04**: User is immediately routed to their live agent at `name.domain.tld` after VPS assignment
 - [ ] **ONBD-05**: Agent introduces itself with Shikigami spirit persona (loyal, purposeful, touch of mystique) during first conversation
 - [ ] **ONBD-06**: Agent asks questions to learn who the user is, what they do, what tools they use, and what they need help with
@@ -112,7 +112,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | INFRA-01 | Phase 1 | Complete |
 | INFRA-02 | Phase 1 | Complete |
 | INFRA-03 | Phase 1 | Complete |
-| INFRA-04 | Phase 2 | Pending |
+| INFRA-04 | Phase 2 | Complete |
 | INFRA-05 | Phase 1 | Complete |
 | INFRA-06 | Phase 1 | Complete |
 | LAND-01 | Phase 7 | Pending |
@@ -121,7 +121,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | LAND-04 | Phase 7 | Pending |
 | ONBD-01 | Phase 2 | Pending |
 | ONBD-02 | Phase 2 | Pending |
-| ONBD-03 | Phase 2 | Pending |
+| ONBD-03 | Phase 2 | Complete |
 | ONBD-04 | Phase 2 | Pending |
 | ONBD-05 | Phase 4 | Pending |
 | ONBD-06 | Phase 4 | Pending |

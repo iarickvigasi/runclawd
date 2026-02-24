@@ -10,28 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 2 of 8 (Naming Ceremony and VPS Assignment)
-Plan: 1 of 2 in current phase
-Status: Ready
-Last activity: 2026-02-23 -- Completed 01-03 (Packer golden snapshot) and Phase 1
+Plan: 2 of 2 in current phase
+Status: In Progress
+Last activity: 2026-02-24 -- Completed 02-01 (Onboarding backend pipeline)
 
-Progress: [██░░░░░░░░] 18%
+Progress: [██▓░░░░░░░] 24%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: 9 min
-- Total execution time: 0.4 hours
+- Total execution time: 0.6 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1 | 3/3 | 27 min | 9 min |
+| 2 | 1/2 | 8 min | 8 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (5 min), 01-02 (7 min), 01-03 (15 min)
-- Trend: 01-03 longer due to human verification checkpoint and live Hetzner build
+- Last 5 plans: 01-01 (5 min), 01-02 (7 min), 01-03 (15 min), 02-01 (8 min)
+- Trend: 02-01 back to fast cadence (pure code, no infrastructure checkpoints)
 
 *Updated after each plan completion*
 
@@ -59,6 +60,10 @@ Recent decisions affecting current work:
 - [01-03]: SSH port 22 opened + daemon update_ssh_keys command for operational access
 - [01-03]: No LLM config baked into snapshot -- all config pushed at assignment time
 - [01-03]: Hetzner cx22 used (cx23 from research was deprecated)
+- [02-01]: Slug noun category 'nature' -> 'place' (not valid in random-word-slugs)
+- [02-01]: All new env vars optional() to avoid breaking existing dev environments
+- [02-01]: Manual SSE via reply.raw.write() instead of @fastify/sse for Fastify 5 compat
+- [02-01]: On-demand user creation in onboarding route for Clerk webhook race condition
 
 ### Pending Todos
 
@@ -71,6 +76,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-23
-Stopped at: Completed 01-03-PLAN.md (Packer golden snapshot) -- Phase 1 complete
-Resume file: .planning/phases/01-golden-snapshot-and-vps-pool/01-03-SUMMARY.md
+Last session: 2026-02-24
+Stopped at: Completed 02-01-PLAN.md (Onboarding backend pipeline)
+Resume file: .planning/phases/02-naming-ceremony-and-vps-assignment/02-01-SUMMARY.md
