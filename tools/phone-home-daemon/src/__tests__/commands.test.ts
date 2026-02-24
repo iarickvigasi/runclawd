@@ -234,6 +234,46 @@ describe('CommandHandler', () => {
 
       expect(result.ok).toBe(true);
     });
+
+    it('writes BOOTSTRAP.md to workspace when bootstrapMd provided', async () => {
+      const bootstrapMd = '# First Conversation\nYou are Aether.';
+
+      const result = await handler.handleConfigure('cmd-016', {
+        bootstrapMd,
+      });
+
+      expect(result.ok).toBe(true);
+      expect(mockMkdirSync).toHaveBeenCalledWith(
+        '/home/shikigami/workspace',
+        { recursive: true },
+      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/home/shikigami/workspace/BOOTSTRAP.md',
+        bootstrapMd,
+        'utf-8',
+      );
+      expect(mockExecSync).toHaveBeenCalledWith('systemctl restart openclaw');
+    });
+
+    it('writes USER.md to workspace when userMd provided', async () => {
+      const userMd = '# My Human\n\n## Basics\n- Name:\n- Profession:';
+
+      const result = await handler.handleConfigure('cmd-017', {
+        userMd,
+      });
+
+      expect(result.ok).toBe(true);
+      expect(mockMkdirSync).toHaveBeenCalledWith(
+        '/home/shikigami/workspace',
+        { recursive: true },
+      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/home/shikigami/workspace/USER.md',
+        userMd,
+        'utf-8',
+      );
+      expect(mockExecSync).toHaveBeenCalledWith('systemctl restart openclaw');
+    });
   });
 
   describe('handleShutdown', () => {

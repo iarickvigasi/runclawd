@@ -9,6 +9,8 @@ const OPENCLAW_CONFIG_DIR = '/home/shikigami/.openclaw';
 const OPENCLAW_CONFIG_FILE = `${OPENCLAW_CONFIG_DIR}/openclaw.json`;
 const WORKSPACE_DIR = '/home/shikigami/workspace';
 const SOUL_MD_FILE = `${WORKSPACE_DIR}/SOUL.md`;
+const BOOTSTRAP_MD_FILE = `${WORKSPACE_DIR}/BOOTSTRAP.md`;
+const USER_MD_FILE = `${WORKSPACE_DIR}/USER.md`;
 const OPENCLAW_ENV_DIR = '/etc/shikigami';
 const OPENCLAW_ENV_FILE = `${OPENCLAW_ENV_DIR}/openclaw.env`;
 
@@ -68,6 +70,22 @@ export class CommandHandler {
         mkdirSync(WORKSPACE_DIR, { recursive: true });
         writeFileSync(SOUL_MD_FILE, config.soulMd, 'utf-8');
         this.logger.info('SOUL.md written to %s', SOUL_MD_FILE);
+        openclawChanged = true;
+      }
+
+      // Write BOOTSTRAP.md if provided (first-run onboarding script)
+      if (typeof config.bootstrapMd === 'string') {
+        mkdirSync(WORKSPACE_DIR, { recursive: true });
+        writeFileSync(BOOTSTRAP_MD_FILE, config.bootstrapMd, 'utf-8');
+        this.logger.info('BOOTSTRAP.md written to %s', BOOTSTRAP_MD_FILE);
+        openclawChanged = true;
+      }
+
+      // Write USER.md if provided (empty scaffold for agent to populate)
+      if (typeof config.userMd === 'string') {
+        mkdirSync(WORKSPACE_DIR, { recursive: true });
+        writeFileSync(USER_MD_FILE, config.userMd, 'utf-8');
+        this.logger.info('USER.md written to %s', USER_MD_FILE);
         openclawChanged = true;
       }
 
