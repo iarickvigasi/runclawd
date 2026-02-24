@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** A user signs up, names their agent, and within seconds is talking to a sovereign AI that lives on its own server -- one that learns them, connects their tools, and reshapes its own interface to serve them.
-**Current focus:** Phase 3 - Starter Web App and Agent Core
+**Current focus:** Phase 4 - Conversational Onboarding
 
 ## Current Position
 
-Phase: 3 of 8 (Starter Web App and Agent Core)
-Plan: 3 of 4 in current phase (03-01, 03-02, 03-03 complete)
-Status: In Progress
-Last activity: 2026-02-24 -- Completed 03-03 (Chat experience with streaming and markdown)
+Phase: 4 of 8 (Conversational Onboarding)
+Plan: 0 of 1 in current phase
+Status: Ready
+Last activity: 2026-02-24 -- Completed 03-04 (Packer integration and end-to-end verification)
 
-Progress: [█████░░░░░] 47%
+Progress: [██████░░░░] 53%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
-- Average duration: 8 min
-- Total execution time: 1.0 hours
+- Total plans completed: 9
+- Average duration: 7 min
+- Total execution time: 1.1 hours
 
 **By Phase:**
 
@@ -29,11 +29,11 @@ Progress: [█████░░░░░] 47%
 |-------|-------|-------|----------|
 | 1 | 3/3 | 27 min | 9 min |
 | 2 | 2/2 | 15 min | 8 min |
-| 3 | 3/4 | 20 min | 7 min |
+| 3 | 4/4 | 25 min | 6 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-01 (8 min), 02-02 (7 min), 03-02 (6 min), 03-01 (7 min), 03-03 (7 min)
-- Trend: Consistent fast cadence, UI/chat plans execute in ~7 min
+- Last 5 plans: 02-02 (7 min), 03-02 (6 min), 03-01 (7 min), 03-03 (7 min), 03-04 (5 min)
+- Trend: Consistent fast cadence, Phase 3 averaged 6 min/plan
 
 *Updated after each plan completion*
 
@@ -82,6 +82,9 @@ Recent decisions affecting current work:
 - [03-03]: React.memo on Message with custom comparator to prevent re-rendering completed messages during streaming
 - [03-03]: Event handler cleanup via refs to prevent stale closures with streaming subscriptions
 - [03-03]: Streaming text stored separately from messages array for single-concat append performance
+- [03-04]: Tarball pre-build pattern (like daemon) instead of building Shrine on Packer VM
+- [03-04]: EnvironmentFile for GATEWAY_TOKEN injection from /etc/shikigami/openclaw.env into systemd service
+- [03-04]: After=openclaw.service dependency so OpenClaw gateway is ready before Shrine starts
 
 ### Pending Todos
 
@@ -95,5 +98,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed 03-03-PLAN.md
-Resume file: .planning/phases/03-starter-web-app-and-agent-core/03-03-SUMMARY.md
+Stopped at: Completed 03-04-PLAN.md (Phase 3 complete)
+Resume file: .planning/phases/03-starter-web-app-and-agent-core/03-04-SUMMARY.md

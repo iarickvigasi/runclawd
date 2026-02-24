@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Golden Snapshot and VPS Pool** - Pre-warmed VPS pool with OpenClaw, Caddy, security hardening, and central-to-VPS management channel
 - [ ] **Phase 2: Naming Ceremony and VPS Assignment** - Signup flow from naming to live subdomain with assigned VPS
-- [ ] **Phase 3: Starter Web App and Agent Core** - Chat interface on subdomain connecting to OpenClaw with memory, persona, and starter template
+- [x] **Phase 3: Starter Web App and Agent Core** - Chat interface on subdomain connecting to OpenClaw with memory, persona, and starter template
 - [ ] **Phase 4: Conversational Onboarding** - Agent introduces itself as a Shikigami spirit and learns the user through conversation
 - [ ] **Phase 5: Composio Integrations and Credentials** - Agent connects external services via OAuth and stores credentials encrypted on VPS
 - [ ] **Phase 6: Telegram Channel** - Agent reachable via Telegram with setup offered during onboarding
@@ -68,10 +68,10 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Shrine scaffold: Next.js standalone project, app shell, sidebar, theming, settings, zustand store
-- [ ] 03-02-PLAN.md — OpenClaw configuration: openclaw.json, SOUL.md persona, daemon configure extension, LLM key isolation
-- [ ] 03-03-PLAN.md — Chat interface: gateway WebSocket client, streaming hooks, markdown rendering, ChatGPT-style UI
-- [ ] 03-04-PLAN.md — Packer integration: bundle Shrine into golden snapshot, systemd service update, end-to-end verification
+- [x] 03-01-PLAN.md — Shrine scaffold: Next.js standalone project, app shell, sidebar, theming, settings, zustand store
+- [x] 03-02-PLAN.md — OpenClaw configuration: openclaw.json, SOUL.md persona, daemon configure extension, LLM key isolation
+- [x] 03-03-PLAN.md — Chat interface: gateway WebSocket client, streaming hooks, markdown rendering, ChatGPT-style UI
+- [x] 03-04-PLAN.md — Packer integration: bundle Shrine into golden snapshot, systemd service update, end-to-end verification
 
 ### Phase 4: Conversational Onboarding
 **Goal**: New users experience a guided first conversation where the agent introduces itself, learns who they are, and begins building context for future assistance
@@ -157,7 +157,7 @@ Note: Phase 7 (Landing Page) can be developed in parallel with Phases 4-6.
 |-------|----------------|--------|-----------|
 | 1. Golden Snapshot and VPS Pool | 3/3 | Complete | 2026-02-23 |
 | 2. Naming Ceremony and VPS Assignment | 0/2 | Planned | - |
-| 3. Starter Web App and Agent Core | 0/4 | Planned | - |
+| 3. Starter Web App and Agent Core | 4/4 | Complete | 2026-02-24 |
 | 4. Conversational Onboarding | 0/1 | Not started | - |
 | 5. Composio Integrations and Credentials | 0/2 | Not started | - |
 | 6. Telegram Channel | 0/1 | Not started | - |
