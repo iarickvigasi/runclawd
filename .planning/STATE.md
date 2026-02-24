@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 2 of 8 (Naming Ceremony and VPS Assignment)
-Plan: 2 of 2 in current phase
+Plan: 2 of 2 in current phase (checkpoint: awaiting human verification)
 Status: In Progress
-Last activity: 2026-02-24 -- Completed 02-01 (Onboarding backend pipeline)
+Last activity: 2026-02-24 -- Completed 02-02 Tasks 1-2 (Naming ceremony frontend)
 
-Progress: [██▓░░░░░░░] 24%
+Progress: [███░░░░░░░] 29%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: 9 min
-- Total execution time: 0.6 hours
+- Total execution time: 0.7 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1 | 3/3 | 27 min | 9 min |
-| 2 | 1/2 | 8 min | 8 min |
+| 2 | 2/2 | 15 min | 8 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (5 min), 01-02 (7 min), 01-03 (15 min), 02-01 (8 min)
-- Trend: 02-01 back to fast cadence (pure code, no infrastructure checkpoints)
+- Last 5 plans: 01-01 (5 min), 01-02 (7 min), 01-03 (15 min), 02-01 (8 min), 02-02 (7 min)
+- Trend: Consistent fast cadence for frontend code plans
 
 *Updated after each plan completion*
 
@@ -64,6 +64,10 @@ Recent decisions affecting current work:
 - [02-01]: All new env vars optional() to avoid breaking existing dev environments
 - [02-01]: Manual SSE via reply.raw.write() instead of @fastify/sse for Fastify 5 compat
 - [02-01]: On-demand user creation in onboarding route for Clerk webhook race condition
+- [02-02]: @clerk/nextjs added as direct web dependency (useAuth/SignUpButton not re-exported from @shikigami/auth)
+- [02-02]: Local ApiResponse type in api-client.ts instead of @shikigami/types workspace dependency
+- [02-02]: useRef+useEffect focus pattern over autoFocus attribute (biome a11y compliance)
+- [02-02]: Intentional exhaustive-deps skips with biome-ignore for effect stability
 
 ### Pending Todos
 
@@ -77,5 +81,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed 02-01-PLAN.md (Onboarding backend pipeline)
-Resume file: .planning/phases/02-naming-ceremony-and-vps-assignment/02-01-SUMMARY.md
+Stopped at: 02-02 Task 3 checkpoint (human-verify: naming ceremony flow)
+Resume file: .planning/phases/02-naming-ceremony-and-vps-assignment/02-02-SUMMARY.md

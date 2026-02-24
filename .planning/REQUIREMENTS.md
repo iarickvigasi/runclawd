@@ -25,10 +25,10 @@ Requirements for beta launch. Each maps to roadmap phases.
 
 ### Onboarding
 
-- [ ] **ONBD-01**: User names their Shikigami through a naming ceremony flow (name validation, availability check)
-- [ ] **ONBD-02**: User creates account via Clerk (Google or email) during the onboarding flow
+- [x] **ONBD-01**: User names their Shikigami through a naming ceremony flow (name validation, availability check)
+- [x] **ONBD-02**: User creates account via Clerk (Google or email) during the onboarding flow
 - [x] **ONBD-03**: Named Shikigami is assigned a pre-warmed VPS from the pool within seconds of completing signup
-- [ ] **ONBD-04**: User is immediately routed to their live agent at `name.domain.tld` after VPS assignment
+- [x] **ONBD-04**: User is immediately routed to their live agent at `name.domain.tld` after VPS assignment
 - [ ] **ONBD-05**: Agent introduces itself with Shikigami spirit persona (loyal, purposeful, touch of mystique) during first conversation
 - [ ] **ONBD-06**: Agent asks questions to learn who the user is, what they do, what tools they use, and what they need help with
 - [ ] **ONBD-07**: Agent offers to connect user's tools via Composio during the onboarding conversation
@@ -119,10 +119,10 @@ Deferred to future release. Tracked but not in current roadmap.
 | LAND-02 | Phase 7 | Pending |
 | LAND-03 | Phase 7 | Pending |
 | LAND-04 | Phase 7 | Pending |
-| ONBD-01 | Phase 2 | Pending |
-| ONBD-02 | Phase 2 | Pending |
+| ONBD-01 | Phase 2 | Complete |
+| ONBD-02 | Phase 2 | Complete |
 | ONBD-03 | Phase 2 | Complete |
-| ONBD-04 | Phase 2 | Pending |
+| ONBD-04 | Phase 2 | Complete |
 | ONBD-05 | Phase 4 | Pending |
 | ONBD-06 | Phase 4 | Pending |
 | ONBD-07 | Phase 5 | Pending |
