@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:server": "npx esbuild server.ts --bundle --platform=node --target=node22 --format=cjs --outfile=.next/standalone/shrine/server.js --external:next --external:react --external:react-dom",
+    "build:bundle": "bun run build && bun run build:server && node scripts/bundle.mjs",
     "start": "next start"
   },
   "dependencies": {

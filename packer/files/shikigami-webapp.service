@@ -1,6 +1,6 @@
 [Unit]
 Description=Shikigami Web Application
-After=network-online.target
+After=network-online.target openclaw.service
 Wants=network-online.target
 
 [Service]
@@ -13,6 +13,7 @@ MemoryMax=512M
 CPUQuota=30%
 Environment=NODE_ENV=production
 Environment=PORT=3000
+EnvironmentFile=/etc/shikigami/openclaw.env
 WorkingDirectory=/home/shikigami/webapp
 StandardOutput=journal
 StandardError=journal

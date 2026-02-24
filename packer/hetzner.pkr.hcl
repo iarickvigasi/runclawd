@@ -83,6 +83,21 @@ build {
     ]
   }
 
+  # Shrine webapp tarballs (pre-built via `cd shrine && bun run build:bundle`)
+  provisioner "file" {
+    source      = "../shrine/shrine-standalone.tar.gz"
+    destination = "/tmp/shrine-standalone.tar.gz"
+  }
+
+  provisioner "file" {
+    source      = "../shrine/shrine-static.tar.gz"
+    destination = "/tmp/shrine-static.tar.gz"
+  }
+
+  provisioner "shell" {
+    script = "scripts/webapp.sh"
+  }
+
   provisioner "shell" {
     script = "scripts/daemon.sh"
   }
