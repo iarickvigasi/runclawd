@@ -1,6 +1,6 @@
-import { generateSlug } from 'random-word-slugs';
 import { eq } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import { generateSlug } from 'random-word-slugs';
 import type * as schema from '../db/schema.js';
 import { shikigami } from '../db/schema.js';
 

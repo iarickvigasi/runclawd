@@ -1,5 +1,5 @@
+import { err, ok, type Result } from '@shikigami/types';
 import { Resend } from 'resend';
-import { type Result, err, ok } from '@shikigami/types';
 
 let resendClient: Resend | null = null;
 
@@ -59,7 +59,7 @@ export async function sendWelcomeEmail(
       return err('EMAIL_SEND_FAILED', error.message);
     }
 
-    return ok({ emailId: data!.id });
+    return ok({ emailId: data?.id ?? '' });
   } catch (e) {
     return err(
       'EMAIL_SEND_FAILED',
@@ -115,7 +115,7 @@ export async function sendQueueNotificationEmail(
       return err('EMAIL_SEND_FAILED', error.message);
     }
 
-    return ok({ emailId: data!.id });
+    return ok({ emailId: data?.id ?? '' });
   } catch (e) {
     return err(
       'EMAIL_SEND_FAILED',

@@ -1,5 +1,5 @@
+import { err, ok, type Result } from '@shikigami/types';
 import Cloudflare from 'cloudflare';
-import { type Result, err, ok } from '@shikigami/types';
 
 let client: Cloudflare | null = null;
 
@@ -28,16 +28,10 @@ export async function createDnsARecord(
   const { apiToken, zoneId, subdomain, ipv4, baseDomain } = config;
 
   if (!apiToken) {
-    return err(
-      'DNS_CONFIG_MISSING',
-      'CLOUDFLARE_API_TOKEN is not configured',
-    );
+    return err('DNS_CONFIG_MISSING', 'CLOUDFLARE_API_TOKEN is not configured');
   }
   if (!zoneId) {
-    return err(
-      'DNS_CONFIG_MISSING',
-      'CLOUDFLARE_ZONE_ID is not configured',
-    );
+    return err('DNS_CONFIG_MISSING', 'CLOUDFLARE_ZONE_ID is not configured');
   }
 
   try {
