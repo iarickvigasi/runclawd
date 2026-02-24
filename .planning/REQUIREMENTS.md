@@ -41,7 +41,7 @@ Requirements for beta launch. Each maps to roadmap phases.
 - [x] **CHAT-03**: OpenClaw configured with persistent memory (MEMORY.md + daily logs + vector search) and session history — all sovereign on VPS
 - [x] **CHAT-04**: OpenClaw configured with Shikigami spirit persona via SOUL.md (user-reshapable through conversation)
 - [ ] **CHAT-05**: OpenClaw configured with Telegram channel support — user connects via bot token during onboarding
-- [ ] **CHAT-06**: Starter web app template ships as a polished default (chat + sidebar + settings) designed for agent modification
+- [x] **CHAT-06**: Starter web app template ships as a polished default (chat + sidebar + settings) designed for agent modification
 
 ### Integrations
 
@@ -132,7 +132,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | CHAT-03 | Phase 3 | Complete |
 | CHAT-04 | Phase 3 | Complete |
 | CHAT-05 | Phase 6 | Pending |
-| CHAT-06 | Phase 3 | Pending |
+| CHAT-06 | Phase 3 | Complete |
 | INTG-01 | Phase 5 | Pending |
 | INTG-02 | Phase 5 | Pending |
 | INTG-03 | Phase 5 | Pending |

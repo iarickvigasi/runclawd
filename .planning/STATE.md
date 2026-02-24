@@ -32,8 +32,8 @@ Progress: [████░░░░░░] 41%
 | 3 | 2/4 | 13 min | 7 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (7 min), 01-03 (15 min), 02-01 (8 min), 02-02 (7 min), 03-02 (6 min)
-- Trend: Consistent fast cadence, config/infra plans execute faster
+- Last 5 plans: 01-03 (15 min), 02-01 (8 min), 02-02 (7 min), 03-02 (6 min), 03-01 (7 min)
+- Trend: Consistent fast cadence, UI scaffold plans execute in ~7 min
 
 *Updated after each plan completion*
 
@@ -69,6 +69,11 @@ Recent decisions affecting current work:
 - [02-02]: Local ApiResponse type in api-client.ts instead of @shikigami/types workspace dependency
 - [02-02]: useRef+useEffect focus pattern over autoFocus attribute (biome a11y compliance)
 - [02-02]: Intentional exhaustive-deps skips with biome-ignore for effect stability
+- [03-01]: Shrine is fully sovereign -- zero @shikigami/* workspace imports, no central platform dependency
+- [03-01]: Pure CSS custom properties (no Tailwind) for Phase 8 agent modification
+- [03-01]: Inline SVG icons instead of icon library dependency for minimal bundle
+- [03-01]: Standalone monorepo output nests as .next/standalone/shrine/server.js
+- [03-01]: disableTransitionOnChange on ThemeProvider to prevent flash during theme switches
 - [03-02]: gatewayToken stored in shikigami DB table (not vpsPool) for per-user Shrine auth
 - [03-02]: chmodSync called explicitly after writeFileSync for belt-and-suspenders 0600 enforcement on openclaw.env
 - [03-02]: resetAllMocks (not clearAllMocks) in tests to properly clear mock implementations
@@ -85,5 +90,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed 03-02-PLAN.md
-Resume file: .planning/phases/03-starter-web-app-and-agent-core/03-02-SUMMARY.md
+Stopped at: Completed 03-01-PLAN.md
+Resume file: .planning/phases/03-starter-web-app-and-agent-core/03-01-SUMMARY.md
