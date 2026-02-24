@@ -65,12 +65,13 @@ Plans:
   3. Agent remembers information from previous sessions -- sovereign memory (MEMORY.md, daily logs, vector search) persists entirely on the user's VPS
   4. Agent has a default Shikigami spirit persona (via SOUL.md) that is reshapable through conversation
   5. The starter web app is a polished default layout (chat panel, sidebar, settings) that loads reliably and is designed from the start for future agent modification
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
-- [ ] 03-03: TBD
+- [ ] 03-01-PLAN.md — Shrine scaffold: Next.js standalone project, app shell, sidebar, theming, settings, zustand store
+- [ ] 03-02-PLAN.md — OpenClaw configuration: openclaw.json, SOUL.md persona, daemon configure extension, LLM key isolation
+- [ ] 03-03-PLAN.md — Chat interface: gateway WebSocket client, streaming hooks, markdown rendering, ChatGPT-style UI
+- [ ] 03-04-PLAN.md — Packer integration: bundle Shrine into golden snapshot, systemd service update, end-to-end verification
 
 ### Phase 4: Conversational Onboarding
 **Goal**: New users experience a guided first conversation where the agent introduces itself, learns who they are, and begins building context for future assistance
@@ -156,7 +157,7 @@ Note: Phase 7 (Landing Page) can be developed in parallel with Phases 4-6.
 |-------|----------------|--------|-----------|
 | 1. Golden Snapshot and VPS Pool | 3/3 | Complete | 2026-02-23 |
 | 2. Naming Ceremony and VPS Assignment | 0/2 | Planned | - |
-| 3. Starter Web App and Agent Core | 0/3 | Not started | - |
+| 3. Starter Web App and Agent Core | 0/4 | Planned | - |
 | 4. Conversational Onboarding | 0/1 | Not started | - |
 | 5. Composio Integrations and Credentials | 0/2 | Not started | - |
 | 6. Telegram Channel | 0/1 | Not started | - |
