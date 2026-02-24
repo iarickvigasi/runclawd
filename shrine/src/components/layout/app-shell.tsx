@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import clsx from 'clsx';
 import { useChatStore } from '@/lib/store';
 import { Sidebar } from '@/components/sidebar/sidebar';
 import { Header } from '@/components/layout/header';
@@ -35,9 +34,10 @@ const styles = {
   },
   content: {
     flex: 1,
-    overflow: 'auto',
+    overflow: 'hidden',
     display: 'flex',
     flexDirection: 'column' as const,
+    minHeight: 0,
   },
 };
 
@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sidebarOpen = useChatStore((state) => state.sidebarOpen);
   const toggleSidebar = useChatStore((state) => state.toggleSidebar);
 
-  // Close sidebar on mobile when route changes or escape key
+  // Close sidebar on mobile when escape key pressed
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && sidebarOpen) {
@@ -92,33 +92,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           .sidebar-overlay {
             display: none !important;
           }
-        }
-
-        /* Chat placeholder styles */
-        .chat-placeholder {
-          flex: 1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 2rem;
-        }
-
-        .chat-placeholder-content {
-          text-align: center;
-          max-width: 480px;
-        }
-
-        .chat-placeholder-title {
-          font-size: 1.5rem;
-          font-weight: 600;
-          color: var(--color-text);
-          margin-bottom: 0.5rem;
-        }
-
-        .chat-placeholder-text {
-          color: var(--color-text-secondary);
-          font-size: 1rem;
-          line-height: 1.5;
         }
       `}</style>
     </div>

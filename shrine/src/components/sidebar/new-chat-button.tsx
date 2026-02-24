@@ -30,11 +30,7 @@ function PlusIcon() {
 }
 
 export function NewChatButton() {
-  const clearMessages = useChatStore((state) => state.clearMessages);
-
   const handleNewChat = () => {
-    // Create a new conversation in the store, clear messages
-    // Actual gateway session creation will be handled in Plan 03
     const newId = crypto.randomUUID();
     const store = useChatStore.getState();
     store.setConversations([
@@ -47,7 +43,7 @@ export function NewChatButton() {
       ...store.conversations,
     ]);
     store.setActiveConversation(newId);
-    clearMessages();
+    store.clearMessages();
   };
 
   return (

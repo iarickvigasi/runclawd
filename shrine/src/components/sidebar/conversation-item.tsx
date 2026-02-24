@@ -1,6 +1,7 @@
 'use client';
 
-import { useChatStore, type Conversation } from '@/lib/store';
+import { useChatStore } from '@/lib/store';
+import type { Conversation } from '@/lib/gateway-types';
 
 const styles = {
   item: {
