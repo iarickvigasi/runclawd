@@ -81,10 +81,11 @@ Plans:
   1. On first visit, the agent introduces itself with the Shikigami spirit persona -- loyal, purposeful, with a touch of mystique -- and explains what it can do
   2. The agent asks questions to learn the user's identity, profession, workflows, tools, and what they need help with, storing responses in persistent memory
   3. The onboarding conversation feels natural and adaptive (not a rigid questionnaire) and smoothly transitions into normal agent interaction
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 04-01: TBD
+- [ ] 04-01-PLAN.md — Onboarding template generators (BOOTSTRAP.md, USER.md, SOUL.md extension, ConfigurePayload types)
+- [ ] 04-02-PLAN.md — Daemon and orchestrator wiring (write BOOTSTRAP.md/USER.md to VPS, include in configure payload)
 
 ### Phase 5: Composio Integrations and Credentials
 **Goal**: The agent can connect to the user's external services via OAuth and take actions on their behalf, with all credentials stored encrypted on the user's VPS
@@ -158,7 +159,7 @@ Note: Phase 7 (Landing Page) can be developed in parallel with Phases 4-6.
 | 1. Golden Snapshot and VPS Pool | 3/3 | Complete | 2026-02-23 |
 | 2. Naming Ceremony and VPS Assignment | 0/2 | Planned | - |
 | 3. Starter Web App and Agent Core | 4/4 | Complete | 2026-02-24 |
-| 4. Conversational Onboarding | 0/1 | Not started | - |
+| 4. Conversational Onboarding | 0/2 | Not started | - |
 | 5. Composio Integrations and Credentials | 0/2 | Not started | - |
 | 6. Telegram Channel | 0/1 | Not started | - |
 | 7. Landing Page and Blog | 0/2 | Not started | - |
