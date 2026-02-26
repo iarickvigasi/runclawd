@@ -4,12 +4,14 @@ import { HetznerService } from '../services/hetzner.service.js';
 import { TerminalService } from '../services/terminal.service.js';
 import { StripeService } from '../services/stripe.service.js';
 import { EmailService } from '../services/email.service.js';
+import { ProvisionerService } from '../services/provisioner.service.js';
 
 export interface Services {
   hetzner: HetznerService;
   terminal: TerminalService;
   stripe: StripeService;
   email: EmailService;
+  provisioner: ProvisionerService;
 }
 
 declare module 'fastify' {
@@ -32,6 +34,10 @@ const servicesPluginAsync: FastifyPluginAsync = async (fastify) => {
     email: new EmailService({
       apiKey: process.env.RESEND_API_KEY || '',
       fromEmail: process.env.FROM_EMAIL || 'noreply@runclaw.ai',
+    }),
+    provisioner: new ProvisionerService({
+      baseUrl: process.env.PROVISIONER_URL || 'http://localhost:7000',
+      authToken: process.env.PROVISIONER_AUTH_TOKEN || '',
     }),
   };
 
