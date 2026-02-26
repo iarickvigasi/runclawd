@@ -12,7 +12,7 @@ This roadmap delivers the v1-to-v2 pivot from terminal-based SSH access to brows
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Go Provisioner Service** - Go service independently manages Hetzner VM lifecycle via HTTP API
+- [x] **Phase 1: Go Provisioner Service** - Go service independently manages Hetzner VM lifecycle via HTTP API (completed 2026-02-26)
 - [ ] **Phase 2: OpenClaw VM Configuration** - Provisioned VMs boot with OpenClaw running and externally reachable with token auth
 - [ ] **Phase 3: Fastify Integration** - Fastify orchestrates full provisioning lifecycle through Go service with DB persistence
 - [ ] **Phase 4: Frontend Update** - Users access OpenClaw dashboard via button click, terminal UI removed
@@ -29,7 +29,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Go service destroys a Hetzner VM and all associated resources (server, volume, SSH key) via HTTP DELETE
   4. Go service tags all Hetzner resources with instance ID and managed-by labels (verifiable in Hetzner console)
   5. Go service cleans up partially created resources when provisioning fails mid-sequence (no orphaned VMs or volumes left behind)
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
 - [ ] 01-01-PLAN.md — Go module scaffolding, Provider interface, job store, HTTP API skeleton
@@ -88,7 +88,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Go Provisioner Service | 0/3 | Planning complete | - |
+| 1. Go Provisioner Service | 0/3 | Complete    | 2026-02-26 |
 | 2. OpenClaw VM Configuration | 0/? | Not started | - |
 | 3. Fastify Integration | 0/? | Not started | - |
 | 4. Frontend Update | 0/? | Not started | - |
