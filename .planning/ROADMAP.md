@@ -29,11 +29,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Go service destroys a Hetzner VM and all associated resources (server, volume, SSH key) via HTTP DELETE
   4. Go service tags all Hetzner resources with instance ID and managed-by labels (verifiable in Hetzner console)
   5. Go service cleans up partially created resources when provisioning fails mid-sequence (no orphaned VMs or volumes left behind)
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
+- [ ] 01-01-PLAN.md — Go module scaffolding, Provider interface, job store, HTTP API skeleton
+- [ ] 01-02-PLAN.md — HetznerProvider implementation, SSH key generation, provisioning orchestrator with compensating transactions
+- [ ] 01-03-PLAN.md — MockProvider, provisioner and handler tests, Dockerfile
 
 ### Phase 2: OpenClaw VM Configuration
 **Goal**: Newly provisioned VMs boot with OpenClaw running and externally reachable with token auth
@@ -87,7 +88,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Go Provisioner Service | 0/? | Not started | - |
+| 1. Go Provisioner Service | 0/3 | Planning complete | - |
 | 2. OpenClaw VM Configuration | 0/? | Not started | - |
 | 3. Fastify Integration | 0/? | Not started | - |
 | 4. Frontend Update | 0/? | Not started | - |
