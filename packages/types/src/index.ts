@@ -33,6 +33,8 @@ export interface Instance {
   volumeId: string | null;
   serverIp: string | null;
   sshPrivateKey: string | null;
+  openclawToken: string | null;
+  dashboardUrl: string | null;
   provisionedAt: Date | null;
   errorMessage: string | null;
   createdAt: Date;
@@ -148,6 +150,7 @@ export type ProvisioningStep =
   | 'installing_packages'
   | 'installing_docker'
   | 'connecting_network'
+  | 'configuring_openclaw'
   | 'health_check'
   | 'complete'
   | 'error';

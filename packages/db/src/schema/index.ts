@@ -67,6 +67,8 @@ export const instances = pgTable('instances', {
   volumeId: text('volume_id'),
   serverIp: text('server_ip'),
   sshPrivateKey: text('ssh_private_key'),
+  openclawToken: text('openclaw_token'),
+  dashboardUrl: text('dashboard_url'),
   provisionedAt: timestamp('provisioned_at', { withTimezone: true }),
   errorMessage: text('error_message'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
