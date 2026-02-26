@@ -61,11 +61,11 @@ Plans:
   3. Instance record in PostgreSQL stores encrypted OpenClaw token and dashboard URL after successful provisioning
   4. Instance API response includes dashboardUrl field when the instance is running
   5. Provisioning-complete email includes the dashboard URL
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
+- [ ] 03-01-PLAN.md — DB schema (token/URL columns), types, ProvisionerService HTTP client, services plugin wiring
+- [ ] 03-02-PLAN.md — Rewrite provision/deprovision jobs to use Go provisioner, update email and API response with dashboard URL, tests
 
 ### Phase 4: Frontend Update
 **Goal**: Users access their OpenClaw dashboard via a single button click with no terminal or SSH concepts visible
@@ -90,5 +90,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 |-------|----------------|--------|-----------|
 | 1. Go Provisioner Service | 0/3 | Complete    | 2026-02-26 |
 | 2. OpenClaw VM Configuration | 2/2 | Complete    | 2026-02-26 |
-| 3. Fastify Integration | 0/? | Not started | - |
+| 3. Fastify Integration | 0/2 | Not started | - |
 | 4. Frontend Update | 0/? | Not started | - |
