@@ -13,7 +13,7 @@ This roadmap delivers the v1-to-v2 pivot from terminal-based SSH access to brows
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Go Provisioner Service** - Go service independently manages Hetzner VM lifecycle via HTTP API (completed 2026-02-26)
-- [ ] **Phase 2: OpenClaw VM Configuration** - Provisioned VMs boot with OpenClaw running and externally reachable with token auth
+- [x] **Phase 2: OpenClaw VM Configuration** - Provisioned VMs boot with OpenClaw running and externally reachable with token auth (completed 2026-02-26)
 - [ ] **Phase 3: Fastify Integration** - Fastify orchestrates full provisioning lifecycle through Go service with DB persistence
 - [ ] **Phase 4: Frontend Update** - Users access OpenClaw dashboard via button click, terminal UI removed
 
@@ -45,11 +45,11 @@ Plans:
   2. Go service generates a unique token per instance and configures OpenClaw gateway with that token before systemd service installation
   3. OpenClaw gateway runs as a systemd service bound to 0.0.0.0:18789 (not loopback default)
   4. Go service confirms OpenClaw is reachable from the public IP on port 18789 before reporting the instance as ready
-**Plans**: 1/2 plans complete
+**Plans:** 2/2 plans complete
 
 Plans:
 - [x] 02-01-PLAN.md — Cloud-init template, SSH client, OpenClaw config/token/systemd packages
-- [ ] 02-02-PLAN.md — Wire into provisioner runProvision, external health check, tests
+- [x] 02-02-PLAN.md — Wire into provisioner runProvision, external health check, tests
 
 ### Phase 3: Fastify Integration
 **Goal**: Fastify API orchestrates the full provisioning lifecycle through the Go service, storing all results in PostgreSQL
@@ -89,6 +89,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Go Provisioner Service | 0/3 | Complete    | 2026-02-26 |
-| 2. OpenClaw VM Configuration | 1/2 | In Progress | - |
+| 2. OpenClaw VM Configuration | 2/2 | Complete    | 2026-02-26 |
 | 3. Fastify Integration | 0/? | Not started | - |
 | 4. Frontend Update | 0/? | Not started | - |
