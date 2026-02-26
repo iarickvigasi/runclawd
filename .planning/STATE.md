@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: '2026-02-26T19:36:51Z'
+last_updated: '2026-02-26T19:45:53Z'
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 7
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State
@@ -22,20 +22,20 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 
 ## Current Position
 
-Phase: 3 of 4 (Fastify Integration)
-Plan: 1 of 2 in current phase
-Status: Executing phase 3
-Last activity: 2026-02-26 -- Completed 03-01 (data layer + ProvisionerService)
+Phase: 3 of 4 (Fastify Integration) -- COMPLETE
+Plan: 2 of 2 in current phase
+Status: Phase 3 complete, ready for phase 4
+Last activity: 2026-02-26 -- Completed 03-02 (provision/deprovision job rewrite)
 
-Progress: [████████░░] 75%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 6
-- Average duration: 3min
-- Total execution time: 19min
+- Total plans completed: 7
+- Average duration: 4min
+- Total execution time: 25min
 
 **By Phase:**
 
@@ -43,11 +43,11 @@ Progress: [████████░░] 75%
 | ----- | ----- | ----- | -------- |
 | 01    | 3/3   | 8min  | 3min     |
 | 02    | 2/2   | 7min  | 4min     |
-| 03    | 1/2   | 4min  | 4min     |
+| 03    | 2/2   | 10min | 5min     |
 
 **Recent Trend:**
 
-- Last 5 plans: 3min, 2min, 2min, 5min, 4min
+- Last 5 plans: 2min, 2min, 5min, 4min, 6min
 - Trend: stable
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -58,6 +58,7 @@ Progress: [████████░░] 75%
 | 02    | 01   | 2min     | 2     | 5     |
 | 02    | 02   | 5min     | 2     | 6     |
 | 03    | 01   | 4min     | 2     | 7     |
+| 03    | 02   | 6min     | 2     | 6     |
 
 _Updated after each plan completion_
 
@@ -91,6 +92,9 @@ Recent decisions affecting current work:
 - [Phase 03]: ProvisionerService uses native fetch (Node 20 built-in) matching HetznerService pattern
 - [Phase 03]: Go provisioner error format is flat {error: string} not nested like Hetzner API
 - [Phase 03]: Manual drizzle migration + snapshots due to interactive drizzle-kit generate prompt
+- [Phase 03]: mapGoStep translates Go provisioner steps to SSE-facing ProvisioningStep enum for frontend compatibility
+- [Phase 03]: Deprovision always falls back to HetznerService on any Go provisioner error (not just 404) for robustness
+- [Phase 03]: formatInstance strips openclawToken/sshPrivateKey from all API responses; dashboardUrl only shown when running
 
 ### Pending Todos
 
@@ -105,5 +109,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 03-01-PLAN.md (data layer + ProvisionerService). Ready for 03-02.
+Stopped at: Completed 03-02-PLAN.md (provision/deprovision job rewrite). Phase 3 complete. Ready for phase 4.
 Resume file: None

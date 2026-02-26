@@ -28,13 +28,13 @@ Requirements for v2 milestone. Each maps to roadmap phases.
 
 ### Fastify Integration
 
-- [ ] **INTG-01**: Fastify API calls Go provisioner service via HTTP to create instances (replacing direct Hetzner API calls)
-- [ ] **INTG-02**: Fastify API calls Go provisioner service to destroy instances
-- [ ] **INTG-03**: BullMQ provision job polls Go service for status and updates instance record in PostgreSQL
+- [x] **INTG-01**: Fastify API calls Go provisioner service via HTTP to create instances (replacing direct Hetzner API calls)
+- [x] **INTG-02**: Fastify API calls Go provisioner service to destroy instances
+- [x] **INTG-03**: BullMQ provision job polls Go service for status and updates instance record in PostgreSQL
 - [x] **INTG-04**: Instance DB record stores encrypted OpenClaw token (AES-256-GCM, same pattern as SSH keys)
 - [x] **INTG-05**: Instance DB record stores dashboard URL (http://IP:18789/#token=TOKEN)
 - [x] **INTG-06**: Instance API response includes dashboardUrl field when instance is running
-- [ ] **INTG-07**: Provisioning complete email (via Resend) includes dashboard URL
+- [x] **INTG-07**: Provisioning complete email (via Resend) includes dashboard URL
 
 ### Frontend
 
@@ -107,13 +107,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | OCFG-04     | Phase 2 | Complete |
 | OCFG-05     | Phase 2 | Complete |
 | OCFG-06     | Phase 2 | Complete |
-| INTG-01     | Phase 3 | Pending  |
-| INTG-02     | Phase 3 | Pending  |
-| INTG-03     | Phase 3 | Pending  |
+| INTG-01     | Phase 3 | Complete |
+| INTG-02     | Phase 3 | Complete |
+| INTG-03     | Phase 3 | Complete |
 | INTG-04     | Phase 3 | Complete |
 | INTG-05     | Phase 3 | Complete |
 | INTG-06     | Phase 3 | Complete |
-| INTG-07     | Phase 3 | Pending  |
+| INTG-07     | Phase 3 | Complete |
 | FRNT-01     | Phase 4 | Pending  |
 | FRNT-02     | Phase 4 | Pending  |
 | FRNT-03     | Phase 4 | Pending  |
