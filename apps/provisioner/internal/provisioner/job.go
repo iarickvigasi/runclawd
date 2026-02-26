@@ -25,6 +25,8 @@ type Job struct {
 	SSHKeyID      string    `json:"ssh_key_id,omitempty"`
 	PublicIP      string    `json:"public_ip,omitempty"`
 	SSHPrivateKey string    `json:"ssh_private_key,omitempty"` // PEM format, returned to caller
+	Token         string    `json:"token,omitempty"`           // OpenClaw auth token (returned to Fastify in Phase 3)
+	DashboardURL  string    `json:"dashboard_url,omitempty"`   // Full URL: http://<ip>:18789/#token=<token>
 	Error         string    `json:"error,omitempty"`
 	UpdatedAt     time.Time `json:"updated_at"`
 }

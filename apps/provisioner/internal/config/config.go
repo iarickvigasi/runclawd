@@ -8,6 +8,7 @@ type Config struct {
 	HetznerImage      string `env:"HETZNER_IMAGE"      envDefault:"ubuntu-24.04"`
 	HetznerLocation   string `env:"HETZNER_LOCATION"   envDefault:"hel1"`
 	InternalAuthToken string `env:"INTERNAL_AUTH_TOKEN,required"`
+	AnthropicAPIKey   string `env:"ANTHROPIC_API_KEY"  envDefault:""`
 	LogLevel          string `env:"LOG_LEVEL"          envDefault:"info"`
 }
 

@@ -1,19 +1,41 @@
 package provisioner_test
 
 import (
+	"context"
 	"log/slog"
 	"testing"
 	"time"
 
 	"github.com/clawdbot/provisioner/internal/config"
+	"github.com/clawdbot/provisioner/internal/openclaw"
 	"github.com/clawdbot/provisioner/internal/provider"
 	"github.com/clawdbot/provisioner/internal/provisioner"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
+// mockConfigureResult returns a fake ConfigureResult for testing.
+func mockConfigureResult() *openclaw.ConfigureResult {
+	return &openclaw.ConfigureResult{
+		Token:        "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+		DashboardURL: "http://1.2.3.4:18789/#token=abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+	}
+}
+
+// successConfigureFunc is a ConfigureFunc that always succeeds with a fake result.
+func successConfigureFunc(_ context.Context, _ openclaw.ConfigureOpts) (*openclaw.ConfigureResult, error) {
+	return mockConfigureResult(), nil
+}
+
+// successVerifyHealthFunc is a VerifyHealthFunc that always succeeds.
+func successVerifyHealthFunc(_ context.Context, _ string) error {
+	return nil
+}
+
 // newTestProvisioner creates a Provisioner with the given MockProvider and
-// sensible test defaults. Returns the provisioner and store for assertions.
+// sensible test defaults. Injects mock configureFunc and verifyHealthFunc so
+// tests do not require real SSH or HTTP connections. Returns the provisioner
+// and store for assertions.
 func newTestProvisioner(t *testing.T, mock *provider.MockProvider) (*provisioner.Provisioner, *provisioner.Store) {
 	t.Helper()
 	store := provisioner.NewStore()
@@ -24,6 +46,8 @@ func newTestProvisioner(t *testing.T, mock *provider.MockProvider) (*provisioner
 	}
 	logger := slog.Default()
 	p := provisioner.NewProvisioner(mock, store, cfg, logger)
+	p.SetConfigureFunc(successConfigureFunc)
+	p.SetVerifyHealthFunc(successVerifyHealthFunc)
 	return p, store
 }
 
@@ -110,6 +134,8 @@ func TestDeprovisionSuccess(t *testing.T) {
 		HetznerLocation: "hel1",
 	}
 	prov := provisioner.NewProvisioner(mock, store, cfg, slog.Default())
+	prov.SetConfigureFunc(successConfigureFunc)
+	prov.SetVerifyHealthFunc(successVerifyHealthFunc)
 
 	err := prov.StartDeprovision("inst-deprov")
 	require.NoError(t, err)

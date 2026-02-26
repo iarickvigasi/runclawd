@@ -4,24 +4,39 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"time"
 
+	"github.com/clawdbot/provisioner/internal/cloudinit"
 	"github.com/clawdbot/provisioner/internal/config"
+	"github.com/clawdbot/provisioner/internal/openclaw"
 	"github.com/clawdbot/provisioner/internal/provider"
 )
 
 const (
-	provisionTimeout   = 10 * time.Minute
+	provisionTimeout   = 15 * time.Minute
 	deprovisionTimeout = 5 * time.Minute
 )
+
+// ConfigureFunc is the signature for the VM configuration step. The default
+// implementation calls openclaw.ConfigureVM. Tests can inject a mock to avoid
+// requiring a real SSH connection.
+type ConfigureFunc func(ctx context.Context, opts openclaw.ConfigureOpts) (*openclaw.ConfigureResult, error)
+
+// VerifyHealthFunc is the signature for the external health verification step.
+// The default implementation performs HTTP GET to port 18789. Tests can inject
+// a mock to avoid requiring a running gateway.
+type VerifyHealthFunc func(ctx context.Context, publicIP string) error
 
 // Provisioner orchestrates async provisioning and deprovisioning using a
 // Provider for cloud operations and a Store for job state tracking.
 type Provisioner struct {
-	provider provider.Provider
-	store    *Store
-	config   *config.Config
-	logger   *slog.Logger
+	provider        provider.Provider
+	store           *Store
+	config          *config.Config
+	logger          *slog.Logger
+	configureFunc   ConfigureFunc   // nil = use openclaw.ConfigureVM
+	verifyHealthFunc VerifyHealthFunc // nil = use verifyExternalHealth
 }
 
 // NewProvisioner creates a new Provisioner with the given dependencies.
@@ -32,6 +47,16 @@ func NewProvisioner(p provider.Provider, s *Store, cfg *config.Config, logger *s
 		config:   cfg,
 		logger:   logger,
 	}
+}
+
+// SetConfigureFunc sets a custom ConfigureFunc (used for testing).
+func (p *Provisioner) SetConfigureFunc(fn ConfigureFunc) {
+	p.configureFunc = fn
+}
+
+// SetVerifyHealthFunc sets a custom VerifyHealthFunc (used for testing).
+func (p *Provisioner) SetVerifyHealthFunc(fn VerifyHealthFunc) {
+	p.verifyHealthFunc = fn
 }
 
 // Store returns the underlying job store for read-only access (e.g. by HTTP handlers).
@@ -56,8 +81,9 @@ func (p *Provisioner) StartProvision(instanceID, serverType string, volumeSize i
 }
 
 // runProvision executes the provisioning sequence in a goroutine with panic
-// recovery. It generates an SSH key, calls the provider, and updates the job
-// at each step. On failure it triggers compensating transaction cleanup.
+// recovery. It generates an SSH key, calls the provider, configures OpenClaw
+// via SSH, verifies the gateway is reachable, and updates the job at each step.
+// On failure it triggers compensating transaction cleanup.
 func (p *Provisioner) runProvision(instanceID, serverType string, volumeSize int, region, userData string) {
 	ctx, cancel := context.WithTimeout(context.Background(), provisionTimeout)
 	defer cancel()
@@ -78,6 +104,11 @@ func (p *Provisioner) runProvision(instanceID, serverType string, volumeSize int
 			}
 		}
 	}()
+
+	// Generate cloud-init user-data if not provided by caller.
+	if userData == "" {
+		userData = cloudinit.GenerateUserData()
+	}
 
 	// Step 1: Generate SSH key pair.
 	p.updateJob(instanceID, StatusRunning, "creating_ssh_key", 10, "Generating SSH key pair...")
@@ -116,7 +147,55 @@ func (p *Provisioner) runProvision(instanceID, serverType string, volumeSize int
 		return
 	}
 
-	// Step 3: Mark complete with all resource IDs.
+	// Step 3: SSH + cloud-init wait + OpenClaw configuration.
+	p.updateJob(instanceID, StatusRunning, "waiting_cloud_init", 50, "Connecting via SSH, waiting for cloud-init...")
+
+	configureFn := p.configureFunc
+	if configureFn == nil {
+		configureFn = openclaw.ConfigureVM
+	}
+
+	configResult, err := configureFn(ctx, openclaw.ConfigureOpts{
+		IP:            result.PublicIP,
+		PrivateKeyPEM: keyPair.PrivateKey,
+		AnthropicKey:  p.config.AnthropicAPIKey,
+		Logger:        p.logger,
+	})
+	if err != nil {
+		// Store resource IDs in job before failing so cleanup can delete them.
+		if job, ok := p.store.Get(instanceID); ok {
+			job.ServerID = result.ServerID
+			job.VolumeID = result.VolumeID
+			job.SSHKeyID = result.SSHKeyID
+			job.PublicIP = result.PublicIP
+			p.store.Set(job)
+		}
+		p.failJob(ctx, instanceID, "configure OpenClaw", err)
+		return
+	}
+
+	// Step 4: External health verification.
+	p.updateJob(instanceID, StatusRunning, "verifying_health", 90, "Verifying OpenClaw is reachable...")
+
+	verifyFn := p.verifyHealthFunc
+	if verifyFn == nil {
+		verifyFn = verifyExternalHealth
+	}
+
+	if err := verifyFn(ctx, result.PublicIP); err != nil {
+		// Store resource IDs in job before failing so cleanup can delete them.
+		if job, ok := p.store.Get(instanceID); ok {
+			job.ServerID = result.ServerID
+			job.VolumeID = result.VolumeID
+			job.SSHKeyID = result.SSHKeyID
+			job.PublicIP = result.PublicIP
+			p.store.Set(job)
+		}
+		p.failJob(ctx, instanceID, "verify external health", err)
+		return
+	}
+
+	// Step 5: Mark complete with all resource IDs and OpenClaw details.
 	job, ok := p.store.Get(instanceID)
 	if !ok {
 		p.logger.Error("job disappeared from store during provisioning", "instance_id", instanceID)
@@ -132,6 +211,8 @@ func (p *Provisioner) runProvision(instanceID, serverType string, volumeSize int
 	job.SSHKeyID = result.SSHKeyID
 	job.PublicIP = result.PublicIP
 	job.SSHPrivateKey = keyPair.PrivateKey
+	job.Token = configResult.Token
+	job.DashboardURL = configResult.DashboardURL
 	job.UpdatedAt = time.Now().UTC()
 	p.store.Set(job)
 
@@ -140,7 +221,50 @@ func (p *Provisioner) runProvision(instanceID, serverType string, volumeSize int
 		"server_id", result.ServerID,
 		"volume_id", result.VolumeID,
 		"public_ip", result.PublicIP,
+		"dashboard_url", configResult.DashboardURL,
 	)
+}
+
+// verifyExternalHealth performs an HTTP GET to the OpenClaw gateway on port
+// 18789 from outside the VM. This verifies the gateway is reachable through
+// the firewall and bound to the correct interface.
+func verifyExternalHealth(ctx context.Context, publicIP string) error {
+	client := &http.Client{Timeout: 10 * time.Second}
+
+	const maxRetries = 5
+	const retryDelay = 3 * time.Second
+	url := fmt.Sprintf("http://%s:18789/", publicIP)
+
+	var lastErr error
+	for i := 0; i < maxRetries; i++ {
+		if i > 0 {
+			select {
+			case <-time.After(retryDelay):
+			case <-ctx.Done():
+				return fmt.Errorf("external health check cancelled: %w", ctx.Err())
+			}
+		}
+
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+		if err != nil {
+			return fmt.Errorf("create request: %w", err)
+		}
+
+		resp, err := client.Do(req)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		resp.Body.Close()
+
+		if resp.StatusCode == http.StatusOK {
+			return nil
+		}
+
+		lastErr = fmt.Errorf("unexpected status %d", resp.StatusCode)
+	}
+
+	return fmt.Errorf("gateway not reachable at %s after %d attempts: %w", url, maxRetries, lastErr)
 }
 
 // StartDeprovision launches a goroutine to destroy all resources for the
