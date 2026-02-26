@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in-progress
-last_updated: "2026-02-26T16:55:35Z"
+last_updated: "2026-02-26T17:03:30Z"
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State
@@ -23,28 +23,28 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 ## Current Position
 
 Phase: 2 of 4 (OpenClaw VM Configuration)
-Plan: 1 of 2 in current phase
-Status: In Progress
-Last activity: 2026-02-26 -- Completed 02-01-PLAN.md
+Plan: 2 of 2 in current phase
+Status: Phase Complete
+Last activity: 2026-02-26 -- Completed 02-02-PLAN.md
 
-Progress: [████████░░] 80%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: 3min
-- Total execution time: 10min
+- Total execution time: 15min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01 | 3/3 | 8min | 3min |
-| 02 | 1/2 | 2min | 2min |
+| 02 | 2/2 | 7min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 3min, 3min, 2min, 2min
+- Last 5 plans: 3min, 3min, 2min, 2min, 5min
 - Trend: stable
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -53,6 +53,7 @@ Progress: [████████░░] 80%
 | 01 | 02 | 3min | 2 | 8 |
 | 01 | 03 | 2min | 2 | 4 |
 | 02 | 01 | 2min | 2 | 5 |
+| 02 | 02 | 5min | 2 | 6 |
 
 *Updated after each plan completion*
 
@@ -80,6 +81,9 @@ Recent decisions affecting current work:
 - [Phase 02]: System-level systemd unit in /etc/systemd/system/ (not user-level) for root on always-on VMs
 - [Phase 02]: Heredoc-based file writing via SSH to avoid shell escaping issues with JSON content
 - [Phase 02]: Goroutine+channel pattern for WaitCloudInit to support context cancellation
+- [Phase 02]: ConfigureFunc/VerifyHealthFunc testability hooks on Provisioner struct for mocking SSH and HTTP in tests
+- [Phase 02]: Resource IDs stored on job before failJob so cleanup can delete partial resources after configure/health failures
+- [Phase 02]: Cloud-init user-data auto-generated when caller passes empty string (backward compatible)
 
 ### Pending Todos
 
@@ -94,5 +98,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 02-01-PLAN.md
+Stopped at: Completed 02-02-PLAN.md (Phase 2 complete)
 Resume file: .planning/phases/02-openclaw-vm-configuration/.continue-here.md

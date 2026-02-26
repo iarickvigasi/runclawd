@@ -20,11 +20,11 @@ Requirements for v2 milestone. Each maps to roadmap phases.
 ### OpenClaw Configuration
 
 - [x] **OCFG-01**: Cloud-init installs base packages (Node.js, OpenClaw) on VM boot
-- [ ] **OCFG-02**: Go service SSHes into VM after boot and waits for cloud-init completion before configuring
+- [x] **OCFG-02**: Go service SSHes into VM after boot and waits for cloud-init completion before configuring
 - [x] **OCFG-03**: Go service generates unique 256-bit token per instance and configures OpenClaw gateway with token auth
 - [x] **OCFG-04**: Go service sets OpenClaw gateway bind address to 0.0.0.0 (not loopback default)
 - [x] **OCFG-05**: Go service configures and enables OpenClaw as a systemd service
-- [ ] **OCFG-06**: Go service verifies OpenClaw is reachable on port 18789 from public IP before marking instance as ready
+- [x] **OCFG-06**: Go service verifies OpenClaw is reachable on port 18789 from public IP before marking instance as ready
 
 ### Fastify Integration
 
@@ -102,11 +102,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PROV-06 | Phase 1 | Complete |
 | PROV-07 | Phase 1 | Complete |
 | OCFG-01 | Phase 2 | Complete |
-| OCFG-02 | Phase 2 | Pending |
+| OCFG-02 | Phase 2 | Complete |
 | OCFG-03 | Phase 2 | Complete |
 | OCFG-04 | Phase 2 | Complete |
 | OCFG-05 | Phase 2 | Complete |
-| OCFG-06 | Phase 2 | Pending |
+| OCFG-06 | Phase 2 | Complete |
 | INTG-01 | Phase 3 | Pending |
 | INTG-02 | Phase 3 | Pending |
 | INTG-03 | Phase 3 | Pending |
