@@ -174,7 +174,10 @@ func (p *Provisioner) runProvision(instanceID, serverType string, volumeSize int
 		return
 	}
 
-	// Step 4: External health verification.
+	// Step 4: OpenClaw configured, preparing health verification.
+	p.updateJob(instanceID, StatusRunning, "configuring_openclaw", 70, "OpenClaw gateway configured, verifying...")
+
+	// Step 5: External health verification.
 	p.updateJob(instanceID, StatusRunning, "verifying_health", 90, "Verifying OpenClaw is reachable...")
 
 	verifyFn := p.verifyHealthFunc
