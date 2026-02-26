@@ -9,13 +9,13 @@ Requirements for v2 milestone. Each maps to roadmap phases.
 
 ### Go Provisioner
 
-- [ ] **PROV-01**: Go service creates Hetzner VM via hcloud-go v2 with correct server type matching user's plan
+- [x] **PROV-01**: Go service creates Hetzner VM via hcloud-go v2 with correct server type matching user's plan
 - [ ] **PROV-02**: Go service destroys Hetzner VM and cleans up all associated resources (server, volume, SSH key)
 - [x] **PROV-03**: Go service exposes HTTP API with endpoints for provision, deprovision, and status
 - [x] **PROV-04**: Go service returns provisioning status (pending, creating, configuring, ready, failed) via polling
 - [x] **PROV-05**: Go service implements Provider interface abstracting cloud operations for future multi-provider support
-- [ ] **PROV-06**: Go service tags all Hetzner resources with instance ID and managed-by label for orphan reconciliation
-- [ ] **PROV-07**: Go service cleans up partial resources on provisioning failure (compensating transactions)
+- [x] **PROV-06**: Go service tags all Hetzner resources with instance ID and managed-by label for orphan reconciliation
+- [x] **PROV-07**: Go service cleans up partial resources on provisioning failure (compensating transactions)
 
 ### OpenClaw Configuration
 
@@ -94,13 +94,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PROV-01 | Phase 1 | Pending |
+| PROV-01 | Phase 1 | Complete |
 | PROV-02 | Phase 1 | Pending |
 | PROV-03 | Phase 1 | Complete |
 | PROV-04 | Phase 1 | Complete |
 | PROV-05 | Phase 1 | Complete |
-| PROV-06 | Phase 1 | Pending |
-| PROV-07 | Phase 1 | Pending |
+| PROV-06 | Phase 1 | Complete |
+| PROV-07 | Phase 1 | Complete |
 | OCFG-01 | Phase 2 | Pending |
 | OCFG-02 | Phase 2 | Pending |
 | OCFG-03 | Phase 2 | Pending |

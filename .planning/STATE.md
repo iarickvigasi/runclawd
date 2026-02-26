@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: unknown
-last_updated: "2026-02-26T15:57:57.526Z"
+status: executing
+last_updated: "2026-02-26T16:03:16Z"
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -23,32 +23,33 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 ## Current Position
 
 Phase: 1 of 4 (Go Provisioner Service)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: Executing
-Last activity: 2026-02-26 -- Completed 01-01-PLAN.md
+Last activity: 2026-02-26 -- Completed 01-02-PLAN.md
 
-Progress: [███░░░░░░░] 33%
+Progress: [██████░░░░] 67%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
+- Total plans completed: 2
 - Average duration: 3min
-- Total execution time: 3min
+- Total execution time: 6min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01 | 1/3 | 3min | 3min |
+| 01 | 2/3 | 6min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 3min
+- Last 5 plans: 3min, 3min
 - Trend: starting
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
 | 01 | 01 | 3min | 2 | 11 |
+| 01 | 02 | 3min | 2 | 8 |
 
 *Updated after each plan completion*
 
@@ -68,6 +69,9 @@ Recent decisions affecting current work:
 - [Phase 01]: Provider interface uses string IDs (not int64) to stay cloud-agnostic
 - [Phase 01]: Health endpoint outside auth middleware for unauthenticated load balancer probes
 - [Phase 01]: Added StatusDeprovisioning to JobStatus enum for proper deprovision lifecycle tracking
+- [Phase 01]: Labels via buildLabels() helper ensuring all resource types get consistent managed-by/instance-id tags
+- [Phase 01]: Provisioner owns job lifecycle; Handler delegates instead of direct store manipulation
+- [Phase 01]: SSH key generation in provider package (cloud-agnostic), not hetzner subpackage
 
 ### Pending Todos
 
@@ -82,5 +86,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 01-01-PLAN.md (Go module scaffolding, Provider interface, job store, HTTP API skeleton)
+Stopped at: Completed 01-02-PLAN.md (HetznerProvider, SSH key generation, Provisioner orchestrator, compensating transactions)
 Resume file: None
