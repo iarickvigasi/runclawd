@@ -11,6 +11,7 @@ import (
 
 	"github.com/clawdbot/provisioner/internal/api"
 	"github.com/clawdbot/provisioner/internal/config"
+	"github.com/clawdbot/provisioner/internal/provider/hetzner"
 	"github.com/clawdbot/provisioner/internal/provisioner"
 )
 
@@ -38,8 +39,12 @@ func main() {
 	slog.SetDefault(logger)
 
 	// Initialize dependencies.
+	hetznerProvider := hetzner.NewHetznerProvider(cfg.HetznerAPIToken)
+	logger.Info("using Hetzner provider")
+
 	store := provisioner.NewStore()
-	handler := api.NewHandler(store, nil, cfg, logger) // nil provider; wired in Plan 02
+	prov := provisioner.NewProvisioner(hetznerProvider, store, cfg, logger)
+	handler := api.NewHandler(prov, cfg, logger)
 	router := api.NewRouter(handler, cfg.InternalAuthToken)
 
 	// Start HTTP server.
