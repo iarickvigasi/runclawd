@@ -2,6 +2,7 @@ package provisioner_test
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"testing"
 	"time"
@@ -185,4 +186,128 @@ func TestProvisionConcurrent(t *testing.T) {
 	}
 
 	assert.Equal(t, 3, mock.ProvisionCalls())
+}
+
+// --- New tests for Phase 2 Plan 02 ---
+
+func TestProvisionComplete_HasTokenAndDashboardURL(t *testing.T) {
+	mock := provider.NewMockProvider()
+	p, store := newTestProvisioner(t, mock)
+
+	p.StartProvision("inst-token", "cx23", 40, "hel1", "")
+
+	job := pollJob(t, store, "inst-token", 5*time.Second, func(j *provisioner.Job) bool {
+		return j.Status == provisioner.StatusDone
+	})
+
+	require.NotNil(t, job, "job should exist in store")
+	assert.Equal(t, provisioner.StatusDone, job.Status)
+
+	// Token should be 64 hex characters (32 bytes).
+	assert.Len(t, job.Token, 64, "token should be 64 hex chars")
+
+	// DashboardURL should contain the public IP and token.
+	assert.Contains(t, job.DashboardURL, job.PublicIP, "dashboard URL should contain public IP")
+	assert.Contains(t, job.DashboardURL, job.Token, "dashboard URL should contain token")
+	assert.Contains(t, job.DashboardURL, ":18789/", "dashboard URL should use port 18789")
+}
+
+func TestProvisionSteps(t *testing.T) {
+	mock := provider.NewMockProvider()
+	mock.ProvisionDelay = 100 * time.Millisecond
+	p, store := newTestProvisioner(t, mock)
+
+	// Track all steps seen during provisioning.
+	stepsObserved := make(map[string]bool)
+
+	p.StartProvision("inst-steps", "cx23", 40, "hel1", "")
+
+	// Poll rapidly to capture step transitions.
+	deadline := time.Now().Add(5 * time.Second)
+	var finalJob *provisioner.Job
+	for time.Now().Before(deadline) {
+		job, ok := store.Get("inst-steps")
+		if ok {
+			stepsObserved[job.Step] = true
+			if job.Status == provisioner.StatusDone {
+				finalJob = job
+				break
+			}
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	require.NotNil(t, finalJob, "job should reach done status")
+
+	// Verify key steps were observed (we may not catch all due to timing,
+	// but the final state must be complete).
+	assert.Equal(t, "complete", finalJob.Step)
+	assert.Equal(t, 100, finalJob.Percent)
+	assert.NotEmpty(t, finalJob.Token)
+	assert.NotEmpty(t, finalJob.DashboardURL)
+	assert.NotEmpty(t, finalJob.ServerID)
+	assert.NotEmpty(t, finalJob.SSHPrivateKey)
+
+	// At minimum, we should observe "creating_ssh_key" (first step) and "complete" (last step).
+	assert.True(t, stepsObserved["complete"], "should observe 'complete' step")
+}
+
+func TestProvisionConfigureFails(t *testing.T) {
+	mock := provider.NewMockProvider()
+	store := provisioner.NewStore()
+	cfg := &config.Config{
+		Port:            "7000",
+		HetznerImage:    "ubuntu-24.04",
+		HetznerLocation: "hel1",
+	}
+	p := provisioner.NewProvisioner(mock, store, cfg, slog.Default())
+
+	// Inject a configureFunc that always fails.
+	p.SetConfigureFunc(func(_ context.Context, _ openclaw.ConfigureOpts) (*openclaw.ConfigureResult, error) {
+		return nil, fmt.Errorf("mock SSH connection refused")
+	})
+	p.SetVerifyHealthFunc(successVerifyHealthFunc)
+
+	p.StartProvision("inst-cfg-fail", "cx23", 40, "hel1", "")
+
+	job := pollJob(t, store, "inst-cfg-fail", 5*time.Second, func(j *provisioner.Job) bool {
+		return j.Status == provisioner.StatusError
+	})
+
+	require.NotNil(t, job, "job should exist in store")
+	assert.Equal(t, provisioner.StatusError, job.Status)
+	assert.Contains(t, job.Error, "configure OpenClaw", "error should mention configure step")
+
+	// Cleanup should have been triggered since resources were created.
+	assert.GreaterOrEqual(t, mock.DeleteCalls(), 1, "cleanup should call Delete for partial resources")
+}
+
+func TestProvisionHealthCheckFails(t *testing.T) {
+	mock := provider.NewMockProvider()
+	store := provisioner.NewStore()
+	cfg := &config.Config{
+		Port:            "7000",
+		HetznerImage:    "ubuntu-24.04",
+		HetznerLocation: "hel1",
+	}
+	p := provisioner.NewProvisioner(mock, store, cfg, slog.Default())
+
+	// Configure succeeds but external health check fails.
+	p.SetConfigureFunc(successConfigureFunc)
+	p.SetVerifyHealthFunc(func(_ context.Context, _ string) error {
+		return fmt.Errorf("gateway not reachable")
+	})
+
+	p.StartProvision("inst-health-fail", "cx23", 40, "hel1", "")
+
+	job := pollJob(t, store, "inst-health-fail", 5*time.Second, func(j *provisioner.Job) bool {
+		return j.Status == provisioner.StatusError
+	})
+
+	require.NotNil(t, job, "job should exist in store")
+	assert.Equal(t, provisioner.StatusError, job.Status)
+	assert.Contains(t, job.Error, "verify external health", "error should mention health check step")
+
+	// Cleanup should be triggered.
+	assert.GreaterOrEqual(t, mock.DeleteCalls(), 1, "cleanup should call Delete for resources")
 }
