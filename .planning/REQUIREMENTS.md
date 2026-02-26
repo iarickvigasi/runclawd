@@ -31,9 +31,9 @@ Requirements for v2 milestone. Each maps to roadmap phases.
 - [ ] **INTG-01**: Fastify API calls Go provisioner service via HTTP to create instances (replacing direct Hetzner API calls)
 - [ ] **INTG-02**: Fastify API calls Go provisioner service to destroy instances
 - [ ] **INTG-03**: BullMQ provision job polls Go service for status and updates instance record in PostgreSQL
-- [ ] **INTG-04**: Instance DB record stores encrypted OpenClaw token (AES-256-GCM, same pattern as SSH keys)
-- [ ] **INTG-05**: Instance DB record stores dashboard URL (http://IP:18789/#token=TOKEN)
-- [ ] **INTG-06**: Instance API response includes dashboardUrl field when instance is running
+- [x] **INTG-04**: Instance DB record stores encrypted OpenClaw token (AES-256-GCM, same pattern as SSH keys)
+- [x] **INTG-05**: Instance DB record stores dashboard URL (http://IP:18789/#token=TOKEN)
+- [x] **INTG-06**: Instance API response includes dashboardUrl field when instance is running
 - [ ] **INTG-07**: Provisioning complete email (via Resend) includes dashboard URL
 
 ### Frontend
@@ -77,53 +77,55 @@ Deferred to future release. Tracked but not in current roadmap.
 
 Explicitly excluded. Documented to prevent scope creep.
 
-| Feature | Reason |
-|---------|--------|
-| Terminal / SSH access for users | Replaced by OpenClaw dashboard; reduces attack surface |
-| Shared multi-tenant VMs | Destroys isolation; security risk |
-| In-platform AI chat UI | Duplicates OpenClaw's own dashboard; maintenance burden |
-| Mobile app | Web-first; direct URL works on mobile browsers |
-| Video/media hosting on VPS | Not relevant to AI gateway use case |
-| Multi-provider at launch | Go interface prepared but only Hetzner implemented |
-| OIDC auth at launch | Token auth sufficient for v2; deferred to future |
-| Backup system at launch | Complex, not critical for initial v2 launch |
+| Feature                         | Reason                                                  |
+| ------------------------------- | ------------------------------------------------------- |
+| Terminal / SSH access for users | Replaced by OpenClaw dashboard; reduces attack surface  |
+| Shared multi-tenant VMs         | Destroys isolation; security risk                       |
+| In-platform AI chat UI          | Duplicates OpenClaw's own dashboard; maintenance burden |
+| Mobile app                      | Web-first; direct URL works on mobile browsers          |
+| Video/media hosting on VPS      | Not relevant to AI gateway use case                     |
+| Multi-provider at launch        | Go interface prepared but only Hetzner implemented      |
+| OIDC auth at launch             | Token auth sufficient for v2; deferred to future        |
+| Backup system at launch         | Complex, not critical for initial v2 launch             |
 
 ## Traceability
 
 Which phases cover which requirements. Updated during roadmap creation.
 
-| Requirement | Phase | Status |
-|-------------|-------|--------|
-| PROV-01 | Phase 1 | Complete |
-| PROV-02 | Phase 1 | Complete |
-| PROV-03 | Phase 1 | Complete |
-| PROV-04 | Phase 1 | Complete |
-| PROV-05 | Phase 1 | Complete |
-| PROV-06 | Phase 1 | Complete |
-| PROV-07 | Phase 1 | Complete |
-| OCFG-01 | Phase 2 | Complete |
-| OCFG-02 | Phase 2 | Complete |
-| OCFG-03 | Phase 2 | Complete |
-| OCFG-04 | Phase 2 | Complete |
-| OCFG-05 | Phase 2 | Complete |
-| OCFG-06 | Phase 2 | Complete |
-| INTG-01 | Phase 3 | Pending |
-| INTG-02 | Phase 3 | Pending |
-| INTG-03 | Phase 3 | Pending |
-| INTG-04 | Phase 3 | Pending |
-| INTG-05 | Phase 3 | Pending |
-| INTG-06 | Phase 3 | Pending |
-| INTG-07 | Phase 3 | Pending |
-| FRNT-01 | Phase 4 | Pending |
-| FRNT-02 | Phase 4 | Pending |
-| FRNT-03 | Phase 4 | Pending |
-| FRNT-04 | Phase 4 | Pending |
+| Requirement | Phase   | Status   |
+| ----------- | ------- | -------- |
+| PROV-01     | Phase 1 | Complete |
+| PROV-02     | Phase 1 | Complete |
+| PROV-03     | Phase 1 | Complete |
+| PROV-04     | Phase 1 | Complete |
+| PROV-05     | Phase 1 | Complete |
+| PROV-06     | Phase 1 | Complete |
+| PROV-07     | Phase 1 | Complete |
+| OCFG-01     | Phase 2 | Complete |
+| OCFG-02     | Phase 2 | Complete |
+| OCFG-03     | Phase 2 | Complete |
+| OCFG-04     | Phase 2 | Complete |
+| OCFG-05     | Phase 2 | Complete |
+| OCFG-06     | Phase 2 | Complete |
+| INTG-01     | Phase 3 | Pending  |
+| INTG-02     | Phase 3 | Pending  |
+| INTG-03     | Phase 3 | Pending  |
+| INTG-04     | Phase 3 | Complete |
+| INTG-05     | Phase 3 | Complete |
+| INTG-06     | Phase 3 | Complete |
+| INTG-07     | Phase 3 | Pending  |
+| FRNT-01     | Phase 4 | Pending  |
+| FRNT-02     | Phase 4 | Pending  |
+| FRNT-03     | Phase 4 | Pending  |
+| FRNT-04     | Phase 4 | Pending  |
 
 **Coverage:**
+
 - v1 requirements: 24 total
 - Mapped to phases: 24
 - Unmapped: 0
 
 ---
-*Requirements defined: 2026-02-26*
-*Last updated: 2026-02-26 after roadmap creation*
+
+_Requirements defined: 2026-02-26_
+_Last updated: 2026-02-26 after roadmap creation_
