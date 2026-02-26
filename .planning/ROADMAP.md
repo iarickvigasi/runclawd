@@ -45,11 +45,11 @@ Plans:
   2. Go service generates a unique token per instance and configures OpenClaw gateway with that token before systemd service installation
   3. OpenClaw gateway runs as a systemd service bound to 0.0.0.0:18789 (not loopback default)
   4. Go service confirms OpenClaw is reachable from the public IP on port 18789 before reporting the instance as ready
-**Plans**: TBD
+**Plans**: 1/2 plans complete
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [x] 02-01-PLAN.md — Cloud-init template, SSH client, OpenClaw config/token/systemd packages
+- [ ] 02-02-PLAN.md — Wire into provisioner runProvision, external health check, tests
 
 ### Phase 3: Fastify Integration
 **Goal**: Fastify API orchestrates the full provisioning lifecycle through the Go service, storing all results in PostgreSQL
@@ -89,6 +89,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Go Provisioner Service | 0/3 | Complete    | 2026-02-26 |
-| 2. OpenClaw VM Configuration | 0/? | Not started | - |
+| 2. OpenClaw VM Configuration | 1/2 | In Progress | - |
 | 3. Fastify Integration | 0/? | Not started | - |
 | 4. Frontend Update | 0/? | Not started | - |

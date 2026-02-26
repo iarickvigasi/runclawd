@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: unknown
-last_updated: "2026-02-26T16:12:25.926Z"
+status: in-progress
+last_updated: "2026-02-26T16:55:35Z"
 progress:
-  total_phases: 1
+  total_phases: 2
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 5
+  completed_plans: 4
 ---
 
 # Project State
@@ -18,32 +18,33 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-26)
 
 **Core value:** Users can go from payment to a working OpenClaw AI dashboard in minutes, with zero technical setup.
-**Current focus:** Phase 1: Go Provisioner Service
+**Current focus:** Phase 2: OpenClaw VM Configuration
 
 ## Current Position
 
-Phase: 1 of 4 (Go Provisioner Service) -- COMPLETE
-Plan: 3 of 3 in current phase
-Status: Phase Complete
-Last activity: 2026-02-26 -- Completed 01-03-PLAN.md
+Phase: 2 of 4 (OpenClaw VM Configuration)
+Plan: 1 of 2 in current phase
+Status: In Progress
+Last activity: 2026-02-26 -- Completed 02-01-PLAN.md
 
-Progress: [██████████] 100%
+Progress: [████████░░] 80%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: 3min
-- Total execution time: 8min
+- Total execution time: 10min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01 | 3/3 | 8min | 3min |
+| 02 | 1/2 | 2min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 3min, 3min, 2min
+- Last 5 plans: 3min, 3min, 2min, 2min
 - Trend: stable
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -51,6 +52,7 @@ Progress: [██████████] 100%
 | 01 | 01 | 3min | 2 | 11 |
 | 01 | 02 | 3min | 2 | 8 |
 | 01 | 03 | 2min | 2 | 4 |
+| 02 | 01 | 2min | 2 | 5 |
 
 *Updated after each plan completion*
 
@@ -74,6 +76,10 @@ Recent decisions affecting current work:
 - [Phase 01]: Provisioner owns job lifecycle; Handler delegates instead of direct store manipulation
 - [Phase 01]: SSH key generation in provider package (cloud-agnostic), not hetzner subpackage
 - [Phase 01]: Atomic counters (sync/atomic) for MockProvider call tracking -- simpler and race-free vs mutex
+- [Phase 02]: Raw string literal for cloud-init (no text/template since no per-instance variables)
+- [Phase 02]: System-level systemd unit in /etc/systemd/system/ (not user-level) for root on always-on VMs
+- [Phase 02]: Heredoc-based file writing via SSH to avoid shell escaping issues with JSON content
+- [Phase 02]: Goroutine+channel pattern for WaitCloudInit to support context cancellation
 
 ### Pending Todos
 
@@ -88,5 +94,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 01-03-PLAN.md (MockProvider, provisioner tests, HTTP handler tests, Dockerfile)
-Resume file: None
+Stopped at: Completed 02-01-PLAN.md
+Resume file: .planning/phases/02-openclaw-vm-configuration/.continue-here.md
