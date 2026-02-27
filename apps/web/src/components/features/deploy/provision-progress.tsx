@@ -27,8 +27,9 @@ const STEP_ORDER: Record<ProvisioningStep, number> = {
   installing_packages: 4,
   installing_docker: 5,
   connecting_network: 6,
-  health_check: 7,
-  complete: 8,
+  configuring_openclaw: 7,
+  health_check: 8,
+  complete: 9,
   error: -1,
 };
 
