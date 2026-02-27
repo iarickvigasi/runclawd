@@ -122,13 +122,6 @@ export interface PaginationParams {
   pageSize?: number;
 }
 
-// Terminal types
-export interface TerminalSession {
-  instanceId: string;
-  userId: string;
-  connectedAt: Date;
-}
-
 // Billing types
 export interface CheckoutSessionInput {
   plan: PlanType;

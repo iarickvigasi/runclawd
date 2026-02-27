@@ -23,10 +23,7 @@ describe('API Client', () => {
     it('constructs the correct URL from API_URL and path', async () => {
       global.fetch = mockFetchResponse({ data: [] });
       await api.getInstances(TOKEN);
-      expect(global.fetch).toHaveBeenCalledWith(
-        `${API_URL}/api/instances`,
-        expect.any(Object)
-      );
+      expect(global.fetch).toHaveBeenCalledWith(`${API_URL}/api/instances`, expect.any(Object));
     });
 
     it('sets the Authorization header with Bearer token', async () => {
@@ -63,11 +60,7 @@ describe('API Client', () => {
     });
 
     it('throws an error with server message on non-ok response', async () => {
-      global.fetch = mockFetchResponse(
-        { error: { message: 'Unauthorized' } },
-        false,
-        401
-      );
+      global.fetch = mockFetchResponse({ error: { message: 'Unauthorized' } }, false, 401);
       await expect(api.getInstances(TOKEN)).rejects.toThrow('Unauthorized');
     });
 
@@ -165,19 +158,6 @@ describe('API Client', () => {
     });
   });
 
-  // --- Terminal methods ---
-
-  describe('terminal methods', () => {
-    it('getTerminalStatus calls GET /api/terminal/:id/status', async () => {
-      global.fetch = mockFetchResponse({ data: { available: true } });
-      await api.getTerminalStatus('inst-123', TOKEN);
-      expect(global.fetch).toHaveBeenCalledWith(
-        `${API_URL}/api/terminal/inst-123/status`,
-        expect.any(Object)
-      );
-    });
-  });
-
   // --- Billing methods ---
 
   describe('billing methods', () => {
@@ -220,7 +200,12 @@ describe('API Client', () => {
 
     it('getBillingOverview calls GET /api/billing/overview', async () => {
       global.fetch = mockFetchResponse({
-        data: { hasStripeAccount: false, activeSubscriptions: 0, totalInstances: 0, subscriptions: [] },
+        data: {
+          hasStripeAccount: false,
+          activeSubscriptions: 0,
+          totalInstances: 0,
+          subscriptions: [],
+        },
       });
       await api.getBillingOverview(TOKEN);
       expect(global.fetch).toHaveBeenCalledWith(

@@ -106,26 +106,13 @@ describe('Constants Configuration', () => {
     });
   });
 
-  describe('terminal settings', () => {
-    it('has valid port', () => {
-      expect(constants.terminal.port).toBeGreaterThan(0);
-      expect(constants.terminal.port).toBeLessThan(65536);
-    });
-
-    it('has reasonable timeouts', () => {
-      expect(constants.terminal.idleTimeoutMs).toBeGreaterThan(0);
-      expect(constants.terminal.heartbeatIntervalMs).toBeGreaterThan(0);
-      expect(constants.terminal.heartbeatIntervalMs).toBeLessThan(constants.terminal.idleTimeoutMs);
-    });
-  });
-
   describe('backup settings', () => {
     it('has valid retention period', () => {
       expect(constants.backup.retentionDays).toBeGreaterThan(0);
     });
 
     it('has valid cron schedule', () => {
-      expect(constants.backup.schedule).toMatch(/^[\d\s\*,\-\/]+$/);
+      expect(constants.backup.schedule).toMatch(/^[\d\s*,\-/]+$/);
     });
   });
 

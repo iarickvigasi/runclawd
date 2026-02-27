@@ -17,6 +17,8 @@ function createInstance(overrides: Partial<Instance> = {}): Instance {
     volumeId: '456',
     serverIp: '1.2.3.4',
     sshPrivateKey: 'encrypted-key',
+    openclawToken: null,
+    dashboardUrl: null,
     provisionedAt: new Date(),
     errorMessage: null,
     createdAt: new Date(),
@@ -33,9 +35,8 @@ function renderWithQuery(ui: React.ReactElement) {
 }
 
 describe('InstanceActions', () => {
-  it('shows Open Terminal, Restart, Stop when running', () => {
+  it('shows Restart, Stop when running', () => {
     renderWithQuery(<InstanceActions instance={createInstance({ status: 'running' })} />);
-    expect(screen.getByText('Open Terminal')).toBeInTheDocument();
     expect(screen.getByText('Restart')).toBeInTheDocument();
     expect(screen.getByText('Stop')).toBeInTheDocument();
   });
@@ -82,10 +83,28 @@ describe('InstanceActions', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('links terminal to correct instance', () => {
+  it('shows Open Dashboard button when dashboardUrl is present', () => {
+    const instanceWithDashboard = createInstance({
+      status: 'running',
+      dashboardUrl: 'http://1.2.3.4:18789/#token=abc123',
+    });
+    renderWithQuery(<InstanceActions instance={instanceWithDashboard} />);
+    expect(screen.getByText('Open Dashboard')).toBeInTheDocument();
+  });
+
+  it('shows Copy Dashboard URL button when dashboardUrl is present', () => {
+    const instanceWithDashboard = createInstance({
+      status: 'running',
+      dashboardUrl: 'http://1.2.3.4:18789/#token=abc123',
+    });
+    renderWithQuery(<InstanceActions instance={instanceWithDashboard} />);
+    expect(screen.getByText('Copy Dashboard URL')).toBeInTheDocument();
+  });
+
+  it('does not show dashboard buttons when dashboardUrl is null', () => {
     renderWithQuery(<InstanceActions instance={createInstance({ status: 'running' })} />);
-    const terminalLink = screen.getByText('Open Terminal').closest('a');
-    expect(terminalLink?.getAttribute('href')).toContain('id=inst_test');
+    expect(screen.queryByText('Open Dashboard')).not.toBeInTheDocument();
+    expect(screen.queryByText('Copy Dashboard URL')).not.toBeInTheDocument();
   });
 
   it('shows Actions card title', () => {
