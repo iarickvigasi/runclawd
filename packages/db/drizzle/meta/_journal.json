@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1769539006382,
+      "tag": "0000_melodic_slayback",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1769539100000,
+      "tag": "0001_ssh_key_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1772134400000,
+      "tag": "0002_openclaw_columns",
+      "breakpoints": true
+    }
+  ]
+}
