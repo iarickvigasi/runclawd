@@ -21,8 +21,15 @@ vi.mock('next/navigation', () => ({
 
 // Mock Next.js Link
 vi.mock('next/link', () => ({
-  default: ({ children, href, ...props }: { children: React.ReactNode; href: string; [key: string]: unknown }) =>
-    React.createElement('a', { href, ...props }, children),
+  default: ({
+    children,
+    href,
+    ...props
+  }: {
+    children: React.ReactNode;
+    href: string;
+    [key: string]: unknown;
+  }) => React.createElement('a', { href, ...props }, children),
 }));
 
 // Mock Next.js font
@@ -54,29 +61,44 @@ vi.mock('@clerk/nextjs', () => ({
   SignedOut: () => null,
   ClerkProvider: ({ children }: { children: React.ReactNode }) => children,
   UserButton: () => React.createElement('div', { 'data-testid': 'user-button' }, 'UserButton'),
-  UserProfile: (props: Record<string, unknown>) => React.createElement('div', { 'data-testid': 'user-profile', ...props }, 'UserProfile'),
+  UserProfile: (props: Record<string, unknown>) =>
+    React.createElement('div', { 'data-testid': 'user-profile', ...props }, 'UserProfile'),
 }));
 
 vi.mock('@clerk/nextjs/server', () => ({
-  clerkMiddleware: vi.fn((handler: Function) => handler),
+  clerkMiddleware: vi.fn((handler: (...args: unknown[]) => unknown) => handler),
   createRouteMatcher: vi.fn((patterns: string[]) => {
-    return (req: { url: string }) => patterns.some(p => {
-      const basePattern = p.replace('(.*)', '');
-      return req.url.startsWith(basePattern);
-    });
+    return (req: { url: string }) =>
+      patterns.some((p) => {
+        const basePattern = p.replace('(.*)', '');
+        return req.url.startsWith(basePattern);
+      });
   }),
 }));
 
 // Mock lucide-react icons
+// Using a Proxy with forwardRef components so React can inspect $$typeof correctly.
+// A plain Proxy returning bare functions causes infinite loops when React checks
+// component internals ($$typeof, displayName, _payload, etc.).
 vi.mock('lucide-react', () => {
-  return new Proxy({}, {
+  const cache = new Map<string, unknown>();
+  return new Proxy({} as Record<string, unknown>, {
     get: (_target, prop) => {
-      if (typeof prop === 'string') {
-        return (props: Record<string, unknown>) =>
-          React.createElement('span', { 'data-testid': `icon-${prop}`, ...props });
+      if (typeof prop === 'symbol') return undefined;
+      if (typeof prop !== 'string') return undefined;
+      if (prop === '__esModule') return true;
+      if (prop === 'default') return undefined;
+      if (!cache.has(prop)) {
+        const component = React.forwardRef<SVGSVGElement, Record<string, unknown>>((props, ref) =>
+          React.createElement('span', { 'data-testid': `icon-${prop}`, ref, ...props })
+        );
+        component.displayName = prop;
+        cache.set(prop, component);
       }
-      return undefined;
+      return cache.get(prop);
     },
+    has: () => true,
+    ownKeys: () => [],
   });
 });
 
@@ -122,27 +144,6 @@ vi.mock('@clawdbot/config', () => ({
     };
     return plans[id];
   }),
-}));
-
-// Mock xterm
-vi.mock('@xterm/xterm', () => ({
-  Terminal: vi.fn().mockImplementation(() => ({
-    loadAddon: vi.fn(),
-    open: vi.fn(),
-    write: vi.fn(),
-    onData: vi.fn(),
-    dispose: vi.fn(),
-  })),
-}));
-
-vi.mock('@xterm/addon-fit', () => ({
-  FitAddon: vi.fn().mockImplementation(() => ({
-    fit: vi.fn(),
-  })),
-}));
-
-vi.mock('@xterm/addon-web-links', () => ({
-  WebLinksAddon: vi.fn(),
 }));
 
 // Mock environment

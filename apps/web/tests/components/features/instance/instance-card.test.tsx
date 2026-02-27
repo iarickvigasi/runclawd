@@ -17,6 +17,8 @@ function createInstance(overrides: Partial<Instance> = {}): Instance {
     volumeId: '456',
     serverIp: '1.2.3.4',
     sshPrivateKey: 'encrypted-key',
+    openclawToken: null,
+    dashboardUrl: null,
     provisionedAt: new Date('2024-01-01'),
     errorMessage: null,
     createdAt: new Date('2024-01-01'),
@@ -43,9 +45,13 @@ describe('InstanceCard', () => {
     expect(screen.getByText('Plan: starter')).toBeInTheDocument();
   });
 
-  it('shows Terminal button when running', () => {
-    renderWithQuery(<InstanceCard instance={createInstance({ status: 'running' })} />);
-    expect(screen.getByText('Terminal')).toBeInTheDocument();
+  it('shows Dashboard button when dashboardUrl is present', () => {
+    renderWithQuery(
+      <InstanceCard
+        instance={createInstance({ dashboardUrl: 'http://1.2.3.4:18789/#token=test' })}
+      />
+    );
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
   });
 
   it('shows Stop button when running', () => {
@@ -58,19 +64,19 @@ describe('InstanceCard', () => {
     expect(screen.getByText('Start')).toBeInTheDocument();
   });
 
-  it('does not show Terminal button when stopped', () => {
+  it('does not show Dashboard button when dashboardUrl is absent', () => {
     renderWithQuery(<InstanceCard instance={createInstance({ status: 'stopped' })} />);
-    expect(screen.queryByText('Terminal')).not.toBeInTheDocument();
+    expect(screen.queryByText('Dashboard')).not.toBeInTheDocument();
   });
 
   it('shows provisioning message', () => {
     renderWithQuery(<InstanceCard instance={createInstance({ status: 'provisioning' })} />);
-    expect(screen.getByText('Setting up your instance...')).toBeInTheDocument();
+    expect(screen.getByText('Setting up your bot...')).toBeInTheDocument();
   });
 
   it('shows starting message', () => {
     renderWithQuery(<InstanceCard instance={createInstance({ status: 'starting' })} />);
-    expect(screen.getByText('Starting instance...')).toBeInTheDocument();
+    expect(screen.getByText('Starting bot...')).toBeInTheDocument();
   });
 
   it('shows error message when in error state', () => {
