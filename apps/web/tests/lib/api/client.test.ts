@@ -39,9 +39,9 @@ describe('API Client', () => {
       );
     });
 
-    it('sets Content-Type to application/json', async () => {
-      global.fetch = mockFetchResponse({ data: [] });
-      await api.getInstances(TOKEN);
+    it('sets Content-Type to application/json when body is present', async () => {
+      global.fetch = mockFetchResponse({ data: {} });
+      await api.createInstance('starter', TOKEN);
       expect(global.fetch).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
@@ -50,6 +50,13 @@ describe('API Client', () => {
           }),
         })
       );
+    });
+
+    it('does not set Content-Type for GET requests without body', async () => {
+      global.fetch = mockFetchResponse({ data: [] });
+      await api.getInstances(TOKEN);
+      const callHeaders = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].headers;
+      expect(callHeaders).not.toHaveProperty('Content-Type');
     });
 
     it('returns parsed JSON data on success', async () => {

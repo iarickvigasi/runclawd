@@ -57,30 +57,28 @@ describe('InstanceActions', () => {
     expect(screen.queryByText('Restart')).not.toBeInTheDocument();
   });
 
-  it('always shows Delete Instance button', () => {
+  it('always shows Delete Bot button', () => {
     renderWithQuery(<InstanceActions instance={createInstance()} />);
-    expect(screen.getByText('Delete Instance')).toBeInTheDocument();
+    expect(screen.getByText('Delete Bot')).toBeInTheDocument();
   });
 
   it('disables delete when deprovisioning', () => {
     renderWithQuery(<InstanceActions instance={createInstance({ status: 'deprovisioning' })} />);
-    const deleteBtn = screen.getByText('Delete Instance');
+    const deleteBtn = screen.getByText('Delete Bot');
     expect(deleteBtn.closest('button')).toBeDisabled();
   });
 
   it('opens delete confirmation dialog', () => {
     renderWithQuery(<InstanceActions instance={createInstance()} />);
-    fireEvent.click(screen.getByText('Delete Instance'));
-    expect(screen.getByText('Are you sure you want to delete this instance?')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Delete Bot'));
+    expect(screen.getByText(/Are you sure you want to delete this bot/)).toBeInTheDocument();
   });
 
   it('cancel closes delete dialog', () => {
     renderWithQuery(<InstanceActions instance={createInstance()} />);
-    fireEvent.click(screen.getByText('Delete Instance'));
+    fireEvent.click(screen.getByText('Delete Bot'));
     fireEvent.click(screen.getByText('Cancel'));
-    expect(
-      screen.queryByText('Are you sure you want to delete this instance?')
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Are you sure you want to delete this bot/)).not.toBeInTheDocument();
   });
 
   it('shows Open Dashboard button when dashboardUrl is present', () => {
