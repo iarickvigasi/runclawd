@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Go Provisioner Service** - Go service independently manages Hetzner VM lifecycle via HTTP API (completed 2026-02-26)
 - [x] **Phase 2: OpenClaw VM Configuration** - Provisioned VMs boot with OpenClaw running and externally reachable with token auth (completed 2026-02-26)
 - [ ] **Phase 3: Fastify Integration** - Fastify orchestrates full provisioning lifecycle through Go service with DB persistence
-- [ ] **Phase 4: Frontend Update** - Users access OpenClaw dashboard via button click, terminal UI removed
+- [x] **Phase 4: Frontend Update** - Users access OpenClaw dashboard via button click, terminal UI removed (completed 2026-02-27)
 
 ## Phase Details
 
