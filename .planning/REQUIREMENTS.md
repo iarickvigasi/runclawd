@@ -39,9 +39,9 @@ Requirements for v2 milestone. Each maps to roadmap phases.
 ### Frontend
 
 - [x] **FRNT-01**: Terminal UI removed (xterm.js components, terminal routes, ssh2 bridge endpoint)
-- [ ] **FRNT-02**: Instance detail page shows "Open Dashboard" button that opens http://IP:18789/#token=TOKEN in new tab
-- [ ] **FRNT-03**: Instance detail page shows copy-to-clipboard button for dashboard URL
-- [ ] **FRNT-04**: Instance management view simplified (no terminal-related controls or status)
+- [x] **FRNT-02**: Instance detail page shows "Open Dashboard" button that opens http://IP:18789/#token=TOKEN in new tab
+- [x] **FRNT-03**: Instance detail page shows copy-to-clipboard button for dashboard URL
+- [x] **FRNT-04**: Instance management view simplified (no terminal-related controls or status)
 
 ## v2 Requirements
 
@@ -115,9 +115,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INTG-06     | Phase 3 | Complete |
 | INTG-07     | Phase 3 | Complete |
 | FRNT-01     | Phase 4 | Complete |
-| FRNT-02     | Phase 4 | Pending  |
-| FRNT-03     | Phase 4 | Pending  |
-| FRNT-04     | Phase 4 | Pending  |
+| FRNT-02     | Phase 4 | Complete |
+| FRNT-03     | Phase 4 | Complete |
+| FRNT-04     | Phase 4 | Complete |
 
 **Coverage:**
 

@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: in-progress
-last_updated: '2026-02-27T06:19:44Z'
+status: complete
+last_updated: '2026-02-27T06:36:39Z'
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 9
-  completed_plans: 8
+  completed_plans: 9
 ---
 
 # Project State
@@ -22,20 +22,20 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 
 ## Current Position
 
-Phase: 4 of 4 (Frontend Update)
-Plan: 1 of 2 in current phase -- COMPLETE
-Status: Plan 04-01 complete (terminal removal), ready for 04-02
-Last activity: 2026-02-27 -- Completed 04-01 (terminal subsystem removal)
+Phase: 4 of 4 (Frontend Update) -- COMPLETE
+Plan: 2 of 2 in current phase -- COMPLETE
+Status: All phases complete. v1.0 milestone finished.
+Last activity: 2026-02-27 -- Completed 04-02 (dashboard buttons and terminal UI removal)
 
-Progress: [████████░░] 89%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 8
-- Average duration: 4min
-- Total execution time: 32min
+- Total plans completed: 9
+- Average duration: 5min
+- Total execution time: 46min
 
 **By Phase:**
 
@@ -44,11 +44,11 @@ Progress: [████████░░] 89%
 | 01    | 3/3   | 8min  | 3min     |
 | 02    | 2/2   | 7min  | 4min     |
 | 03    | 2/2   | 10min | 5min     |
-| 04    | 1/2   | 7min  | 7min     |
+| 04    | 2/2   | 21min | 11min    |
 
 **Recent Trend:**
 
-- Last 5 plans: 2min, 5min, 4min, 6min, 7min
+- Last 5 plans: 5min, 4min, 6min, 7min, 14min
 - Trend: stable
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -61,6 +61,7 @@ Progress: [████████░░] 89%
 | 03    | 01   | 4min     | 2     | 7     |
 | 03    | 02   | 6min     | 2     | 6     |
 | 04    | 01   | 7min     | 2     | 25    |
+| 04    | 02   | 14min    | 2     | 12    |
 
 _Updated after each plan completion_
 
@@ -98,6 +99,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Deprovision always falls back to HetznerService on any Go provisioner error (not just 404) for robustness
 - [Phase 03]: formatInstance strips openclawToken/sshPrivateKey from all API responses; dashboardUrl only shown when running
 - [Phase 04]: Deploy progress page redirects to /dashboard instead of showing terminal after provisioning completes
+- [Phase 04]: Dashboard buttons gated on dashboardUrl presence (not instance status) for flexibility
+- [Phase 04]: Success-actions links to instance detail page (not external dashboard URL) since dashboardUrl may not be available in that context
 
 ### Pending Todos
 
@@ -112,5 +115,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-27
-Stopped at: Completed 04-01-PLAN.md (terminal subsystem removal). Ready for 04-02.
+Stopped at: Completed 04-02-PLAN.md (dashboard buttons + terminal UI removal). All phases complete.
 Resume file: None

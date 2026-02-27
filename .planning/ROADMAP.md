@@ -92,17 +92,17 @@ Plans:
 
 Plans:
 
-- [ ] 04-01-PLAN.md — Remove all terminal code: delete terminal files, backend route/service/WebSocket, frontend components/page, dependencies (ssh2, xterm, @fastify/websocket), clean up references in routes/jobs/tests
-- [ ] 04-02-PLAN.md — Add dashboard URL buttons to instance views, update deploy flow, remove terminal from admin page, update plan features and types
+- [x] 04-01-PLAN.md — Remove all terminal code: delete terminal files, backend route/service/WebSocket, frontend components/page, dependencies (ssh2, xterm, @fastify/websocket), clean up references in routes/jobs/tests
+- [x] 04-02-PLAN.md — Add dashboard URL buttons to instance views, update deploy flow, remove terminal from admin page, update plan features and types
 
 ## Progress
 
 **Execution Order:**
 Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
-| Phase                        | Plans Complete | Status      | Completed  |
-| ---------------------------- | -------------- | ----------- | ---------- |
-| 1. Go Provisioner Service    | 0/3            | Complete    | 2026-02-26 |
-| 2. OpenClaw VM Configuration | 2/2            | Complete    | 2026-02-26 |
-| 3. Fastify Integration       | 1/2            | In Progress | -          |
-| 4. Frontend Update           | 0/2            | Not started | -          |
+| Phase                        | Plans Complete | Status   | Completed  |
+| ---------------------------- | -------------- | -------- | ---------- |
+| 1. Go Provisioner Service    | 3/3            | Complete | 2026-02-26 |
+| 2. OpenClaw VM Configuration | 2/2            | Complete | 2026-02-26 |
+| 3. Fastify Integration       | 2/2            | Complete | 2026-02-27 |
+| 4. Frontend Update           | 2/2            | Complete | 2026-02-27 |
