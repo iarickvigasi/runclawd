@@ -88,11 +88,12 @@ Plans:
 2. Instance detail page shows an "Open Dashboard" button that opens the OpenClaw dashboard URL in a new tab
 3. Instance detail page shows a copy-to-clipboard button for the dashboard URL
 4. Instance management view contains no terminal-related controls or status indicators
-   **Plans**: TBD
+   **Plans**: 2 plans
 
 Plans:
 
-- [ ] 04-01: TBD
+- [ ] 04-01-PLAN.md — Remove all terminal code: delete terminal files, backend route/service/WebSocket, frontend components/page, dependencies (ssh2, xterm, @fastify/websocket), clean up references in routes/jobs/tests
+- [ ] 04-02-PLAN.md — Add dashboard URL buttons to instance views, update deploy flow, remove terminal from admin page, update plan features and types
 
 ## Progress
 
@@ -104,4 +105,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 1. Go Provisioner Service    | 0/3            | Complete    | 2026-02-26 |
 | 2. OpenClaw VM Configuration | 2/2            | Complete    | 2026-02-26 |
 | 3. Fastify Integration       | 1/2            | In Progress | -          |
-| 4. Frontend Update           | 0/?            | Not started | -          |
+| 4. Frontend Update           | 0/2            | Not started | -          |
