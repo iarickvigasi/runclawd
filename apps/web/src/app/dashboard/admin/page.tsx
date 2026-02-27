@@ -3,22 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import dynamic from 'next/dynamic';
-
-const AdminTerminal = dynamic(
-  () =>
-    import('@/components/features/terminal/admin-terminal').then((mod) => ({
-      default: mod.AdminTerminal,
-    })),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-full items-center justify-center bg-black text-white">
-        Loading terminal...
-      </div>
-    ),
-  }
-);
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
@@ -489,9 +473,6 @@ export default function AdminPage() {
   const [createPlan, setCreatePlan] = useState('starter');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  // Terminal state
-  const [terminalInstanceId, setTerminalInstanceId] = useState<string | null>(null);
-
   // Provision progress tracking
   const [progressMap, setProgressMap] = useState<Record<string, ProvisionProgress>>({});
   const progressIntervals = useRef<Record<string, NodeJS.Timeout>>({});
@@ -588,9 +569,6 @@ export default function AdminPage() {
     setActionLoading(`${instanceId}:delete`);
     try {
       await adminFetch(`/api/admin/instances/${instanceId}`, { method: 'DELETE' });
-      if (terminalInstanceId === instanceId) {
-        setTerminalInstanceId(null);
-      }
       await fetchInstances();
     } catch {
       // ignore
@@ -704,13 +682,6 @@ export default function AdminPage() {
                                 <Button
                                   size="sm"
                                   variant="secondary"
-                                  onClick={() => setTerminalInstanceId(inst.id)}
-                                >
-                                  Terminal
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
                                   onClick={() => handleAction(inst.id, 'stop')}
                                   disabled={actionLoading === `${inst.id}:stop`}
                                 >
@@ -782,28 +753,6 @@ export default function AdminPage() {
               )}
             </CardContent>
           </Card>
-
-          {/* Terminal Panel */}
-          {terminalInstanceId && (
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="text-lg">
-                  Terminal &mdash; {terminalInstanceId.slice(0, 8)}...
-                </CardTitle>
-                <Button size="sm" variant="ghost" onClick={() => setTerminalInstanceId(null)}>
-                  Close
-                </Button>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="h-[500px]">
-                  <AdminTerminal
-                    instanceId={terminalInstanceId}
-                    onDisconnect={() => setTerminalInstanceId(null)}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          )}
         </div>
       )}
 

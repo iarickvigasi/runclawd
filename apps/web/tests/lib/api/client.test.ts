@@ -23,10 +23,7 @@ describe('API Client', () => {
     it('constructs the correct URL from API_URL and path', async () => {
       global.fetch = mockFetchResponse({ data: [] });
       await api.getInstances(TOKEN);
-      expect(global.fetch).toHaveBeenCalledWith(
-        `${API_URL}/api/instances`,
-        expect.any(Object)
-      );
+      expect(global.fetch).toHaveBeenCalledWith(`${API_URL}/api/instances`, expect.any(Object));
     });
 
     it('sets the Authorization header with Bearer token', async () => {
@@ -42,9 +39,9 @@ describe('API Client', () => {
       );
     });
 
-    it('sets Content-Type to application/json', async () => {
-      global.fetch = mockFetchResponse({ data: [] });
-      await api.getInstances(TOKEN);
+    it('sets Content-Type to application/json when body is present', async () => {
+      global.fetch = mockFetchResponse({ data: {} });
+      await api.createInstance('starter', TOKEN);
       expect(global.fetch).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
@@ -55,6 +52,13 @@ describe('API Client', () => {
       );
     });
 
+    it('does not set Content-Type for GET requests without body', async () => {
+      global.fetch = mockFetchResponse({ data: [] });
+      await api.getInstances(TOKEN);
+      const callHeaders = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].headers;
+      expect(callHeaders).not.toHaveProperty('Content-Type');
+    });
+
     it('returns parsed JSON data on success', async () => {
       const responseData = { data: [{ id: '1', name: 'test' }] };
       global.fetch = mockFetchResponse(responseData);
@@ -63,11 +67,7 @@ describe('API Client', () => {
     });
 
     it('throws an error with server message on non-ok response', async () => {
-      global.fetch = mockFetchResponse(
-        { error: { message: 'Unauthorized' } },
-        false,
-        401
-      );
+      global.fetch = mockFetchResponse({ error: { message: 'Unauthorized' } }, false, 401);
       await expect(api.getInstances(TOKEN)).rejects.toThrow('Unauthorized');
     });
 
@@ -165,19 +165,6 @@ describe('API Client', () => {
     });
   });
 
-  // --- Terminal methods ---
-
-  describe('terminal methods', () => {
-    it('getTerminalStatus calls GET /api/terminal/:id/status', async () => {
-      global.fetch = mockFetchResponse({ data: { available: true } });
-      await api.getTerminalStatus('inst-123', TOKEN);
-      expect(global.fetch).toHaveBeenCalledWith(
-        `${API_URL}/api/terminal/inst-123/status`,
-        expect.any(Object)
-      );
-    });
-  });
-
   // --- Billing methods ---
 
   describe('billing methods', () => {
@@ -220,7 +207,12 @@ describe('API Client', () => {
 
     it('getBillingOverview calls GET /api/billing/overview', async () => {
       global.fetch = mockFetchResponse({
-        data: { hasStripeAccount: false, activeSubscriptions: 0, totalInstances: 0, subscriptions: [] },
+        data: {
+          hasStripeAccount: false,
+          activeSubscriptions: 0,
+          totalInstances: 0,
+          subscriptions: [],
+        },
       });
       await api.getBillingOverview(TOKEN);
       expect(global.fetch).toHaveBeenCalledWith(

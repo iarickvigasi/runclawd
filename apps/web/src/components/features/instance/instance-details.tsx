@@ -1,13 +1,19 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/use-toast';
 import { StatusBadge } from './status-badge';
 import type { Instance } from '@clawdbot/types';
 import { plans } from '@clawdbot/config';
+import { Copy } from 'lucide-react';
 
 interface InstanceDetailsProps {
   instance: Instance;
 }
 
 export function InstanceDetails({ instance }: InstanceDetailsProps) {
+  const { toast } = useToast();
   const plan = plans[instance.plan];
 
   return (
@@ -47,6 +53,33 @@ export function InstanceDetails({ instance }: InstanceDetailsProps) {
             </p>
           </div>
         </div>
+
+        {instance.dashboardUrl && (
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-muted-foreground">Dashboard URL</span>
+            <div className="flex items-center gap-2">
+              <a
+                href={instance.dashboardUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-blue-600 hover:underline truncate max-w-[200px]"
+              >
+                {instance.dashboardUrl}
+              </a>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                onClick={() => {
+                  navigator.clipboard.writeText(instance.dashboardUrl!);
+                  toast({ title: 'Copied!', description: 'Dashboard URL copied to clipboard' });
+                }}
+              >
+                <Copy className="h-3 w-3" />
+              </Button>
+            </div>
+          </div>
+        )}
 
         {plan && (
           <div className="border-t pt-4">

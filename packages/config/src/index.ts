@@ -34,7 +34,7 @@ export const plans: Record<PlanType, PlanConfig> = {
       '4 GB RAM',
       '40 GB SSD storage',
       'Daily backups',
-      'Web terminal access',
+      'Web dashboard access',
       'Dedicated support',
     ],
     limits: {
@@ -60,7 +60,7 @@ export const plans: Record<PlanType, PlanConfig> = {
       '8 GB RAM',
       '80 GB SSD storage',
       'Daily backups',
-      'Web terminal access',
+      'Web dashboard access',
       'Dedicated support',
     ],
     limits: {
@@ -86,7 +86,7 @@ export const plans: Record<PlanType, PlanConfig> = {
       '16 GB RAM',
       '160 GB SSD storage',
       'Daily backups',
-      'Web terminal access',
+      'Web dashboard access',
       'Dedicated support',
     ],
     limits: {
@@ -107,13 +107,6 @@ export const constants = {
     idleTimeoutMinutes: 30,
     provisioningTimeoutMinutes: 15,
     gracePeriodDays: 7,
-  },
-
-  // Terminal settings
-  terminal: {
-    port: 7681,
-    idleTimeoutMs: 30 * 60 * 1000, // 30 minutes
-    heartbeatIntervalMs: 30 * 1000, // 30 seconds
   },
 
   // Backup settings

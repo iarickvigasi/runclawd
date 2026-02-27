@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from './status-badge';
 import type { Instance } from '@clawdbot/types';
-import { Terminal, Settings, Play, Square } from 'lucide-react';
+import { ExternalLink, Settings, Play, Square } from 'lucide-react';
 import { useStartInstance, useStopInstance } from '@/lib/hooks/use-instances';
 
 interface InstanceCardProps {
@@ -37,13 +37,13 @@ export function InstanceCard({ instance }: InstanceCardProps) {
         </div>
 
         <div className="flex gap-2">
-          {instance.status === 'running' && (
-            <Link href={`/dashboard/terminal?id=${instance.id}`}>
+          {instance.dashboardUrl && (
+            <a href={instance.dashboardUrl} target="_blank" rel="noopener noreferrer">
               <Button size="sm" variant="outline">
-                <Terminal className="mr-2 h-4 w-4" />
-                Terminal
+                <ExternalLink className="mr-2 h-4 w-4" />
+                Dashboard
               </Button>
-            </Link>
+            </a>
           )}
 
           {instance.status === 'stopped' && (

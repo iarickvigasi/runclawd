@@ -25,6 +25,8 @@ export function createMockInstance(overrides: Partial<Instance> = {}): Instance 
     volumeId: 'vol_123',
     serverIp: '1.2.3.4',
     sshPrivateKey: 'encrypted-test-key',
+    openclawToken: null,
+    dashboardUrl: null,
     provisionedAt: new Date(),
     errorMessage: null,
     createdAt: new Date(),

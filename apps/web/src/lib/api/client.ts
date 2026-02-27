@@ -87,13 +87,6 @@ export const api = {
   getInstanceActivity: (id: string, token: string) =>
     fetchApi<ActivityLog[]>(`/api/instances/${id}/activity`, { token }),
 
-  // Terminal
-  getTerminalStatus: (id: string, token: string) =>
-    fetchApi<{ available: boolean; connected: boolean; instanceStatus: string }>(
-      `/api/terminal/${id}/status`,
-      { token }
-    ),
-
   // Provisioning
   getProvisionStatus: (id: string, token: string) =>
     fetchApi<ProvisioningProgress>(`/api/instances/${id}/provision-status`, { token }),

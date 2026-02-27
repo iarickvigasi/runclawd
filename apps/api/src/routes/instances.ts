@@ -10,6 +10,19 @@ const createInstanceSchema = z.object({
   plan: z.enum(['starter', 'pro', 'enterprise']),
 });
 
+/**
+ * Strip sensitive fields from instance data before API response.
+ * Never expose encrypted openclawToken or sshPrivateKey.
+ * Only include dashboardUrl when instance is running.
+ */
+function formatInstance(instance: Record<string, unknown>) {
+  const { openclawToken: _token, sshPrivateKey: _key, ...safe } = instance;
+  return {
+    ...safe,
+    dashboardUrl: instance.status === 'running' ? instance.dashboardUrl : null,
+  };
+}
+
 export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
   // All routes require authentication
   fastify.addHook('preHandler', fastify.authenticate);
@@ -24,7 +37,7 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
 
     return {
       success: true,
-      data: userInstances,
+      data: userInstances.map(formatInstance),
     };
   });
 
@@ -42,7 +55,7 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
 
     return {
       success: true,
-      data: instance,
+      data: formatInstance(instance),
     };
   });
 
@@ -83,7 +96,7 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
     reply.status(201);
     return {
       success: true,
-      data: instance,
+      data: formatInstance(instance),
     };
   });
 
@@ -142,35 +155,44 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
       throw new BadRequestError('Only errored instances can be retried');
     }
 
-    // Clean up orphaned Hetzner resources before retrying
-    if (instance.serverId) {
-      try {
-        await fastify.services.hetzner.deleteServer(parseInt(instance.serverId));
-        fastify.log.info(
-          { instanceId: instance.id, serverId: instance.serverId },
-          'Cleaned up orphaned server'
-        );
-      } catch (error) {
-        fastify.log.warn(
-          { instanceId: instance.id, serverId: instance.serverId, error },
-          'Failed to clean up orphaned server'
-        );
+    // Clean up orphaned resources before retrying: try Go provisioner first, fall back to Hetzner
+    try {
+      await fastify.services.provisioner.deprovision(instance.id);
+      fastify.log.info(
+        { instanceId: instance.id },
+        'Cleaned up orphaned resources via Go provisioner'
+      );
+    } catch {
+      // Fall back to direct HetznerService cleanup for legacy instances
+      if (instance.serverId) {
+        try {
+          await fastify.services.hetzner.deleteServer(parseInt(instance.serverId));
+          fastify.log.info(
+            { instanceId: instance.id, serverId: instance.serverId },
+            'Cleaned up orphaned server (fallback)'
+          );
+        } catch (error) {
+          fastify.log.warn(
+            { instanceId: instance.id, serverId: instance.serverId, error },
+            'Failed to clean up orphaned server'
+          );
+        }
       }
-    }
-    if (instance.volumeId) {
-      try {
-        await fastify.services.hetzner.detachVolume(parseInt(instance.volumeId));
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-        await fastify.services.hetzner.deleteVolume(parseInt(instance.volumeId));
-        fastify.log.info(
-          { instanceId: instance.id, volumeId: instance.volumeId },
-          'Cleaned up orphaned volume'
-        );
-      } catch (error) {
-        fastify.log.warn(
-          { instanceId: instance.id, volumeId: instance.volumeId, error },
-          'Failed to clean up orphaned volume'
-        );
+      if (instance.volumeId) {
+        try {
+          await fastify.services.hetzner.detachVolume(parseInt(instance.volumeId));
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+          await fastify.services.hetzner.deleteVolume(parseInt(instance.volumeId));
+          fastify.log.info(
+            { instanceId: instance.id, volumeId: instance.volumeId },
+            'Cleaned up orphaned volume (fallback)'
+          );
+        } catch (error) {
+          fastify.log.warn(
+            { instanceId: instance.id, volumeId: instance.volumeId, error },
+            'Failed to clean up orphaned volume'
+          );
+        }
       }
     }
 
@@ -184,6 +206,8 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
         volumeId: null,
         serverIp: null,
         sshPrivateKey: null,
+        openclawToken: null,
+        dashboardUrl: null,
         provisionedAt: null,
       })
       .where(eq(instances.id, instance.id));
@@ -276,9 +300,6 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
       throw new BadRequestError('Instance not provisioned');
     }
 
-    // Close terminal connections
-    fastify.services.terminal.closeAllConnectionsForInstance(instance.id);
-
     // Power off server
     await fastify.services.hetzner.powerOffServer(parseInt(instance.serverId));
 
@@ -324,9 +345,6 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
     if (!instance.serverId) {
       throw new BadRequestError('Instance not provisioned');
     }
-
-    // Close terminal connections
-    fastify.services.terminal.closeAllConnectionsForInstance(instance.id);
 
     // Reboot server
     await fastify.services.hetzner.rebootServer(parseInt(instance.serverId));

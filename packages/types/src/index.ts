@@ -33,6 +33,8 @@ export interface Instance {
   volumeId: string | null;
   serverIp: string | null;
   sshPrivateKey: string | null;
+  openclawToken: string | null;
+  dashboardUrl: string | null;
   provisionedAt: Date | null;
   errorMessage: string | null;
   createdAt: Date;
@@ -120,13 +122,6 @@ export interface PaginationParams {
   pageSize?: number;
 }
 
-// Terminal types
-export interface TerminalSession {
-  instanceId: string;
-  userId: string;
-  connectedAt: Date;
-}
-
 // Billing types
 export interface CheckoutSessionInput {
   plan: PlanType;
@@ -148,6 +143,7 @@ export type ProvisioningStep =
   | 'installing_packages'
   | 'installing_docker'
   | 'connecting_network'
+  | 'configuring_openclaw'
   | 'health_check'
   | 'complete'
   | 'error';

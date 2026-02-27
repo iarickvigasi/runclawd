@@ -1,7 +1,6 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
-import websocket from '@fastify/websocket';
 import rawBody from 'fastify-raw-body';
 
 import { databasePlugin } from './plugins/database.js';
@@ -11,7 +10,6 @@ import { authPlugin } from './plugins/auth.js';
 
 import { healthRoutes } from './routes/health.js';
 import { instanceRoutes } from './routes/instances.js';
-import { terminalRoutes } from './routes/terminal.js';
 import { billingRoutes } from './routes/billing.js';
 import { webhookRoutes } from './routes/webhooks.js';
 
@@ -81,9 +79,6 @@ export async function buildApp() {
     timeWindow: '1 minute',
   });
 
-  // Register WebSocket support
-  await app.register(websocket);
-
   // Register raw body support for webhooks
   await app.register(rawBody, {
     runFirst: true,
@@ -99,7 +94,6 @@ export async function buildApp() {
   // Register routes
   await app.register(healthRoutes);
   await app.register(instanceRoutes, { prefix: '/api/instances' });
-  await app.register(terminalRoutes, { prefix: '/api/terminal' });
   await app.register(billingRoutes, { prefix: '/api/billing' });
   await app.register(webhookRoutes, { prefix: '/api/webhooks' });
 

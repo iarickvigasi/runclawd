@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Terminal, BookOpen, LayoutDashboard, ArrowRight } from 'lucide-react';
+import { ExternalLink, BookOpen, LayoutDashboard, ArrowRight } from 'lucide-react';
 
 interface SuccessActionsProps {
   instanceId: string | null;
@@ -12,10 +12,10 @@ interface SuccessActionsProps {
 export function SuccessActions({ instanceId }: SuccessActionsProps) {
   const actions = [
     {
-      icon: Terminal,
-      title: 'Open Terminal',
+      icon: ExternalLink,
+      title: 'Open Dashboard',
       description: 'Start using your OpenClaw bot right away',
-      href: instanceId ? `/dashboard/terminal?id=${instanceId}` : '/dashboard/terminal',
+      href: instanceId ? `/dashboard/instance?id=${instanceId}` : '/dashboard',
       primary: true,
     },
     {

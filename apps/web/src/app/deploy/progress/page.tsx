@@ -8,13 +8,12 @@ import { useProvisionStream } from '@/lib/hooks/use-provision-stream';
 import { ProvisionProgress } from '@/components/features/deploy/provision-progress';
 import { ProvisionTips } from '@/components/features/deploy/provision-tips';
 import { SuccessCelebration } from '@/components/features/deploy/success-celebration';
-import { DeployTerminalWrapper } from '@/components/features/deploy/deploy-terminal-wrapper';
 import { Button } from '@/components/ui/button';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import type { Instance } from '@clawdbot/types';
 
-type Phase = 'provisioning' | 'celebrating' | 'terminal';
+type Phase = 'provisioning' | 'celebrating' | 'done';
 
 function DeployProgressContent() {
   const router = useRouter();
@@ -31,11 +30,14 @@ function DeployProgressContent() {
 
   const { progress } = useProvisionStream(phase === 'provisioning' ? (instance?.id ?? null) : null);
 
-  // Transition to celebrating, then auto-advance to terminal after 2s
+  // Transition to celebrating, then auto-advance to dashboard after 2s
   const startCelebration = useCallback(() => {
     setPhase('celebrating');
-    setTimeout(() => setPhase('terminal'), 2000);
-  }, []);
+    setTimeout(() => {
+      setPhase('done');
+      router.push('/dashboard');
+    }, 2000);
+  }, [router]);
 
   // Verify checkout and/or poll for instance creation
   useEffect(() => {
@@ -78,10 +80,10 @@ function DeployProgressContent() {
           const createdAt = new Date(recentRunning.createdAt).getTime();
           const fiveMinAgo = Date.now() - 5 * 60 * 1000;
           if (createdAt > fiveMinAgo) {
-            // Instance already running — skip straight to terminal
+            // Instance already running — skip straight to dashboard
             setInstance(recentRunning);
             setWaitingForInstance(false);
-            setPhase('terminal');
+            router.push('/dashboard');
             return;
           }
         }
@@ -115,9 +117,9 @@ function DeployProgressContent() {
             const verified = response.data as Instance;
             setInstance(verified);
             setWaitingForInstance(false);
-            // If already running, skip to terminal
+            // If already running, skip to dashboard
             if (verified.status === 'running') {
-              setPhase('terminal');
+              router.push('/dashboard');
             }
             return;
           }
@@ -139,7 +141,7 @@ function DeployProgressContent() {
     };
   }, [checkoutSuccess, sessionId, getToken, router]);
 
-  // On provision complete → celebrate → terminal
+  // On provision complete → celebrate → dashboard
   useEffect(() => {
     if (progress?.step === 'complete' && instance && phase === 'provisioning') {
       startCelebration();
@@ -172,12 +174,7 @@ function DeployProgressContent() {
     );
   }
 
-  // Terminal phase — full-height layout
-  if (phase === 'terminal' && instance) {
-    return <DeployTerminalWrapper instance={instance} />;
-  }
-
-  // Celebrating phase — brief celebration before terminal
+  // Celebrating phase — brief celebration before dashboard redirect
   if (phase === 'celebrating') {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
@@ -186,7 +183,7 @@ function DeployProgressContent() {
           <h1 className="mt-6 text-3xl sm:text-4xl font-bold tracking-tight">
             Your OpenClaw is ready!
           </h1>
-          <p className="mt-3 text-lg text-muted-foreground">Connecting to your terminal...</p>
+          <p className="mt-3 text-lg text-muted-foreground">Redirecting to your dashboard...</p>
         </div>
       </div>
     );

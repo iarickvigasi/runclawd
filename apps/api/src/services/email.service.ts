@@ -45,14 +45,22 @@ export class EmailService {
     });
   }
 
-  async sendInstanceReadyEmail(email: string, customerName: string): Promise<void> {
+  async sendInstanceReadyEmail(
+    email: string,
+    customerName: string,
+    dashboardUrl?: string
+  ): Promise<void> {
+    const dashboardLink = dashboardUrl
+      ? `<a href="${dashboardUrl}">Open your AI Dashboard</a>`
+      : `<a href="https://runclaw.ai/dashboard">runclaw.ai</a>`;
+
     await this.sendEmail({
       to: email,
       subject: 'Your OpenClaw bot is ready!',
       html: `
         <h1>Good news, ${customerName}!</h1>
         <p>Your OpenClaw bot has been provisioned and is ready to use.</p>
-        <p>Access your terminal at <a href="https://runclaw.ai/dashboard/terminal">runclaw.ai/dashboard/terminal</a>.</p>
+        <p>Access your dashboard: ${dashboardLink}</p>
         <br>
         <p>Best regards,<br>The OpenClaw Team</p>
       `,

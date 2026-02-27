@@ -18,6 +18,9 @@ vi.mock('../../src/jobs/index.js', () => ({
   getProvisionQueue: vi.fn(() => ({
     add: vi.fn().mockResolvedValue({}),
   })),
+  getMonitorQueue: vi.fn(() => ({
+    add: vi.fn().mockResolvedValue({}),
+  })),
 }));
 
 describe('Instance Routes', () => {
@@ -49,9 +52,6 @@ describe('Instance Routes', () => {
         powerOffServer: vi.fn().mockResolvedValue({}),
         rebootServer: vi.fn().mockResolvedValue({}),
         getServerMetrics: vi.fn().mockResolvedValue({}),
-      },
-      terminal: {
-        closeAllConnectionsForInstance: vi.fn(),
       },
     });
 

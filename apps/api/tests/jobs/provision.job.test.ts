@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { EventEmitter } from 'events';
 
 // Mock drizzle-orm
 vi.mock('drizzle-orm', async (importOriginal) => {
@@ -10,59 +9,13 @@ vi.mock('drizzle-orm', async (importOriginal) => {
   };
 });
 
-// Mock ssh2 Client
-vi.mock('ssh2', () => {
-  const MockClient = vi.fn(() => {
-    const emitter = new EventEmitter();
-    return Object.assign(emitter, {
-      connect: vi.fn(function (this: EventEmitter) {
-        // Default: emit 'ready' on next tick (happy path)
-        // Tests can override by setting __sshBehavior before calling provisionWorker
-        const behavior = (MockClient as any).__sshBehavior || 'ready';
-        if (behavior === 'ready') {
-          process.nextTick(() => this.emit('ready'));
-        } else if (behavior === 'error') {
-          process.nextTick(() => this.emit('error', new Error('Connection refused')));
-        } else if (behavior === 'error-then-ready') {
-          const callCount = ((MockClient as any).__sshCallCount =
-            ((MockClient as any).__sshCallCount || 0) + 1);
-          if (callCount <= ((MockClient as any).__errorCount || 1)) {
-            process.nextTick(() => this.emit('error', new Error('Connection refused')));
-          } else {
-            process.nextTick(() => this.emit('ready'));
-          }
-        }
-      }),
-      exec: vi.fn(function (_cmd: string, callback: (err: Error | null, stream: any) => void) {
-        // Simulate cloud-init status --wait completing successfully
-        const stream = new EventEmitter();
-        Object.assign(stream, { stderr: new EventEmitter() });
-        process.nextTick(() => {
-          stream.emit('data', Buffer.from('status: done\n'));
-          stream.emit('close', 0);
-        });
-        callback(null, stream);
-      }),
-      end: vi.fn(),
-    });
-  });
-  (MockClient as any).__sshBehavior = 'ready';
-  (MockClient as any).__sshCallCount = 0;
-  return { Client: MockClient };
-});
-
-// Mock ssh-keys module
+// Mock ssh-keys module — only encryptPrivateKey is used now (generateSshKeyPair removed)
 vi.mock('../../src/lib/ssh-keys.js', () => ({
-  generateSshKeyPair: vi.fn().mockReturnValue({
-    publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITest clawdbot-instance',
-    privateKey:
-      '-----BEGIN OPENSSH PRIVATE KEY-----\ntest-private-key\n-----END OPENSSH PRIVATE KEY-----',
-  }),
   encryptPrivateKey: vi.fn().mockReturnValue('iv:authTag:encryptedData'),
 }));
 
-import { Client } from 'ssh2';
 import { provisionWorker, type ProvisionJobData } from '../../src/jobs/provision.job.js';
+import type { ProvisionerJob } from '../../src/services/provisioner.service.js';
 
 function createMockApp() {
   return {
@@ -89,15 +42,13 @@ function createMockApp() {
       publish: vi.fn().mockResolvedValue(1),
     },
     services: {
-      hetzner: {
-        createServer: vi.fn().mockResolvedValue({
-          id: 123,
-          name: 'clawdbot-cust_test',
-          public_net: { ipv4: { ip: '1.2.3.4' } },
-        }),
-        createVolume: vi.fn().mockResolvedValue({ id: 456, name: 'vol-test' }),
-        createSshKey: vi.fn().mockResolvedValue(789),
-        deleteSshKey: vi.fn().mockResolvedValue(undefined),
+      provisioner: {
+        provision: vi.fn().mockResolvedValue({ instance_id: 'inst_test', status: 'pending' }),
+        getStatus: vi.fn(),
+        deprovision: vi
+          .fn()
+          .mockResolvedValue({ instance_id: 'inst_test', status: 'deprovisioning' }),
+        health: vi.fn().mockResolvedValue({ status: 'ok', version: '0.1.0' }),
       },
       email: {
         sendInstanceReadyEmail: vi.fn().mockResolvedValue(undefined),
@@ -113,6 +64,23 @@ function createMockJob() {
   } as any;
 }
 
+/**
+ * Helper to set up sequential getStatus poll responses.
+ */
+function setupProvisionerPolling(mockApp: any, steps: Array<Partial<ProvisionerJob>>) {
+  for (const step of steps) {
+    mockApp.services.provisioner.getStatus.mockResolvedValueOnce({
+      instance_id: 'inst_test',
+      status: 'running',
+      step: 'creating_ssh_key',
+      percent: 10,
+      message: 'Working...',
+      updated_at: new Date().toISOString(),
+      ...step,
+    });
+  }
+}
+
 describe('provisionWorker', () => {
   let mockApp: ReturnType<typeof createMockApp>;
   let mockJob: ReturnType<typeof createMockJob>;
@@ -126,47 +94,53 @@ describe('provisionWorker', () => {
     vi.useFakeTimers();
     mockApp = createMockApp();
     mockJob = createMockJob();
-    // Reset ssh2 mock state
-    (Client as any).__sshBehavior = 'ready';
-    (Client as any).__sshCallCount = 0;
   });
 
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  // Helper: set up happy-path mocks (instance lookup + user lookup)
+  // Helper: set up happy-path mocks — single-poll completion
   function setupHappyPath() {
-    const instance = { id: 'inst_test', customerId: 'cust_test', userId: 'user_test' };
     const user = { id: 'user_test', email: 'test@test.com' };
-    // Flow: update→set→where (provisioning), select→from→where→limit (instance),
-    // update→set→where (sshPrivateKey), hetzner calls,
-    // update→set→where (serverId/status), SSH poll, update→set→where (running),
-    // insert (activity), select→from→where→limit (user)
-    mockApp.db.limit
-      .mockResolvedValueOnce([instance]) // instance lookup
-      .mockResolvedValueOnce([user]); // user lookup at end
-    (Client as any).__sshBehavior = 'ready';
-    return { instance, user };
+    // User lookup at end (on completion)
+    mockApp.db.limit.mockResolvedValueOnce([user]);
+    // getStatus returns done on first poll
+    setupProvisionerPolling(mockApp, [
+      {
+        status: 'done',
+        step: 'complete',
+        percent: 100,
+        message: 'Done',
+        server_id: '123',
+        volume_id: '456',
+        public_ip: '1.2.3.4',
+        ssh_private_key: 'test-private-key',
+        token: 'test-token',
+        dashboard_url: 'https://example.com/dashboard',
+      },
+    ]);
+    return { user };
   }
 
-  it('updates status to provisioning', async () => {
+  it('updates status to provisioning and calls Go provisioner', async () => {
     setupHappyPath();
 
     const promise = provisionWorker(jobData, mockApp, mockJob);
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(3000);
     await promise;
 
     expect(mockApp.db.update).toHaveBeenCalled();
     expect(mockApp.db.set).toHaveBeenCalledWith(
       expect.objectContaining({ status: 'provisioning' })
     );
+    expect(mockApp.services.provisioner.provision).toHaveBeenCalled();
   });
 
   it('throws for invalid plan', async () => {
-    // Invalid plan: getPlanById returns undefined BEFORE instance lookup
-    // Only the catch block's user lookup calls limit
-    mockApp.db.limit.mockResolvedValueOnce([{ id: 'user_test', email: 'test@test.com' }]); // user in catch
+    // Invalid plan: getPlanById returns undefined
+    // Catch block user lookup
+    mockApp.db.limit.mockResolvedValueOnce([{ id: 'user_test', email: 'test@test.com' }]);
 
     const invalidData = { ...jobData, plan: 'invalid' as any };
 
@@ -175,151 +149,186 @@ describe('provisionWorker', () => {
     );
   });
 
-  it('throws when instance not found', async () => {
-    // Instance lookup returns empty, then catch block looks up user
-    mockApp.db.limit
-      .mockResolvedValueOnce([]) // instance lookup - empty
-      .mockResolvedValueOnce([{ id: 'user_test', email: 'test@test.com' }]); // user in catch
-
-    await expect(provisionWorker(jobData, mockApp, mockJob)).rejects.toThrow('Instance not found');
-  });
-
-  it('generates SSH key pair', async () => {
+  it('calls Go provisioner with correct parameters', async () => {
     setupHappyPath();
 
-    const { generateSshKeyPair } = await import('../../src/lib/ssh-keys.js');
-
     const promise = provisionWorker(jobData, mockApp, mockJob);
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(3000);
     await promise;
 
-    expect(generateSshKeyPair).toHaveBeenCalled();
+    expect(mockApp.services.provisioner.provision).toHaveBeenCalledWith({
+      instanceId: 'inst_test',
+      serverType: 'cx23',
+      region: 'hel1',
+      volumeSize: 40,
+      userData: '',
+    });
   });
 
-  it('encrypts and stores SSH private key in DB', async () => {
+  it('polls Go service for status updates', async () => {
+    const user = { id: 'user_test', email: 'test@test.com' };
+    mockApp.db.limit.mockResolvedValueOnce([user]);
+
+    // Two polls: running then done
+    setupProvisionerPolling(mockApp, [
+      {
+        status: 'running',
+        step: 'creating_resources',
+        percent: 30,
+        message: 'Creating resources...',
+        server_id: '123',
+      },
+      {
+        status: 'done',
+        step: 'complete',
+        percent: 100,
+        message: 'Done',
+        server_id: '123',
+        volume_id: '456',
+        public_ip: '1.2.3.4',
+        ssh_private_key: 'test-private-key',
+        token: 'test-token',
+        dashboard_url: 'https://example.com/dashboard',
+      },
+    ]);
+
+    const promise = provisionWorker(jobData, mockApp, mockJob);
+    promise.catch(() => {}); // suppress unhandled rejection during timer advance
+    await vi.advanceTimersByTimeAsync(3000); // first poll (running)
+    await vi.advanceTimersByTimeAsync(3000); // second poll (done)
+    await promise;
+
+    expect(mockApp.services.provisioner.getStatus).toHaveBeenCalledTimes(2);
+  });
+
+  it('updates DB with resource IDs from Go status', async () => {
+    const user = { id: 'user_test', email: 'test@test.com' };
+    mockApp.db.limit.mockResolvedValueOnce([user]);
+
+    setupProvisionerPolling(mockApp, [
+      {
+        status: 'running',
+        step: 'creating_resources',
+        percent: 30,
+        message: 'Creating resources...',
+        server_id: '123',
+        public_ip: '1.2.3.4',
+      },
+      {
+        status: 'done',
+        step: 'complete',
+        percent: 100,
+        message: 'Done',
+        server_id: '123',
+        volume_id: '456',
+        public_ip: '1.2.3.4',
+        ssh_private_key: 'test-private-key',
+        token: 'test-token',
+        dashboard_url: 'https://example.com/dashboard',
+      },
+    ]);
+
+    const promise = provisionWorker(jobData, mockApp, mockJob);
+    promise.catch(() => {});
+    await vi.advanceTimersByTimeAsync(3000); // first poll
+    await vi.advanceTimersByTimeAsync(3000); // second poll
+    await promise;
+
+    // Check that DB was updated with resource IDs during polling
+    expect(mockApp.db.set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        serverId: '123',
+        serverIp: '1.2.3.4',
+      })
+    );
+  });
+
+  it('encrypts and stores token on completion', async () => {
     setupHappyPath();
 
     const { encryptPrivateKey } = await import('../../src/lib/ssh-keys.js');
 
     const promise = provisionWorker(jobData, mockApp, mockJob);
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(3000);
     await promise;
 
-    expect(encryptPrivateKey).toHaveBeenCalledWith(
-      '-----BEGIN OPENSSH PRIVATE KEY-----\ntest-private-key\n-----END OPENSSH PRIVATE KEY-----',
-      expect.any(String)
-    );
+    // encryptPrivateKey should be called for both the token and ssh_private_key
+    expect(encryptPrivateKey).toHaveBeenCalledWith('test-token', expect.any(String));
+    expect(encryptPrivateKey).toHaveBeenCalledWith('test-private-key', expect.any(String));
+
+    // DB should be updated with encrypted values and dashboardUrl
     expect(mockApp.db.set).toHaveBeenCalledWith(
-      expect.objectContaining({ sshPrivateKey: 'iv:authTag:encryptedData' })
-    );
-  });
-
-  it('creates Hetzner server and volume', async () => {
-    setupHappyPath();
-
-    const promise = provisionWorker(jobData, mockApp, mockJob);
-    await vi.advanceTimersByTimeAsync(5000);
-    await promise;
-
-    expect(mockApp.services.hetzner.createServer).toHaveBeenCalledWith(
       expect.objectContaining({
-        name: 'clawdbot-cust_test-inst_test',
-      })
-    );
-    expect(mockApp.services.hetzner.createVolume).toHaveBeenCalled();
-  });
-
-  it('updates status to starting after server creation', async () => {
-    setupHappyPath();
-
-    const promise = provisionWorker(jobData, mockApp, mockJob);
-    await vi.advanceTimersByTimeAsync(5000);
-    await promise;
-
-    expect(mockApp.db.set).toHaveBeenCalledWith(expect.objectContaining({ status: 'starting' }));
-  });
-
-  it('polls SSH for readiness', async () => {
-    const instance = { id: 'inst_test', customerId: 'cust_test', userId: 'user_test' };
-    const user = { id: 'user_test', email: 'test@test.com' };
-    mockApp.db.limit.mockResolvedValueOnce([instance]).mockResolvedValueOnce([user]);
-    // Fail first attempt, succeed on second
-    (Client as any).__sshBehavior = 'error-then-ready';
-    (Client as any).__errorCount = 1;
-    (Client as any).__sshCallCount = 0;
-
-    const promise = provisionWorker(jobData, mockApp, mockJob);
-    await vi.advanceTimersByTimeAsync(5000); // first poll - error
-    await vi.advanceTimersByTimeAsync(5000); // second poll - ready
-    await promise;
-
-    // 2 for SSH poll (1 error + 1 ready) + 1 for cloud-init wait
-    expect(Client).toHaveBeenCalledTimes(3);
-  });
-
-  it('throws on SSH timeout after max attempts', async () => {
-    const instance = { id: 'inst_test', customerId: 'cust_test', userId: 'user_test' };
-    const user = { id: 'user_test', email: 'test@test.com' };
-    mockApp.db.limit
-      .mockResolvedValueOnce([instance]) // instance lookup
-      .mockResolvedValueOnce([user]); // user lookup in catch
-    (Client as any).__sshBehavior = 'error';
-
-    const promise = provisionWorker(jobData, mockApp, mockJob);
-    // Attach a no-op catch to prevent unhandled rejection while timers advance
-    promise.catch(() => {});
-    // Advance past all 60 attempts * 5s = 300,000ms
-    await vi.advanceTimersByTimeAsync(300_000);
-    await expect(promise).rejects.toThrow('SSH did not become reachable within timeout');
-  }, 30000);
-
-  it('updates status to running on success', async () => {
-    setupHappyPath();
-
-    const promise = provisionWorker(jobData, mockApp, mockJob);
-    await vi.advanceTimersByTimeAsync(5000);
-    await promise;
-
-    expect(mockApp.db.set).toHaveBeenCalledWith(expect.objectContaining({ status: 'running' }));
-  });
-
-  it('logs activity with serverIp on success', async () => {
-    setupHappyPath();
-
-    const promise = provisionWorker(jobData, mockApp, mockJob);
-    await vi.advanceTimersByTimeAsync(5000);
-    await promise;
-
-    expect(mockApp.db.insert).toHaveBeenCalled();
-    expect(mockApp.db.values).toHaveBeenCalledWith(
-      expect.objectContaining({
-        action: 'instance.provisioned',
-        details: expect.objectContaining({ serverIp: '1.2.3.4' }),
+        status: 'running',
+        openclawToken: 'iv:authTag:encryptedData',
+        sshPrivateKey: 'iv:authTag:encryptedData',
+        dashboardUrl: 'https://example.com/dashboard',
       })
     );
   });
 
-  it('sends ready email on success', async () => {
+  it('sends ready email with dashboard URL', async () => {
     setupHappyPath();
 
     const promise = provisionWorker(jobData, mockApp, mockJob);
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(3000);
     await promise;
 
     expect(mockApp.services.email.sendInstanceReadyEmail).toHaveBeenCalledWith(
       'test@test.com',
-      'test'
+      'test',
+      'https://example.com/dashboard'
     );
   });
 
-  it('sets error status and sends error email on failure', async () => {
-    // Instance lookup returns empty -> throws
-    mockApp.db.limit
-      .mockResolvedValueOnce([]) // instance not found triggers error
-      .mockResolvedValueOnce([{ id: 'user_test', email: 'test@test.com' }]); // user for error email
+  it('throws on provisioning error from Go', async () => {
+    // Catch block user lookup
+    mockApp.db.limit.mockResolvedValueOnce([{ id: 'user_test', email: 'test@test.com' }]);
 
-    await expect(provisionWorker(jobData, mockApp, mockJob)).rejects.toThrow();
+    setupProvisionerPolling(mockApp, [
+      {
+        status: 'error',
+        step: 'creating_resources',
+        percent: 30,
+        message: 'Something failed',
+        error: 'Hetzner API error: server limit exceeded',
+      },
+    ]);
+
+    const promise = provisionWorker(jobData, mockApp, mockJob);
+    promise.catch(() => {});
+    await vi.advanceTimersByTimeAsync(3000);
+    await expect(promise).rejects.toThrow('Hetzner API error: server limit exceeded');
+  });
+
+  it('sets error status on failure', async () => {
+    // Catch block user lookup
+    mockApp.db.limit.mockResolvedValueOnce([{ id: 'user_test', email: 'test@test.com' }]);
+
+    setupProvisionerPolling(mockApp, [
+      {
+        status: 'error',
+        step: 'creating_resources',
+        percent: 30,
+        message: 'Failed',
+        error: 'something failed',
+      },
+    ]);
+
+    const promise = provisionWorker(jobData, mockApp, mockJob);
+    promise.catch(() => {});
+    await vi.advanceTimersByTimeAsync(3000);
+    try {
+      await promise;
+    } catch {
+      // expected
+    }
 
     expect(mockApp.db.set).toHaveBeenCalledWith(expect.objectContaining({ status: 'error' }));
+    expect(mockApp.services.email.sendInstanceErrorEmail).toHaveBeenCalledWith(
+      'test@test.com',
+      'test',
+      'something failed'
+    );
   });
 });

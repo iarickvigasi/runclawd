@@ -26,8 +26,10 @@ function createMockApp() {
       delete: vi.fn().mockReturnThis(),
     },
     services: {
-      terminal: {
-        closeAllConnectionsForInstance: vi.fn(),
+      provisioner: {
+        deprovision: vi
+          .fn()
+          .mockResolvedValue({ instance_id: 'inst_test', status: 'deprovisioning' }),
       },
       hetzner: {
         detachVolume: vi.fn().mockResolvedValue(undefined),
@@ -65,46 +67,38 @@ describe('deprovisionWorker', () => {
       expect.objectContaining({ instanceId: 'inst_test' }),
       'Instance not found for deprovisioning'
     );
-    expect(mockApp.services.hetzner.deleteServer).not.toHaveBeenCalled();
+    expect(mockApp.services.provisioner.deprovision).not.toHaveBeenCalled();
   });
 
-  it('closes terminal connections', async () => {
+  it('calls Go provisioner deprovision', async () => {
     const instance = { id: 'inst_test', customerId: 'cust_test' };
     mockApp.db.limit.mockResolvedValueOnce([instance]);
 
-    const promise = deprovisionWorker(jobData, mockApp);
-    await vi.advanceTimersByTimeAsync(5000);
-    await promise;
+    await deprovisionWorker(jobData, mockApp);
 
-    expect(mockApp.services.terminal.closeAllConnectionsForInstance).toHaveBeenCalledWith(
-      'inst_test'
+    expect(mockApp.services.provisioner.deprovision).toHaveBeenCalledWith('inst_test');
+  });
+
+  it('falls back to HetznerService when Go returns 404', async () => {
+    const instance = { id: 'inst_test', customerId: 'cust_test' };
+    mockApp.db.limit.mockResolvedValueOnce([instance]);
+    mockApp.services.provisioner.deprovision.mockRejectedValueOnce(
+      new Error('Provisioner API error: not found (404)')
     );
-  });
-
-  it('detaches and deletes volume', async () => {
-    const instance = { id: 'inst_test', customerId: 'cust_test' };
-    mockApp.db.limit.mockResolvedValueOnce([instance]);
 
     const promise = deprovisionWorker(jobData, mockApp);
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(5000); // wait for detach delay
     await promise;
 
+    expect(mockApp.services.hetzner.deleteServer).toHaveBeenCalledWith(123);
     expect(mockApp.services.hetzner.detachVolume).toHaveBeenCalledWith(456);
     expect(mockApp.services.hetzner.deleteVolume).toHaveBeenCalledWith(456);
   });
 
-  it('skips volume deletion when no volumeId', async () => {
+  it('falls back to HetznerService on unexpected Go errors', async () => {
     const instance = { id: 'inst_test', customerId: 'cust_test' };
     mockApp.db.limit.mockResolvedValueOnce([instance]);
-
-    await deprovisionWorker({ ...jobData, volumeId: null }, mockApp);
-
-    expect(mockApp.services.hetzner.detachVolume).not.toHaveBeenCalled();
-  });
-
-  it('deletes server', async () => {
-    const instance = { id: 'inst_test', customerId: 'cust_test' };
-    mockApp.db.limit.mockResolvedValueOnce([instance]);
+    mockApp.services.provisioner.deprovision.mockRejectedValueOnce(new Error('Connection refused'));
 
     const promise = deprovisionWorker(jobData, mockApp);
     await vi.advanceTimersByTimeAsync(5000);
@@ -113,31 +107,30 @@ describe('deprovisionWorker', () => {
     expect(mockApp.services.hetzner.deleteServer).toHaveBeenCalledWith(123);
   });
 
-  it('skips server deletion when no serverId', async () => {
+  it('deletes instance record from DB', async () => {
     const instance = { id: 'inst_test', customerId: 'cust_test' };
     mockApp.db.limit.mockResolvedValueOnce([instance]);
 
-    const promise = deprovisionWorker({ ...jobData, serverId: null }, mockApp);
-    await vi.advanceTimersByTimeAsync(5000);
-    await promise;
-
-    expect(mockApp.services.hetzner.deleteServer).not.toHaveBeenCalled();
-  });
-
-  it('deletes instance record', async () => {
-    const instance = { id: 'inst_test', customerId: 'cust_test' };
-    mockApp.db.limit.mockResolvedValueOnce([instance]);
-
-    const promise = deprovisionWorker(jobData, mockApp);
-    await vi.advanceTimersByTimeAsync(5000);
-    await promise;
+    await deprovisionWorker(jobData, mockApp);
 
     expect(mockApp.db.delete).toHaveBeenCalled();
   });
 
-  it('catches volume deletion errors as warnings', async () => {
+  it('skips HetznerService fallback for null serverId/volumeId', async () => {
     const instance = { id: 'inst_test', customerId: 'cust_test' };
     mockApp.db.limit.mockResolvedValueOnce([instance]);
+    mockApp.services.provisioner.deprovision.mockRejectedValueOnce(new Error('404'));
+
+    await deprovisionWorker({ ...jobData, serverId: null, volumeId: null }, mockApp);
+
+    expect(mockApp.services.hetzner.deleteServer).not.toHaveBeenCalled();
+    expect(mockApp.services.hetzner.detachVolume).not.toHaveBeenCalled();
+  });
+
+  it('handles volume deletion errors during fallback as warnings', async () => {
+    const instance = { id: 'inst_test', customerId: 'cust_test' };
+    mockApp.db.limit.mockResolvedValueOnce([instance]);
+    mockApp.services.provisioner.deprovision.mockRejectedValueOnce(new Error('not found'));
     mockApp.services.hetzner.detachVolume.mockRejectedValueOnce(new Error('detach failed'));
 
     const promise = deprovisionWorker(jobData, mockApp);

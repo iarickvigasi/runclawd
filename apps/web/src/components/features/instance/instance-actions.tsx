@@ -20,8 +20,8 @@ import {
   useRetryInstance,
 } from '@/lib/hooks/use-instances';
 import type { Instance } from '@clawdbot/types';
-import { Play, Square, RotateCcw, Trash2, Terminal, RefreshCw } from 'lucide-react';
-import Link from 'next/link';
+import { Play, Square, RotateCcw, Trash2, ExternalLink, Copy, RefreshCw } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
 import posthog from 'posthog-js';
 
 interface InstanceActionsProps {
@@ -30,6 +30,7 @@ interface InstanceActionsProps {
 
 export function InstanceActions({ instance }: InstanceActionsProps) {
   const router = useRouter();
+  const { toast } = useToast();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   const startMutation = useStartInstance();
@@ -68,14 +69,35 @@ export function InstanceActions({ instance }: InstanceActionsProps) {
           <CardTitle>Actions</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
+          {instance.dashboardUrl && (
+            <>
+              <a
+                href={instance.dashboardUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block"
+              >
+                <Button className="w-full">
+                  <ExternalLink className="mr-2 h-4 w-4" />
+                  Open Dashboard
+                </Button>
+              </a>
+              <Button
+                className="w-full"
+                variant="outline"
+                onClick={() => {
+                  navigator.clipboard.writeText(instance.dashboardUrl!);
+                  toast({ title: 'Copied!', description: 'Dashboard URL copied to clipboard' });
+                }}
+              >
+                <Copy className="mr-2 h-4 w-4" />
+                Copy Dashboard URL
+              </Button>
+            </>
+          )}
+
           {instance.status === 'running' && (
             <>
-              <Link href={`/dashboard/terminal?id=${instance.id}`} className="block">
-                <Button className="w-full" variant="outline">
-                  <Terminal className="mr-2 h-4 w-4" />
-                  Open Terminal
-                </Button>
-              </Link>
               <Button
                 className="w-full"
                 variant="outline"
