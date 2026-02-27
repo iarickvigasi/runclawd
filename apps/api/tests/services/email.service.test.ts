@@ -65,7 +65,7 @@ describe('EmailService', () => {
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'user@example.com',
-          subject: 'Welcome to ClawdBot!',
+          subject: 'Welcome to OpenClaw!',
         })
       );
     });
@@ -91,17 +91,17 @@ describe('EmailService', () => {
 
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          subject: 'Your ClawdBot instance is ready!',
+          subject: 'Your OpenClaw bot is ready!',
         })
       );
     });
 
-    it('includes customer name and terminal link', async () => {
+    it('includes customer name and dashboard link', async () => {
       await service.sendInstanceReadyEmail('user@example.com', 'John');
 
       const call = mockSend.mock.calls[0][0];
       expect(call.html).toContain('John');
-      expect(call.html).toContain('terminal');
+      expect(call.html).toContain('dashboard');
     });
   });
 
@@ -111,7 +111,7 @@ describe('EmailService', () => {
 
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          subject: 'Issue with your ClawdBot instance',
+          subject: 'Issue with your OpenClaw bot',
         })
       );
     });
@@ -131,7 +131,7 @@ describe('EmailService', () => {
 
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          subject: 'Your ClawdBot subscription has been canceled',
+          subject: 'Your OpenClaw subscription has been canceled',
         })
       );
     });
