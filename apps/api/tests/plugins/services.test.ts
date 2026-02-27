@@ -4,19 +4,18 @@ import Fastify, { type FastifyInstance } from 'fastify';
 vi.mock('../../src/services/hetzner.service.js', () => ({
   HetznerService: vi.fn(),
 }));
-vi.mock('../../src/services/terminal.service.js', () => ({
-  TerminalService: vi.fn(),
-}));
 vi.mock('../../src/services/stripe.service.js', () => ({
   StripeService: vi.fn(),
 }));
 vi.mock('../../src/services/email.service.js', () => ({
   EmailService: vi.fn(),
 }));
+vi.mock('../../src/services/provisioner.service.js', () => ({
+  ProvisionerService: vi.fn(),
+}));
 
 import { servicesPlugin } from '../../src/plugins/services.js';
 import { HetznerService } from '../../src/services/hetzner.service.js';
-import { TerminalService } from '../../src/services/terminal.service.js';
 import { StripeService } from '../../src/services/stripe.service.js';
 import { EmailService } from '../../src/services/email.service.js';
 
@@ -39,14 +38,14 @@ describe('Services Plugin', () => {
     expect(app.services).toBeDefined();
   });
 
-  it('creates all 4 service instances', async () => {
+  it('creates all service instances', async () => {
     await app.register(servicesPlugin);
     await app.ready();
 
     expect(app.services.hetzner).toBeDefined();
-    expect(app.services.terminal).toBeDefined();
     expect(app.services.stripe).toBeDefined();
     expect(app.services.email).toBeDefined();
+    expect(app.services.provisioner).toBeDefined();
   });
 
   it('constructs services with correct env vars', async () => {
@@ -57,8 +56,6 @@ describe('Services Plugin', () => {
       apiToken: process.env.HETZNER_API_TOKEN || '',
       imageId: process.env.HETZNER_IMAGE_ID || 'ubuntu-24.04',
     });
-
-    expect(TerminalService).toHaveBeenCalledWith(app.log, process.env.SSH_ENCRYPTION_KEY || '');
 
     expect(StripeService).toHaveBeenCalledWith({
       secretKey: process.env.STRIPE_SECRET_KEY || '',

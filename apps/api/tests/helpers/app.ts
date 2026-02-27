@@ -3,7 +3,6 @@ import { vi } from 'vitest';
 
 import type { HetznerService } from '../../src/services/hetzner.service.js';
 import type { StripeService } from '../../src/services/stripe.service.js';
-import type { TerminalService } from '../../src/services/terminal.service.js';
 import type { EmailService } from '../../src/services/email.service.js';
 
 // Mock services
@@ -33,17 +32,6 @@ export function createMockStripeService(): Partial<StripeService> {
   };
 }
 
-export function createMockTerminalService(): Partial<TerminalService> {
-  return {
-    createConnection: vi.fn(),
-    closeConnection: vi.fn(),
-    closeAllConnectionsForInstance: vi.fn(),
-    getActiveConnections: vi.fn().mockReturnValue(0),
-    isConnected: vi.fn().mockReturnValue(false),
-    shutdown: vi.fn(),
-  };
-}
-
 export function createMockEmailService(): Partial<EmailService> {
   return {
     sendWelcomeEmail: vi.fn(),
@@ -62,7 +50,6 @@ export async function buildTestApp(): Promise<FastifyInstance> {
   // Decorate with mock services
   app.decorate('hetznerService', createMockHetznerService());
   app.decorate('stripeService', createMockStripeService());
-  app.decorate('terminalService', createMockTerminalService());
   app.decorate('emailService', createMockEmailService());
 
   // Mock database

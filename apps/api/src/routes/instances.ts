@@ -300,9 +300,6 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
       throw new BadRequestError('Instance not provisioned');
     }
 
-    // Close terminal connections
-    fastify.services.terminal.closeAllConnectionsForInstance(instance.id);
-
     // Power off server
     await fastify.services.hetzner.powerOffServer(parseInt(instance.serverId));
 
@@ -348,9 +345,6 @@ export const instanceRoutes: FastifyPluginAsync = async (fastify) => {
     if (!instance.serverId) {
       throw new BadRequestError('Instance not provisioned');
     }
-
-    // Close terminal connections
-    fastify.services.terminal.closeAllConnectionsForInstance(instance.id);
 
     // Reboot server
     await fastify.services.hetzner.rebootServer(parseInt(instance.serverId));

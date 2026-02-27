@@ -202,7 +202,6 @@ export const adminRoutes: FastifyPluginAsync = async (fastify) => {
       return { success: false, error: 'Instance not provisioned' };
     }
 
-    fastify.services.terminal.closeAllConnectionsForInstance(instance.id);
     await hetzner.powerOffServer(parseInt(instance.serverId));
     await fastify.db
       .update(instances)
@@ -229,7 +228,6 @@ export const adminRoutes: FastifyPluginAsync = async (fastify) => {
       return { success: false, error: 'Instance not provisioned' };
     }
 
-    fastify.services.terminal.closeAllConnectionsForInstance(instance.id);
     await hetzner.rebootServer(parseInt(instance.serverId));
 
     return { success: true, data: { message: 'Instance rebooting' } };
@@ -262,56 +260,6 @@ export const adminRoutes: FastifyPluginAsync = async (fastify) => {
 
     return { success: true, data: { message: 'Instance deletion initiated' } };
   });
-
-  // WebSocket terminal (no auth)
-  fastify.get<{ Params: { id: string } }>(
-    '/terminal/:id',
-    { websocket: true },
-    async (socket, request) => {
-      const instanceId = request.params.id;
-
-      const [instance] = await fastify.db
-        .select()
-        .from(instances)
-        .where(eq(instances.id, instanceId))
-        .limit(1);
-
-      if (!instance) {
-        socket.send(JSON.stringify({ type: 'error', message: 'Instance not found' }));
-        socket.close();
-        return;
-      }
-
-      if (instance.status !== 'running') {
-        socket.send(JSON.stringify({ type: 'error', message: 'Instance is not running' }));
-        socket.close();
-        return;
-      }
-
-      if (!instance.serverIp || !instance.sshPrivateKey) {
-        socket.send(JSON.stringify({ type: 'error', message: 'Instance not accessible' }));
-        socket.close();
-        return;
-      }
-
-      // Use a fixed admin userId for the terminal connection key
-      const adminUserId = 'admin_terminal';
-
-      try {
-        await fastify.services.terminal.createConnection(
-          instance.id,
-          adminUserId,
-          instance.serverIp,
-          instance.sshPrivateKey,
-          socket
-        );
-      } catch (error) {
-        fastify.log.error(error, 'Admin: Failed to create terminal connection');
-        socket.send(JSON.stringify({ type: 'error', message: 'Failed to connect to instance' }));
-        socket.close();
-      }
-    }
-  );
 
   // ============================
   // Hetzner Raw Routes (existing)

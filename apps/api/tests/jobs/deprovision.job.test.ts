@@ -31,9 +31,6 @@ function createMockApp() {
           .fn()
           .mockResolvedValue({ instance_id: 'inst_test', status: 'deprovisioning' }),
       },
-      terminal: {
-        closeAllConnectionsForInstance: vi.fn(),
-      },
       hetzner: {
         detachVolume: vi.fn().mockResolvedValue(undefined),
         deleteVolume: vi.fn().mockResolvedValue(undefined),
@@ -71,17 +68,6 @@ describe('deprovisionWorker', () => {
       'Instance not found for deprovisioning'
     );
     expect(mockApp.services.provisioner.deprovision).not.toHaveBeenCalled();
-  });
-
-  it('closes terminal connections', async () => {
-    const instance = { id: 'inst_test', customerId: 'cust_test' };
-    mockApp.db.limit.mockResolvedValueOnce([instance]);
-
-    await deprovisionWorker(jobData, mockApp);
-
-    expect(mockApp.services.terminal.closeAllConnectionsForInstance).toHaveBeenCalledWith(
-      'inst_test'
-    );
   });
 
   it('calls Go provisioner deprovision', async () => {

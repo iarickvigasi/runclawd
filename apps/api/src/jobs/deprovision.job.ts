@@ -62,9 +62,6 @@ export async function deprovisionWorker(
       return;
     }
 
-    // Close any active terminal connections
-    app.services.terminal.closeAllConnectionsForInstance(instanceId);
-
     // Try Go provisioner first
     try {
       await app.services.provisioner.deprovision(instanceId);
