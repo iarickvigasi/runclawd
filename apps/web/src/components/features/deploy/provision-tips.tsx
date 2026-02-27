@@ -27,7 +27,7 @@ const TIPS = [
   },
   {
     emoji: '🔒',
-    text: 'Your web terminal connects over HTTPS to our backend, which bridges to SSH on your server. The SSH key is decrypted in memory only during the session.',
+    text: 'Your OpenClaw dashboard is secured with a unique token. Access it directly from your instance page.',
   },
   {
     emoji: '🔄',
