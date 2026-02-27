@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: unknown
-last_updated: '2026-02-26T19:51:54.289Z'
+status: in-progress
+last_updated: '2026-02-27T06:19:44Z'
 progress:
-  total_phases: 3
+  total_phases: 4
   completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 9
+  completed_plans: 8
 ---
 
 # Project State
@@ -18,24 +18,24 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-26)
 
 **Core value:** Users can go from payment to a working OpenClaw AI dashboard in minutes, with zero technical setup.
-**Current focus:** Phase 3: Fastify Integration
+**Current focus:** Phase 4: Frontend Update
 
 ## Current Position
 
-Phase: 3 of 4 (Fastify Integration) -- COMPLETE
-Plan: 2 of 2 in current phase
-Status: Phase 3 complete, ready for phase 4
-Last activity: 2026-02-26 -- Completed 03-02 (provision/deprovision job rewrite)
+Phase: 4 of 4 (Frontend Update)
+Plan: 1 of 2 in current phase -- COMPLETE
+Status: Plan 04-01 complete (terminal removal), ready for 04-02
+Last activity: 2026-02-27 -- Completed 04-01 (terminal subsystem removal)
 
-Progress: [██████████] 100%
+Progress: [████████░░] 89%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 4min
-- Total execution time: 25min
+- Total execution time: 32min
 
 **By Phase:**
 
@@ -44,10 +44,11 @@ Progress: [██████████] 100%
 | 01    | 3/3   | 8min  | 3min     |
 | 02    | 2/2   | 7min  | 4min     |
 | 03    | 2/2   | 10min | 5min     |
+| 04    | 1/2   | 7min  | 7min     |
 
 **Recent Trend:**
 
-- Last 5 plans: 2min, 2min, 5min, 4min, 6min
+- Last 5 plans: 2min, 5min, 4min, 6min, 7min
 - Trend: stable
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -59,6 +60,7 @@ Progress: [██████████] 100%
 | 02    | 02   | 5min     | 2     | 6     |
 | 03    | 01   | 4min     | 2     | 7     |
 | 03    | 02   | 6min     | 2     | 6     |
+| 04    | 01   | 7min     | 2     | 25    |
 
 _Updated after each plan completion_
 
@@ -95,6 +97,7 @@ Recent decisions affecting current work:
 - [Phase 03]: mapGoStep translates Go provisioner steps to SSE-facing ProvisioningStep enum for frontend compatibility
 - [Phase 03]: Deprovision always falls back to HetznerService on any Go provisioner error (not just 404) for robustness
 - [Phase 03]: formatInstance strips openclawToken/sshPrivateKey from all API responses; dashboardUrl only shown when running
+- [Phase 04]: Deploy progress page redirects to /dashboard instead of showing terminal after provisioning completes
 
 ### Pending Todos
 
@@ -108,6 +111,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-26
-Stopped at: Completed 03-02-PLAN.md (provision/deprovision job rewrite). Phase 3 complete. Ready for phase 4.
+Last session: 2026-02-27
+Stopped at: Completed 04-01-PLAN.md (terminal subsystem removal). Ready for 04-02.
 Resume file: None
