@@ -1,0 +1,23 @@
+{
+  "name": "ava-epub-platform",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run -ws --if-present build",
+    "typecheck": "npm run -ws --if-present typecheck",
+    "test": "npm run -ws --if-present test",
+    "dev:app": "npm --workspace @ava/reference-app run dev",
+    "build:app": "npm --workspace @ava/reference-app run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.9",
+    "typescript": "^5.8.2",
+    "vite": "^7.1.0",
+    "vitest": "^3.2.4"
+  }
+}
