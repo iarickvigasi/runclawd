@@ -25,5 +25,6 @@ This repository includes a functional alpha baseline:
 - `openPublication` and `PublicationHandle`
 - `ReaderController` with paged/scroll flow modes
 - script-disabled-by-default iframe rendering
+- local-first state store adapters (in-memory + IndexedDB)
 - public interfaces for sync and AI adapters
 - docs + RFC scaffolding for the research and architecture program

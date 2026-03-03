@@ -1,4 +1,5 @@
 import {
+  type Annotation,
   type FlowMode,
   type Locator,
   type PublicationHandle,
@@ -13,6 +14,7 @@ import { prepareChapterHtml } from "./chapter-preparation.js";
 import { DEFAULT_THEME } from "./default-theme.js";
 import { ResourceUrlRegistry } from "./resource-url-registry.js";
 import { splitHrefAndFragment } from "../utils/path.js";
+import type { ReaderStateStore } from "../persistence/types.js";
 
 export class ReaderController {
   private publication?: PublicationHandle;
@@ -24,10 +26,17 @@ export class ReaderController {
   private events = new EventEmitter<ReaderEventMap>();
   private resources = new ResourceUrlRegistry();
   private currentSpineIndex = 0;
+  private publicationId?: string;
+  private stateStore?: ReaderStateStore;
 
   async mount(host: HTMLElement, config: ReaderMountConfig): Promise<void> {
     this.host = host;
     this.publication = config.publication;
+    this.stateStore = config.stateStore;
+    this.publicationId =
+      config.publicationId ??
+      config.publication.getMetadata().identifier ??
+      config.publication.getMetadata().title;
     this.flowMode = config.flowMode ?? "paged";
     this.theme = {
       ...DEFAULT_THEME,
@@ -40,12 +49,18 @@ export class ReaderController {
     this.renderer.setFlowMode(this.flowMode);
     this.renderer.mount(host);
 
-    const initialLocator =
-      config.initialLocator ??
-      ({
+    let initialLocator = config.initialLocator;
+
+    if (!initialLocator && config.restoreLastLocation !== false) {
+      initialLocator = await this.readStoredLocation();
+    }
+
+    if (!initialLocator) {
+      initialLocator = {
         kind: "progress",
         value: "0"
-      } satisfies Locator);
+      } satisfies Locator;
+    }
 
     await this.goTo(initialLocator);
   }
@@ -61,6 +76,7 @@ export class ReaderController {
 
     await this.renderSpineIndex(this.currentSpineIndex, fragment);
     this.events.emit("locationChange", resolved);
+    await this.persistLocation(resolved);
     return resolved;
   }
 
@@ -78,13 +94,15 @@ export class ReaderController {
 
     this.currentSpineIndex += 1;
     await this.renderSpineIndex(this.currentSpineIndex);
-    this.events.emit("locationChange", {
+    const location: ResolvedLocator = {
       kind: "href",
       value: spine[this.currentSpineIndex]!.resolvedHref,
       href: spine[this.currentSpineIndex]!.resolvedHref,
       spineIndex: this.currentSpineIndex,
       progress: this.currentSpineIndex / spine.length
-    });
+    };
+    this.events.emit("locationChange", location);
+    await this.persistLocation(location);
 
     return true;
   }
@@ -104,13 +122,15 @@ export class ReaderController {
     await this.renderSpineIndex(this.currentSpineIndex);
 
     const spine = this.publication!.getSpine();
-    this.events.emit("locationChange", {
+    const location: ResolvedLocator = {
       kind: "href",
       value: spine[this.currentSpineIndex]!.resolvedHref,
       href: spine[this.currentSpineIndex]!.resolvedHref,
       spineIndex: this.currentSpineIndex,
       progress: this.currentSpineIndex / spine.length
-    });
+    };
+    this.events.emit("locationChange", location);
+    await this.persistLocation(location);
 
     return true;
   }
@@ -142,6 +162,30 @@ export class ReaderController {
     return this.events.on(eventName, handler);
   }
 
+  async getAnnotations(): Promise<Annotation[]> {
+    if (!this.stateStore || !this.publicationId) {
+      return [];
+    }
+
+    return this.stateStore.listAnnotations(this.publicationId);
+  }
+
+  async saveAnnotation(annotation: Annotation): Promise<void> {
+    if (!this.stateStore || !this.publicationId) {
+      throw new Error("ReaderController stateStore is not configured");
+    }
+
+    await this.stateStore.upsertAnnotation(this.publicationId, annotation);
+  }
+
+  async removeAnnotation(annotationId: string): Promise<void> {
+    if (!this.stateStore || !this.publicationId) {
+      throw new Error("ReaderController stateStore is not configured");
+    }
+
+    await this.stateStore.removeAnnotation(this.publicationId, annotationId);
+  }
+
   destroy(): void {
     this.renderer?.destroy();
     this.renderer = undefined;
@@ -149,6 +193,8 @@ export class ReaderController {
     this.events.clear();
     this.publication?.destroy();
     this.publication = undefined;
+    this.publicationId = undefined;
+    this.stateStore = undefined;
   }
 
   private async renderSpineIndex(index: number, fragment?: string): Promise<void> {
@@ -190,5 +236,30 @@ export class ReaderController {
 
   private emitError(error: unknown): void {
     this.events.emit("error", error instanceof Error ? error : new Error(String(error)));
+  }
+
+  private async persistLocation(location: ResolvedLocator): Promise<void> {
+    if (!this.stateStore || !this.publicationId) {
+      return;
+    }
+
+    try {
+      await this.stateStore.setLastLocation(this.publicationId, location);
+    } catch (error) {
+      this.emitError(error);
+    }
+  }
+
+  private async readStoredLocation(): Promise<ResolvedLocator | undefined> {
+    if (!this.stateStore || !this.publicationId) {
+      return undefined;
+    }
+
+    try {
+      return await this.stateStore.getLastLocation(this.publicationId);
+    } catch (error) {
+      this.emitError(error);
+      return undefined;
+    }
   }
 }

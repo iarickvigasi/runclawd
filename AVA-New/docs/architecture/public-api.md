@@ -28,7 +28,15 @@ openPublication(input, options): Promise<PublicationHandle>
 - `setTheme(themeConfig)`
 - `setFlowMode("paged" | "scroll")`
 - `on(event, handler)`
+- `getAnnotations()`
+- `saveAnnotation(annotation)`
+- `removeAnnotation(annotationId)`
 - `destroy()`
+
+Reader state stores (SDK):
+
+- `InMemoryReaderStateStore`
+- `IndexedDbReaderStateStore`
 
 ## Contracts
 

@@ -5,6 +5,7 @@ import type {
   ResolvedLocator,
   SecurityPolicy
 } from "@ava/epub-core";
+import type { ReaderStateStore } from "./persistence/types.js";
 
 export interface ThemeConfig {
   fontFamily: string;
@@ -22,6 +23,9 @@ export interface ReaderMountConfig {
   flowMode?: FlowMode;
   theme?: Partial<ThemeConfig>;
   securityPolicy?: Partial<SecurityPolicy>;
+  publicationId?: string;
+  stateStore?: ReaderStateStore;
+  restoreLastLocation?: boolean;
 }
 
 export interface RenderDocumentEvent {

@@ -1,5 +1,11 @@
 import { openPublication, type FlowMode, type PublicationHandle } from "@ava/epub-core";
-import { ReaderController, DEFAULT_THEME } from "@ava/epub-sdk";
+import {
+  ReaderController,
+  DEFAULT_THEME,
+  InMemoryReaderStateStore,
+  IndexedDbReaderStateStore,
+  type ReaderStateStore
+} from "@ava/epub-sdk";
 
 const TEMPLATE = document.createElement("template");
 TEMPLATE.innerHTML = `
@@ -238,6 +244,7 @@ const THEMES = {
 
 export class AvaReaderApp extends HTMLElement {
   private readonly reader = new ReaderController();
+  private readonly stateStore = this.createStateStore();
   private publication?: PublicationHandle;
 
   connectedCallback(): void {
@@ -333,6 +340,9 @@ export class AvaReaderApp extends HTMLElement {
 
     await this.reader.mount(viewport, {
       publication,
+      publicationId: publication.getMetadata().identifier ?? file.name,
+      stateStore: this.stateStore,
+      restoreLastLocation: true,
       flowMode: (flowSelect?.value as FlowMode | undefined) ?? "paged",
       theme: THEMES[(themeSelect?.value as keyof typeof THEMES) ?? "paper"],
       securityPolicy: {
@@ -400,6 +410,14 @@ export class AvaReaderApp extends HTMLElement {
     if (location) {
       location.textContent = `${Math.round(progress * 100)}%`;
     }
+  }
+
+  private createStateStore(): ReaderStateStore {
+    if (typeof indexedDB === "undefined") {
+      return new InMemoryReaderStateStore();
+    }
+
+    return new IndexedDbReaderStateStore();
   }
 }
 
