@@ -22,6 +22,35 @@ function removeInlineEventHandlers(document: Document): void {
   }
 }
 
+export function rewriteCssUrlReferences(
+  cssText: string,
+  chapterPath: string,
+  publication: PublicationHandle,
+  policy: SecurityPolicy,
+  resources: ResourceUrlRegistry
+): string {
+  return cssText.replace(/url\(([^)]+)\)/gi, (_match, rawValue: string) => {
+    const value = rawValue.trim().replace(/^['"]|['"]$/g, "");
+    if (!value || value.startsWith("#") || value.startsWith("data:")) {
+      return `url(${rawValue})`;
+    }
+
+    const { path: rawPath, fragment } = splitHrefAndFragment(value);
+
+    if (isRemotePath(rawPath)) {
+      return policy.allowRemoteResources ? `url("${value}")` : "url(\"\")";
+    }
+
+    const resolvedPath = resolveRelativePath(chapterPath, rawPath);
+    const resolvedUrl = resources.resolve(resolvedPath, publication);
+    if (!resolvedUrl) {
+      return `url(${rawValue})`;
+    }
+
+    return `url("${fragment ? `${resolvedUrl}#${fragment}` : resolvedUrl}")`;
+  });
+}
+
 export function prepareChapterHtml(
   sourceHtml: string,
   chapterPath: string,
@@ -46,6 +75,32 @@ export function prepareChapterHtml(
     document.querySelectorAll("script").forEach((node) => node.remove());
     removeInlineEventHandlers(document);
   }
+
+  document.querySelectorAll("style").forEach((styleElement) => {
+    styleElement.textContent = rewriteCssUrlReferences(
+      styleElement.textContent ?? "",
+      chapterPath,
+      publication,
+      policy,
+      resources
+    );
+  });
+
+  document.querySelectorAll<HTMLElement>("[style]").forEach((element) => {
+    const style = element.getAttribute("style");
+    if (!style) {
+      return;
+    }
+
+    const rewritten = rewriteCssUrlReferences(
+      style,
+      chapterPath,
+      publication,
+      policy,
+      resources
+    );
+    element.setAttribute("style", rewritten);
+  });
 
   for (const { selector, attribute } of ASSET_SELECTORS) {
     const elements = document.querySelectorAll<HTMLElement>(selector);
