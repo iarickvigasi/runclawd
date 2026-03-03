@@ -59,6 +59,20 @@ export async function createProvisioningJob(payload: Record<string, unknown>): P
   });
 }
 
+export async function listProvisioningJobs(params: {
+  tenantId: string;
+  userId: string;
+  limit?: number;
+}): Promise<ProvisioningJob[]> {
+  const search = new URLSearchParams({
+    tenantId: params.tenantId,
+    userId: params.userId,
+    limit: String(params.limit ?? 50),
+  });
+  const result = await provisioningFetch<{ jobs: ProvisioningJob[] }>(`/v1/jobs?${search.toString()}`);
+  return result.jobs;
+}
+
 export async function getProvisioningJob(jobId: string): Promise<ProvisioningJob> {
   const result = await provisioningFetch<{ job: ProvisioningJob }>(`/v1/jobs/${encodeURIComponent(jobId)}`);
   return result.job;

@@ -1,4 +1,5 @@
 import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { InstancesDashboard } from "@/components/instances-dashboard";
 import { SetupConsole } from "@/components/setup-console";
 
 export default function HomePage() {
@@ -35,6 +36,7 @@ export default function HomePage() {
       </SignedOut>
 
       <SignedIn>
+        <InstancesDashboard />
         <SetupConsole />
       </SignedIn>
     </main>

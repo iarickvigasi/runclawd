@@ -147,7 +147,10 @@ export function SetupConsole() {
         throw new Error(payload.message ?? payload.error ?? "Failed to create launch URL");
       }
 
-      window.open(payload.launchUrl, "_blank", "noopener,noreferrer");
+      const popup = window.open(payload.launchUrl, "_blank", "noopener,noreferrer");
+      if (!popup) {
+        window.location.assign(payload.launchUrl);
+      }
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "Failed to open gateway";
       setError(message);
@@ -256,7 +259,10 @@ export function SetupConsole() {
           {publicUrl ? (
             <>
               <p>
-                Public URL: <a href={publicUrl}>{publicUrl}</a>
+                Gateway endpoint: <code>{publicUrl}</code>
+              </p>
+              <p className="muted">
+                This endpoint requires an authenticated session. Use <strong>Open Server</strong> to sign in first.
               </p>
               <div className="actions">
                 <button className="btn primary" type="button" onClick={openGateway} disabled={opening}>

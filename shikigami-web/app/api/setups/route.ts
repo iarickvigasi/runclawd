@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getEnv } from "@/lib/env";
 import { getVerifierPublicKeyPem } from "@/lib/gateway-token";
 import { generateExposureHost, sanitizeDeploymentName } from "@/lib/naming";
-import { createProvisioningJob } from "@/lib/provisioning";
+import { createProvisioningJob, listProvisioningJobs } from "@/lib/provisioning";
 
 const SetupRequestSchema = z.object({
   deploymentName: z.string().min(1),
@@ -24,6 +24,50 @@ const SetupRequestSchema = z.object({
   exposureKind: z.enum(["ip_http", "cloudflare_subdomain"]).default("ip_http"),
   exposureHost: z.string().nullable().optional(),
 });
+
+interface HetznerServerTypeLocation {
+  name: string;
+}
+
+interface HetznerServerTypeRecord {
+  name: string;
+  locations?: HetznerServerTypeLocation[];
+}
+
+async function validateHetznerPlacement(
+  apiKey: string,
+  serverType: string,
+  location: string
+): Promise<void> {
+  const response = await fetch("https://api.hetzner.cloud/v1/server_types?per_page=200", {
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+    },
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to validate Hetzner server placement. Verify API key permissions and try again.");
+  }
+
+  const body = (await response.json()) as { server_types?: HetznerServerTypeRecord[] };
+  const serverTypes = Array.isArray(body.server_types) ? body.server_types : [];
+  const selectedType = serverTypes.find((entry) => entry.name === serverType);
+
+  if (!selectedType) {
+    throw new Error(`Unknown Hetzner server type "${serverType}".`);
+  }
+
+  const supportedLocations = (selectedType.locations ?? [])
+    .map((entry) => entry.name)
+    .filter(Boolean);
+
+  if (!supportedLocations.includes(location)) {
+    throw new Error(
+      `Hetzner server type "${serverType}" is not available in "${location}". Supported locations: ${supportedLocations.join(", ")}.`
+    );
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -51,6 +95,11 @@ export async function POST(request: Request) {
     const deploymentName = sanitizeDeploymentName(payload.deploymentName);
     const idempotencyKey = randomUUID();
     const audience = `shikigami-gateway:${idempotencyKey}`;
+    const serverType = payload.serverType || "cpx11";
+    const location = payload.location || "ash";
+    const image = payload.image || "ubuntu-24.04";
+
+    await validateHetznerPlacement(payload.hetznerApiKey, serverType, location);
 
     let exposureHost: string | null = payload.exposureHost?.trim() || null;
     if (payload.exposureKind === "cloudflare_subdomain" && !exposureHost) {
@@ -74,9 +123,9 @@ export async function POST(request: Request) {
       provider: "hetzner",
       providerApiKey: payload.hetznerApiKey,
       hetzner: {
-        serverType: payload.serverType || "cpx11",
-        location: payload.location || "ash",
-        image: payload.image || "ubuntu-24.04",
+        serverType,
+        location,
+        image,
       },
       openclaw: {
         aiProvider: payload.aiProvider,
@@ -126,6 +175,33 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json(
       { error: "setup_create_failed", message: error instanceof Error ? error.message : String(error) },
+      { status: 400 }
+    );
+  }
+}
+
+export async function GET(request: Request) {
+  try {
+    const env = getEnv();
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const limitRaw = Number(searchParams.get("limit") ?? "50");
+    const limit = Number.isNaN(limitRaw) ? 50 : limitRaw;
+
+    const jobs = await listProvisioningJobs({
+      tenantId: env.tenantId,
+      userId,
+      limit,
+    });
+
+    return NextResponse.json({ jobs });
+  } catch (error) {
+    return NextResponse.json(
+      { error: "setup_list_failed", message: error instanceof Error ? error.message : String(error) },
       { status: 400 }
     );
   }

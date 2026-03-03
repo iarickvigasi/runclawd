@@ -144,3 +144,69 @@ select:focus {
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+.instances-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.instances-header h2 {
+  margin: 0;
+}
+
+.instances-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.instance-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.instance-main {
+  min-width: 0;
+}
+
+.instance-id {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+}
+
+.instance-meta {
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.instance-url {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+
+.instance-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .instance-row {
+    flex-direction: column;
+  }
+
+  .instance-actions {
+    align-items: flex-start;
+  }
+}
