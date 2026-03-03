@@ -1,4 +1,5 @@
 import { EpubArchive } from "../ingestion/archive.js";
+import { parseEpubCfi } from "../locators/cfi.js";
 import type {
   Locator,
   Publication,
@@ -88,11 +89,31 @@ export class PublicationHandleImpl implements PublicationHandle {
       };
     }
 
-    const fallbackIndex = locator.spineIndex ?? 0;
+    let fallbackIndex = locator.spineIndex ?? 0;
+    let offset = locator.offset;
+
+    const parsedCfi = parseEpubCfi(locator.value);
+    if (parsedCfi) {
+      const hintedIndex = parsedCfi.idrefHint
+        ? spine.findIndex((item) => item.idref === parsedCfi.idrefHint)
+        : -1;
+
+      if (hintedIndex >= 0) {
+        fallbackIndex = hintedIndex;
+      } else if (typeof parsedCfi.packageSpineIndex === "number") {
+        fallbackIndex = parsedCfi.packageSpineIndex;
+      }
+
+      if (typeof offset !== "number") {
+        offset = parsedCfi.characterOffset;
+      }
+    }
+
     const clamped = Math.max(0, Math.min(spine.length - 1, fallbackIndex));
 
     return {
       ...locator,
+      offset,
       spineIndex: clamped,
       href: spine[clamped]?.resolvedHref ?? firstSpine.resolvedHref,
       progress: spine.length > 0 ? clamped / spine.length : 0
