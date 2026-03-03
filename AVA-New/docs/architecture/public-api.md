@@ -28,6 +28,7 @@ openPublication(input, options): Promise<PublicationHandle>
 - `setTheme(themeConfig)`
 - `setFlowMode("paged" | "scroll")`
 - `on(event, handler)`
+- `search(query, options?)`
 - `getAnnotations()`
 - `saveAnnotation(annotation)`
 - `removeAnnotation(annotationId)`

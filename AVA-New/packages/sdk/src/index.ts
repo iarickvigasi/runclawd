@@ -6,6 +6,8 @@ export type {
   ReaderEventMap,
   ReaderMountConfig,
   RenderDocumentEvent,
+  SearchOptions,
+  SearchResult,
   ThemeConfig
 } from "./types.js";
 export type { ReaderStateStore } from "./persistence/types.js";

@@ -10,6 +10,7 @@ import {
   DEFAULT_THEME,
   InMemoryReaderStateStore,
   IndexedDbReaderStateStore,
+  type SearchResult,
   type ReaderStateStore
 } from "@ava/epub-sdk";
 
@@ -147,6 +148,41 @@ TEMPLATE.innerHTML = `
       gap: 8px;
     }
 
+    .search-panel {
+      display: grid;
+      gap: 8px;
+    }
+
+    .search-results {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .search-result-item {
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .search-result-snippet {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .search-result-meta {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--soft-ink);
+    }
+
     textarea {
       border: 1px solid var(--edge);
       border-radius: 10px;
@@ -280,6 +316,16 @@ TEMPLATE.innerHTML = `
         <ul data-toc class="toc"></ul>
       </section>
 
+      <section class="search-panel">
+        <label for="search-query">Full-text search</label>
+        <input id="search-query" data-search-query type="text" placeholder="Search this book" />
+        <div class="buttons">
+          <button data-search-run>Search</button>
+          <button data-search-clear>Clear</button>
+        </div>
+        <ul data-search-results class="search-results"></ul>
+      </section>
+
       <section class="annotation-panel">
         <label for="annotation-note">Annotation note</label>
         <textarea
@@ -326,6 +372,7 @@ export class AvaReaderApp extends HTMLElement {
   private publication?: PublicationHandle;
   private currentLocation?: ResolvedLocator;
   private annotations: Annotation[] = [];
+  private searchResults: SearchResult[] = [];
 
   connectedCallback(): void {
     if (this.shadowRoot) {
@@ -354,6 +401,8 @@ export class AvaReaderApp extends HTMLElement {
     const themeSelect = root.querySelector<HTMLSelectElement>("[data-theme]");
     const prevButton = root.querySelector<HTMLButtonElement>("[data-prev]");
     const nextButton = root.querySelector<HTMLButtonElement>("[data-next]");
+    const searchRunButton = root.querySelector<HTMLButtonElement>("[data-search-run]");
+    const searchClearButton = root.querySelector<HTMLButtonElement>("[data-search-clear]");
     const saveAnnotationButton = root.querySelector<HTMLButtonElement>("[data-save-annotation]");
     const clearAnnotationButton = root.querySelector<HTMLButtonElement>("[data-clear-annotation]");
 
@@ -382,6 +431,16 @@ export class AvaReaderApp extends HTMLElement {
 
     nextButton?.addEventListener("click", () => {
       void this.reader.next();
+    });
+
+    searchRunButton?.addEventListener("click", () => {
+      this.runSearch();
+    });
+
+    searchClearButton?.addEventListener("click", () => {
+      this.setSearchInput("");
+      this.searchResults = [];
+      this.renderSearchResults();
     });
 
     saveAnnotationButton?.addEventListener("click", () => {
@@ -445,6 +504,8 @@ export class AvaReaderApp extends HTMLElement {
     this.renderMetadata();
     this.renderToc();
     await this.loadAnnotations();
+    this.searchResults = [];
+    this.renderSearchResults();
     this.setStatus(`Loaded ${publication.getMetadata().title}`);
   }
 
@@ -589,6 +650,61 @@ export class AvaReaderApp extends HTMLElement {
     }
   }
 
+  private runSearch(): void {
+    const query = this.searchInput().trim();
+    if (!query) {
+      this.searchResults = [];
+      this.renderSearchResults();
+      this.setStatus("Enter a search query.");
+      return;
+    }
+
+    this.searchResults = this.reader.search(query, { limit: 40 });
+    this.renderSearchResults();
+
+    this.setStatus(
+      this.searchResults.length > 0
+        ? `Found ${this.searchResults.length} results.`
+        : "No results found."
+    );
+  }
+
+  private renderSearchResults(): void {
+    const list = this.shadowRoot?.querySelector<HTMLElement>("[data-search-results]");
+    if (!list) {
+      return;
+    }
+
+    list.innerHTML = "";
+
+    if (this.searchResults.length === 0) {
+      list.textContent = "No search results.";
+      return;
+    }
+
+    for (const result of this.searchResults) {
+      const li = document.createElement("li");
+      li.className = "search-result-item";
+
+      const snippet = document.createElement("p");
+      snippet.className = "search-result-snippet";
+      snippet.textContent = result.snippet;
+
+      const meta = document.createElement("p");
+      meta.className = "search-result-meta";
+      meta.textContent = `Spine ${result.spineIndex} • ${result.href}`;
+
+      const jumpButton = document.createElement("button");
+      jumpButton.textContent = "Open result";
+      jumpButton.addEventListener("click", () => {
+        void this.reader.goTo(result.locator);
+      });
+
+      li.append(snippet, meta, jumpButton);
+      list.append(li);
+    }
+  }
+
   private async deleteAnnotation(annotationId: string): Promise<void> {
     await this.reader.removeAnnotation(annotationId);
     await this.loadAnnotations();
@@ -598,6 +714,18 @@ export class AvaReaderApp extends HTMLElement {
   private annotationInput(): string {
     const input = this.shadowRoot?.querySelector<HTMLTextAreaElement>("[data-annotation-note]");
     return input?.value ?? "";
+  }
+
+  private searchInput(): string {
+    const input = this.shadowRoot?.querySelector<HTMLInputElement>("[data-search-query]");
+    return input?.value ?? "";
+  }
+
+  private setSearchInput(value: string): void {
+    const input = this.shadowRoot?.querySelector<HTMLInputElement>("[data-search-query]");
+    if (input) {
+      input.value = value;
+    }
   }
 
   private setAnnotationInput(value: string): void {

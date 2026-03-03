@@ -15,6 +15,8 @@ import { DEFAULT_THEME } from "./default-theme.js";
 import { ResourceUrlRegistry } from "./resource-url-registry.js";
 import { splitHrefAndFragment } from "../utils/path.js";
 import type { ReaderStateStore } from "../persistence/types.js";
+import { findTextHits, htmlToPlainText } from "../search/text-search.js";
+import type { SearchOptions, SearchResult } from "../types.js";
 
 export class ReaderController {
   private publication?: PublicationHandle;
@@ -176,6 +178,55 @@ export class ReaderController {
     }
 
     return this.stateStore.listAnnotations(this.publicationId);
+  }
+
+  search(query: string, options: SearchOptions = {}): SearchResult[] {
+    this.ensureReady();
+
+    const trimmedQuery = query.trim();
+    if (!trimmedQuery) {
+      return [];
+    }
+
+    const limit = Math.max(1, options.limit ?? 50);
+    const results: SearchResult[] = [];
+    const spine = this.publication!.getSpine();
+
+    for (let index = 0; index < spine.length; index += 1) {
+      if (results.length >= limit) {
+        break;
+      }
+
+      const item = spine[index];
+      if (!item) {
+        continue;
+      }
+
+      const chapter = this.publication!.getText(item.resolvedHref);
+      if (!chapter) {
+        continue;
+      }
+
+      const plainText = htmlToPlainText(chapter);
+      const remaining = limit - results.length;
+      const hits = findTextHits(plainText, trimmedQuery, remaining, options.caseSensitive);
+
+      for (const hit of hits) {
+        results.push({
+          locator: {
+            kind: "href",
+            value: item.resolvedHref,
+            spineIndex: index,
+            offset: hit.offset
+          },
+          spineIndex: index,
+          href: item.resolvedHref,
+          snippet: hit.snippet
+        });
+      }
+    }
+
+    return results;
   }
 
   async saveAnnotation(annotation: Annotation): Promise<void> {

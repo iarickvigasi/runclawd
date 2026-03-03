@@ -26,5 +26,6 @@ This repository includes a functional alpha baseline:
 - `ReaderController` with paged/scroll flow modes
 - script-disabled-by-default iframe rendering
 - local-first state store adapters (in-memory + IndexedDB)
+- full-text search API and reference UI
 - public interfaces for sync and AI adapters
 - docs + RFC scaffolding for the research and architecture program

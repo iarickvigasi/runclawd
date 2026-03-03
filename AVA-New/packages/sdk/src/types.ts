@@ -33,6 +33,18 @@ export interface RenderDocumentEvent {
   href: string;
 }
 
+export interface SearchResult {
+  locator: Locator;
+  spineIndex: number;
+  href: string;
+  snippet: string;
+}
+
+export interface SearchOptions {
+  limit?: number;
+  caseSensitive?: boolean;
+}
+
 export interface ReaderEventMap {
   locationChange: ResolvedLocator;
   flowModeChange: FlowMode;
