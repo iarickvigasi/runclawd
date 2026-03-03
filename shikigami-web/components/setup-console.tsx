@@ -147,7 +147,7 @@ export function SetupConsole() {
         throw new Error(payload.message ?? payload.error ?? "Failed to create launch URL");
       }
 
-      const popup = window.open(payload.launchUrl, "_blank", "noopener,noreferrer");
+      const popup = window.open(payload.launchUrl, "_blank");
       if (!popup) {
         window.location.assign(payload.launchUrl);
       }
