@@ -1,4 +1,10 @@
-import { openPublication, type FlowMode, type PublicationHandle } from "@ava/epub-core";
+import {
+  openPublication,
+  type Annotation,
+  type FlowMode,
+  type PublicationHandle,
+  type ResolvedLocator
+} from "@ava/epub-core";
 import {
   ReaderController,
   DEFAULT_THEME,
@@ -136,6 +142,63 @@ TEMPLATE.innerHTML = `
       background: rgba(255, 255, 255, 0.72);
     }
 
+    .annotation-panel {
+      display: grid;
+      gap: 8px;
+    }
+
+    textarea {
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      font: inherit;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .annotation-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .annotation-item {
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .annotation-quote {
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .annotation-meta {
+      font-size: 0.78rem;
+      color: var(--soft-ink);
+      margin: 0;
+    }
+
+    .annotation-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .annotation-actions button {
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
     .reader-shell {
       display: grid;
       grid-template-rows: 56px 1fr;
@@ -216,6 +279,21 @@ TEMPLATE.innerHTML = `
         <label>Table of Contents</label>
         <ul data-toc class="toc"></ul>
       </section>
+
+      <section class="annotation-panel">
+        <label for="annotation-note">Annotation note</label>
+        <textarea
+          id="annotation-note"
+          data-annotation-note
+          placeholder="Add note for current location"
+        ></textarea>
+        <div class="buttons">
+          <button data-save-annotation>Save note</button>
+          <button data-clear-annotation>Clear</button>
+        </div>
+        <label>Annotations</label>
+        <ul data-annotations class="annotation-list"></ul>
+      </section>
     </aside>
 
     <section class="reader-shell panel">
@@ -246,6 +324,8 @@ export class AvaReaderApp extends HTMLElement {
   private readonly reader = new ReaderController();
   private readonly stateStore = this.createStateStore();
   private publication?: PublicationHandle;
+  private currentLocation?: ResolvedLocator;
+  private annotations: Annotation[] = [];
 
   connectedCallback(): void {
     if (this.shadowRoot) {
@@ -274,6 +354,8 @@ export class AvaReaderApp extends HTMLElement {
     const themeSelect = root.querySelector<HTMLSelectElement>("[data-theme]");
     const prevButton = root.querySelector<HTMLButtonElement>("[data-prev]");
     const nextButton = root.querySelector<HTMLButtonElement>("[data-next]");
+    const saveAnnotationButton = root.querySelector<HTMLButtonElement>("[data-save-annotation]");
+    const clearAnnotationButton = root.querySelector<HTMLButtonElement>("[data-clear-annotation]");
 
     fileInput?.addEventListener("change", async () => {
       const file = fileInput.files?.[0];
@@ -302,7 +384,16 @@ export class AvaReaderApp extends HTMLElement {
       void this.reader.next();
     });
 
+    saveAnnotationButton?.addEventListener("click", () => {
+      void this.saveAnnotationFromInput();
+    });
+
+    clearAnnotationButton?.addEventListener("click", () => {
+      this.setAnnotationInput("");
+    });
+
     this.reader.on("locationChange", (location) => {
+      this.currentLocation = location;
       this.setLocation(location.progress);
     });
 
@@ -353,6 +444,7 @@ export class AvaReaderApp extends HTMLElement {
 
     this.renderMetadata();
     this.renderToc();
+    await this.loadAnnotations();
     this.setStatus(`Loaded ${publication.getMetadata().title}`);
   }
 
@@ -410,6 +502,117 @@ export class AvaReaderApp extends HTMLElement {
     if (location) {
       location.textContent = `${Math.round(progress * 100)}%`;
     }
+  }
+
+  private async saveAnnotationFromInput(): Promise<void> {
+    const note = this.annotationInput().trim();
+    if (!note) {
+      this.setStatus("Add note text before saving.");
+      return;
+    }
+
+    const location = this.currentLocation ?? this.reader.getCurrentLocation();
+    if (!location) {
+      this.setStatus("No active location to attach annotation.");
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const annotation: Annotation = {
+      id: this.annotationId(),
+      locator: {
+        kind: "href",
+        value: location.href,
+        spineIndex: location.spineIndex,
+        offset: location.offset
+      },
+      quote: note,
+      note,
+      createdAt: now,
+      updatedAt: now
+    };
+
+    await this.reader.saveAnnotation(annotation);
+    await this.loadAnnotations();
+    this.setAnnotationInput("");
+    this.setStatus("Annotation saved.");
+  }
+
+  private async loadAnnotations(): Promise<void> {
+    this.annotations = await this.reader.getAnnotations();
+    this.renderAnnotations();
+  }
+
+  private renderAnnotations(): void {
+    const list = this.shadowRoot?.querySelector<HTMLElement>("[data-annotations]");
+    if (!list) {
+      return;
+    }
+
+    list.innerHTML = "";
+
+    if (this.annotations.length === 0) {
+      list.textContent = "No annotations yet.";
+      return;
+    }
+
+    for (const annotation of this.annotations) {
+      const li = document.createElement("li");
+      li.className = "annotation-item";
+
+      const quote = document.createElement("p");
+      quote.className = "annotation-quote";
+      quote.textContent = annotation.note || annotation.quote;
+
+      const meta = document.createElement("p");
+      meta.className = "annotation-meta";
+      meta.textContent = `Spine ${annotation.locator.spineIndex ?? 0} • ${new Date(annotation.updatedAt).toLocaleString()}`;
+
+      const actions = document.createElement("div");
+      actions.className = "annotation-actions";
+
+      const jumpButton = document.createElement("button");
+      jumpButton.textContent = "Jump";
+      jumpButton.addEventListener("click", () => {
+        void this.reader.goTo(annotation.locator);
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Delete";
+      deleteButton.addEventListener("click", () => {
+        void this.deleteAnnotation(annotation.id);
+      });
+
+      actions.append(jumpButton, deleteButton);
+      li.append(quote, meta, actions);
+      list.append(li);
+    }
+  }
+
+  private async deleteAnnotation(annotationId: string): Promise<void> {
+    await this.reader.removeAnnotation(annotationId);
+    await this.loadAnnotations();
+    this.setStatus("Annotation removed.");
+  }
+
+  private annotationInput(): string {
+    const input = this.shadowRoot?.querySelector<HTMLTextAreaElement>("[data-annotation-note]");
+    return input?.value ?? "";
+  }
+
+  private setAnnotationInput(value: string): void {
+    const input = this.shadowRoot?.querySelector<HTMLTextAreaElement>("[data-annotation-note]");
+    if (input) {
+      input.value = value;
+    }
+  }
+
+  private annotationId(): string {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return `ann-${crypto.randomUUID()}`;
+    }
+
+    return `ann-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
   }
 
   private createStateStore(): ReaderStateStore {

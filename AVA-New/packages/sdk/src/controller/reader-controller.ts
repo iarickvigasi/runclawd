@@ -26,6 +26,7 @@ export class ReaderController {
   private events = new EventEmitter<ReaderEventMap>();
   private resources = new ResourceUrlRegistry();
   private currentSpineIndex = 0;
+  private currentLocation?: ResolvedLocator;
   private publicationId?: string;
   private stateStore?: ReaderStateStore;
 
@@ -75,6 +76,7 @@ export class ReaderController {
       locator.kind === "href" ? splitHrefAndFragment(locator.value).fragment : undefined;
 
     await this.renderSpineIndex(this.currentSpineIndex, fragment);
+    this.currentLocation = resolved;
     this.events.emit("locationChange", resolved);
     await this.persistLocation(resolved);
     return resolved;
@@ -101,6 +103,7 @@ export class ReaderController {
       spineIndex: this.currentSpineIndex,
       progress: this.currentSpineIndex / spine.length
     };
+    this.currentLocation = location;
     this.events.emit("locationChange", location);
     await this.persistLocation(location);
 
@@ -129,6 +132,7 @@ export class ReaderController {
       spineIndex: this.currentSpineIndex,
       progress: this.currentSpineIndex / spine.length
     };
+    this.currentLocation = location;
     this.events.emit("locationChange", location);
     await this.persistLocation(location);
 
@@ -162,6 +166,10 @@ export class ReaderController {
     return this.events.on(eventName, handler);
   }
 
+  getCurrentLocation(): ResolvedLocator | undefined {
+    return this.currentLocation ? structuredClone(this.currentLocation) : undefined;
+  }
+
   async getAnnotations(): Promise<Annotation[]> {
     if (!this.stateStore || !this.publicationId) {
       return [];
@@ -193,6 +201,7 @@ export class ReaderController {
     this.events.clear();
     this.publication?.destroy();
     this.publication = undefined;
+    this.currentLocation = undefined;
     this.publicationId = undefined;
     this.stateStore = undefined;
   }
